@@ -332,5 +332,19 @@ export const postPowerReport = async (req, res, next) => {
   }
 };
 
+// @desc    Enregistrer une interaction utilisateur (vue, clic WhatsApp, appel, maps)
+// @route   POST /api/activities/:id/track
+// @access  Public
+export const trackActivity = async (req, res, next) => {
+  try {
+    const { event } = req.body;
+    const userId = req.user?._id || null;
+    const result = await activityService.trackActivityInteraction(req.params.id, event, req, userId);
+    res.json({ success: true, recorded: result?.recorded ?? true });
+  } catch (error) {
+    res.json({ success: false });
+  }
+};
+
 
 

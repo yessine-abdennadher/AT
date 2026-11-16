@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { buildRecommendationQuery, getRecommendationWindow, getStableSurpriseScore } from "../services/activity.service.js";
 
 test("recommendation filters are translated to bounded candidate query clauses", () => {
-  const query = buildRecommendationQuery({ category: "food", city: "Sfax.*", budgetMax: 40, situation: "open_now" });
+  const query = buildRecommendationQuery({ category: "food", city: "Sfax.*", budgetMax: 40, budgetFlexible: true, situation: "open_now" });
   assert.deepEqual(query.city, { $regex: "Sfax\\.\\*", $options: "i" });
-  assert.deepEqual(query.$and[0].$or, [
-    { category: "food" },
-    { price: { $lte: 40 } },
-    { isOpenNow: { $ne: false } },
-  ]);
+  const orMatches = query.$and.find((clause) => Array.isArray(clause.$or) && clause.$or.some((m) => m.category === "food"))?.$or;
+  assert.ok(orMatches);
+  assert.ok(orMatches.some((m) => m.category === "food"));
+  assert.ok(orMatches.some((m) => m.price?.$lte === 46));
+  assert.ok(orMatches.some((m) => m.isOpenNow === true));
 });
 
 test("surprise-me scores are repeatable for the same activity", () => {

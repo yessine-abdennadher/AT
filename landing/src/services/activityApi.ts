@@ -46,6 +46,22 @@ export interface BackendActivity {
   isApproved?: boolean;
   isFeatured?: boolean;
   partnerTier?: 'standard' | 'pro' | 'premium';
+  district?: DemoActivity['district'];
+  priceMin?: number;
+  priceMax?: number;
+  priceUnit?: DemoActivity['priceUnit'];
+  parkingAccess?: DemoActivity['parkingAccess'];
+  wifiQuality?: DemoActivity['wifiQuality'];
+  powerOutlets?: boolean;
+  noiseLevel?: DemoActivity['noiseLevel'];
+  familyFriendly?: boolean;
+  kidsArea?: boolean;
+  smokeFree?: boolean;
+  sportsBroadcast?: boolean;
+  liveMusic?: boolean;
+  sportTypes?: string[];
+  instagram?: string;
+  tiktok?: string;
   menu?: DemoActivity['menu'];
   createdBy?: {
     partnerTier?: 'standard' | 'pro' | 'premium';
@@ -97,6 +113,22 @@ export function mapBackendToActivity(item: BackendActivity, language = 'fr'): De
     coordinatesVerified: item.coordinatesVerified === true,
     partnerTier: effectiveTier,
     isFeatured: Boolean(item.isFeatured),
+    district: item.district,
+    priceMin: item.priceMin,
+    priceMax: item.priceMax,
+    priceUnit: item.priceUnit,
+    parkingAccess: item.parkingAccess,
+    wifiQuality: item.wifiQuality,
+    powerOutlets: item.powerOutlets,
+    noiseLevel: item.noiseLevel,
+    familyFriendly: item.familyFriendly,
+    kidsArea: item.kidsArea,
+    smokeFree: item.smokeFree,
+    sportsBroadcast: item.sportsBroadcast,
+    liveMusic: item.liveMusic,
+    sportTypes: item.sportTypes,
+    instagram: item.instagram,
+    tiktok: item.tiktok,
     menu: item.menu,
   };
 }
@@ -131,6 +163,10 @@ export interface ActivityExplorerFilters {
   category?: string;
   type?: string;
   search?: string;
+  district?: string;
+  intent?: string;
+  parking?: boolean;
+  wifi?: boolean;
   page?: number;
   limit?: number;
 }
@@ -152,6 +188,10 @@ export async function fetchActivityExplorerData(language = 'fr', filters: Activi
     if (filters.category) params.set('category', filters.category);
     if (filters.type) params.set('type', filters.type);
     if (filters.search?.trim()) params.set('search', filters.search.trim());
+    if (filters.district) params.set('district', filters.district);
+    if (filters.intent) params.set('intent', filters.intent);
+    if (filters.parking) params.set('parking', 'true');
+    if (filters.wifi) params.set('wifi', 'true');
     const [activityResult, categoryResult, cityResult] = await Promise.allSettled([
       apiRequest<{ activities?: BackendActivity[]; total?: number; page?: number; totalPages?: number; hasMore?: boolean }>(`/activities?${params}`, { signal: controller.signal }),
       apiRequest<{ categories?: BackendTaxonomyItem[] }>('/categories', { signal: controller.signal }),
@@ -271,5 +311,20 @@ export async function fetchSearchSuggestions(query: string = ''): Promise<{
     };
   } catch {
     return { suggestions: [], isLive: false };
+  }
+}
+
+export async function trackActivityEvent(
+  activityId: string,
+  event: 'view' | 'whatsapp' | 'phone' | 'maps'
+): Promise<void> {
+  if (!activityId) return;
+  try {
+    await apiRequest(`/activities/${encodeURIComponent(activityId)}/track`, {
+      method: 'POST',
+      body: JSON.stringify({ event }),
+    });
+  } catch {
+    // Non-blocking fail-safe
   }
 }

@@ -1,4 +1,4 @@
-import react from '@vitejs/plugin-react'
+﻿import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -16,9 +16,9 @@ export default defineConfig({
         'apple-touch-icon-180x180.png',
       ],
       manifest: {
-        name: 'Tfarhida - Sorties & Loisirs en Tunisie',
-        short_name: 'Tfarhida',
-        description: 'Découvrez les sorties, activités et bonnes adresses en Tunisie.',
+        name: 'Hamla - Sorties & Loisirs en Tunisie',
+        short_name: 'Hamla',
+        description: 'DÃ©couvrez les sorties, activitÃ©s et bonnes adresses en Tunisie.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -41,7 +41,7 @@ export default defineConfig({
               /^\/api\/(activities(?:\/[^/]+)?|categories|cities)\/?$/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'tfarhida-public-api-v1',
+              cacheName: 'Hamla-public-api-v1',
               networkTimeoutSeconds: 3,
               expiration: { maxEntries: 80, maxAgeSeconds: 24 * 60 * 60, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [200] },
@@ -51,7 +51,7 @@ export default defineConfig({
             urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'tfarhida-google-font-styles-v1',
+              cacheName: 'Hamla-google-font-styles-v1',
               expiration: { maxEntries: 8, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -60,7 +60,7 @@ export default defineConfig({
             urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'tfarhida-google-font-files-v1',
+              cacheName: 'Hamla-google-font-files-v1',
               expiration: { maxEntries: 24, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -78,3 +78,4 @@ export default defineConfig({
     },
   },
 })
+

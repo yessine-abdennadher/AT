@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+﻿import React, { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -14,7 +14,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('tfarhida-theme') as Theme | null;
+      const saved = localStorage.getItem('Hamla-theme') as Theme | null;
       if (saved === 'light' || saved === 'dark') {
         return saved;
       }
@@ -34,7 +34,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem('tfarhida-theme', theme);
+      localStorage.setItem('Hamla-theme', theme);
     } catch {
       // Ignorer si localStorage indisponible
     }
@@ -62,3 +62,4 @@ export const useTheme = (): ThemeContextType => {
   }
   return context;
 };
+

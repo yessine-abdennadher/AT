@@ -1,6 +1,13 @@
 {
+  "hamlaDiscovery": {
+    "district": "Sfax district", "unknown": "Not provided",
+    "districts": { "route-aeroport": "Airport Road", "route-tunis": "Tunis Road", "route-gremda": "Gremda Road", "route-ain": "Aïn Road", "centre-bab-bhar": "Centre / Bab Bhar", "sakiet-ezzit": "Sakiet Ezzit", "sakiet-eddaier": "Sakiet Eddaïer", "chott-thyna": "Chott / Thyna", "kerkennah": "Kerkennah" },
+    "priceMin": "Minimum price (TND)", "priceMax": "Maximum price (TND)", "priceUnit": "Price per", "perPerson": "Person", "perItem": "Item", "perActivity": "Activity", "priceRangeError": "Maximum price must be greater than or equal to minimum price.",
+    "parking": "Parking", "easy": "Easy", "limited": "Limited", "none": "None", "wifi": "Wi-Fi quality", "poor": "Poor", "fair": "Fair", "good": "Good", "excellent": "Excellent", "noise": "Noise level", "low": "Quiet", "moderate": "Moderate", "high": "High", "outlets": "Power outlets", "family": "Family friendly", "kidsArea": "Kids area", "smokeFree": "Smoke-free area", "matches": "Sports broadcasts", "liveMusic": "Live music", "sportTypes": "Sports offered (comma separated)", "tiktok": "TikTok", "yes": "Yes", "no": "No",
+    "intentLabel": "I’m looking for", "intents": { "study_work": "Quiet to study / work", "match_tonight": "Watch a match", "family": "Family outing", "nightlife": "Nightlife and atmosphere", "sports_activities": "Sports and activities" }, "allDistricts": "All districts", "parkingFilter": "Parking available", "wifiFilter": "Fair or better Wi-Fi", "reset": "Clear"
+  },
   "iosInstall": {
-    "title": "Install Tfarhida on your iPhone",
+    "title": "Install Hamla on your iPhone",
     "subtitle": "Explore outings in a full-screen app-like experience.",
     "stepShare": "Tap Share",
     "stepHome": "Choose “Add to Home Screen”",
@@ -8,7 +15,7 @@
     "dismissSevenDays": "Hide for 7 days"
   },
   "brand": {
-    "name": "Tfarhida",
+    "name": "Hamla",
     "taglineShort": "Outings & Leisure",
     "tagline": "Official Tunisia Outing & Leisure Guide"
   },
@@ -35,7 +42,7 @@
     "login": "Sign in",
     "register": "Create account",
     "loginTitle": "Welcome back",
-    "registerTitle": "Join Tfarhida",
+    "registerTitle": "Join Hamla",
     "loginSubtitle": "Access your favorites, live votes, and custom recommendations.",
     "registerSubtitle": "Create your account in 30 seconds for a personalized outing experience.",
     "switchMode": "Choose an account action",
@@ -83,7 +90,7 @@
     "sendOtpBtn": "Send security code",
     "resetPasswordBtn": "Save my new password",
     "backToLogin": "Back to sign in",
-    "whatsappHelp": "Tfarhida WhatsApp Support",
+    "whatsappHelp": "Hamla WhatsApp Support",
     "codeSentSuccess": "A 6-digit security code has been sent to your email address.",
     "passwordResetSuccess": "Your password has been successfully updated!",
     "genericError": "Something went wrong. Please try again.",
@@ -172,7 +179,7 @@
     "empty": "No reviews have been published yet.",
     "loadError": "Unable to load reviews.",
     "count": "reviews",
-    "member": "Tfarhida member",
+    "member": "Hamla member",
     "rating": "Your rating",
     "comment": "Your comment",
     "submit": "Submit review",
@@ -186,15 +193,15 @@
   "partnerPortal": {
     "switchClient": "Back to Client Outings",
     "switchPartner": "Venue Partner Portal",
-    "heroBadge": "Tfarhida for Venues & Businesses",
+    "heroBadge": "Hamla for Venues & Businesses",
     "heroTitle": "Fill your tables and announce your events with zero commission.",
     "heroSubtitle": "Do you manage a café, bowling, restaurant, or activity in Tunisia? Join the #1 outing network, communicate directly on WhatsApp, and grow your revenue.",
     "ctaJoin": "Join Partner Network (4 steps)",
     "clientBannerTitle": "Do you own a venue in Tunisia?",
-    "clientBannerDesc": "Café, bowling, restaurant or leisure activity: list your place on Tfarhida and reach thousands of local clients in Sfax and across Tunisia.",
+    "clientBannerDesc": "Café, bowling, restaurant or leisure activity: list your place on Hamla and reach thousands of local clients in Sfax and across Tunisia.",
     "clientBannerCta": "Discover Venue Portal",
     "faqTitle": "Frequently Asked Questions by Venue Owners",
-    "faqCommissionQ": "Does Tfarhida charge commission on my clients?",
+    "faqCommissionQ": "Does Hamla charge commission on my clients?",
     "faqCommissionA": "No, 0% commission. Your clients contact you and book directly on your WhatsApp or phone.",
     "faqPushQ": "How do push notification quotas work?",
     "faqPushA": "Pro pack includes 2 notifications/month and Premium includes 10/month to prevent spam and ensure maximum engagement.",
@@ -209,7 +216,7 @@
     "directWhatsappSub": "Direct WhatsApp booking",
     "localAudienceSub": "100% local Tunisian audience",
     "maxOpenSub": "Maximum open rate without spam",
-    "portalSubtitle": "Tfarhida Business Professional & Venue Portal"
+    "portalSubtitle": "Hamla Business Professional & Venue Portal"
   },
   "pricing": {
     "badge": "Partner & Venue Plans",
@@ -234,11 +241,11 @@
     "step2Desc": "Enter the 6-digit verification code sent to your inbox.",
     "step3Title": "Admin Approval",
     "step3Desc": "Our team reviews your venue within 24 business hours.",
-    "step4Title": "Access Tfarhida Pro",
+    "step4Title": "Access Hamla Pro",
     "step4Desc": "Start free with Standard or activate Pro / Premium anytime."
   },
   "hero": {
-    "badge": "Tfarhida · #1 Outing & Leisure App in Tunisia",
+    "badge": "Hamla · #1 Outing & Leisure App in Tunisia",
     "slogan": "What are we doing now?",
     "titlePart1": "Find your next outing in ",
     "titlePart2": "Sfax.",
@@ -285,9 +292,9 @@
       "couple": "Couples",
       "friends": "Friends"
     },
-    "badge": "Certified Tfarhida Experiences",
+    "badge": "Certified Hamla Experiences",
     "title": "Explore the best outings in Sfax & across Tunisia",
-    "subtitle": "Activities synchronized in real time from the Tfarhida database. Direct WhatsApp contact and booking with local managers.",
+    "subtitle": "Activities synchronized in real time from the Hamla database. Direct WhatsApp contact and booking with local managers.",
     "catAll": "All Outings",
     "catFun": "Entertainment & Games",
     "catFood": "Cafes & Dining",
@@ -315,7 +322,7 @@
     "emptyTitle": "No activities found for this filter",
     "emptySubtitle": "Try selecting \"All Outings\" or another category.",
     "resetFilters": "Reset filters",
-    "syncing": "Connecting and syncing with Tfarhida database...",
+    "syncing": "Connecting and syncing with Hamla database...",
     "outingsAvailable": "outings available",
     "perView": "3 per view",
     "liveLight": "Live power on"
@@ -330,7 +337,7 @@
     "regularHours": "Regular hours verified in Tunisia"
   },
   "pillars": {
-    "badge": "Why choose Tfarhida?",
+    "badge": "Why choose Hamla?",
     "title": "Built for your outings in ",
     "titleHighlight": "Sfax & Tunisia",
     "subtitle": "Zero middleman fees, live venue status, and verified spots. Everything you need to go out with peace of mind.",
@@ -425,7 +432,7 @@
     "allOutingsSubtitle": "Explore, filter and contact directly via WhatsApp",
     "viewMap": "View on map",
     "askAssistant": "Ask KharjaBot",
-    "glowBtnBadge": "Tfarhida AI · 360° Recommendations",
+    "glowBtnBadge": "Hamla AI · 360° Recommendations",
     "glowBtnTitle": "Find my ideal outing with AI",
     "glowBtnSubtitle": "Mood, budget, weather, power availability... Let our AI pick your custom outing in 3 clicks.",
     "glowBtnAction": "Launch AI match"

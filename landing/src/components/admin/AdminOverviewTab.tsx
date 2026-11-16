@@ -44,7 +44,7 @@ export function AdminOverviewTab() {
           <article className="admin-metric-card" key={key}>
             <span className="admin-title-icon"><Icon size={19} aria-hidden="true" /></span>
             <p>{t(`admin.metrics.${key}`)}</p>
-            <strong>{value === undefined ? t('admin.unavailableShort') : value.toLocaleString()}</strong>
+            <strong>{typeof value !== 'number' || !Number.isFinite(value) ? t('admin.unavailableShort') : value.toLocaleString()}</strong>
           </article>
         ))}
       </div>

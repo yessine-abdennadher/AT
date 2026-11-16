@@ -20,5 +20,5 @@ export default defineConfig({
     },
     png: { compressionLevel: 9, quality: 90 },
   },
-  images: ['public/pwa-icon.svg'],
+  images: ['public/pwa-icon.png'],
 })

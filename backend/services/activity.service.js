@@ -2,15 +2,27 @@ import { Activity } from "../models/Activity.js";
 import { User } from "../models/User.js";
 import { escapeRegex } from "./activity.utils.js";
 
-const buildPublicActivityFilter = ({ type, city, category, search } = {}) => {
+const buildPublicActivityFilter = ({ type, city, category, search, district, intent, parking, wifi } = {}) => {
   const filter = { isApproved: true };
   const andFilters = [];
   if (type) filter.type = type;
   if (city) {
     const cityRegex = new RegExp(escapeRegex(city), "i");
+    filter.city = { $regex: escapeRegex(city), $options: "i" };
     andFilters.push({ $or: ["city", "cityFr", "cityAr", "cityEn", "translations.fr.city", "translations.ar.city", "translations.en.city"].map((field) => ({ [field]: cityRegex })) });
   }
   if (category) filter.category = category;
+  if (district) filter.district = district;
+  if (parking === "true") filter.parkingAccess = { $in: ["easy", "limited"] };
+  if (wifi === "true") filter.wifiQuality = { $in: ["fair", "good", "excellent"] };
+  const intentFilters = {
+    study_work: { powerOutlets: true, wifiQuality: { $in: ["good", "excellent"] }, noiseLevel: "low" },
+    match_tonight: { sportsBroadcast: true },
+    family: { familyFriendly: true },
+    nightlife: { liveMusic: true },
+    sports_activities: { $or: [{ sportTypes: { $exists: true, $ne: [] } }, { category: "sport" }] },
+  };
+  if (intentFilters[intent]) andFilters.push(intentFilters[intent]);
   if (search && search.trim()) {
     const searchRegex = new RegExp(escapeRegex(search), "i");
     andFilters.push({ $or: [
@@ -207,4 +219,9 @@ export {
   updateActivityPromotion,
   addActivityEvent,
 } from "./activity-partner.service.js";
+export const trackActivityInteraction = async (activityId, eventType, req = null, userId = null) => {
+  const { recordInteraction } = await import("./activity-interaction.service.js");
+  return recordInteraction({ activityId, eventType, req, userId });
+};
+
 export { updatePowerMode, recordPowerReport } from "./activity-power.service.js";

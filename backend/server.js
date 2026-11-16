@@ -20,6 +20,15 @@ export const startServer = async ({
   } else {
     console.log("🔒 [Security] Seeding désactivé hors développement.");
   }
+
+  // Initialisation du recalcul planifié idempotent des statistiques 30 jours
+  try {
+    const { initDailyStatsScheduler } = await import("./services/activity-stats-aggregator.service.js");
+    await initDailyStatsScheduler();
+  } catch (err) {
+    console.error("⚠️ [Scheduler] Erreur initialisation scheduler :", err.message);
+  }
+
   const server = listen(app, port);
   console.log(`🚀 [Server] Serveur backend démarré sur http://0.0.0.0:${port} (${env.NODE_ENV || "development"})`);
   return server;

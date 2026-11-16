@@ -29,7 +29,7 @@ export function AdminPartnersTab() {
 
   const visiblePartners = useMemo(() => (partners || []).filter((partner) => {
     const matchesSearch=[partner.name,partner.email,partner.establishmentName].some((value)=>value?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
-    const matchesFilter=filter==='all'||filter==='stale'?filter==='all'||Boolean(partner.hasStaleData):partner.partnerTier===filter;
+    const matchesFilter=filter==='all'||(filter==='stale'?Boolean(partner.hasStaleData):partner.partnerTier===filter);
     return matchesSearch&&matchesFilter;
   }),[partners,search,filter]);
 

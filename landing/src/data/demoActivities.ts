@@ -69,6 +69,30 @@ export interface DemoActivity {
   }>;
   partnerTier?: 'standard' | 'pro' | 'premium';
   isFeatured?: boolean;
+  district?: string;
+  priceMin?: number;
+  priceMax?: number;
+  priceUnit?: 'person' | 'item' | 'activity';
+  parkingAccess?: 'easy' | 'limited' | 'none';
+  wifiQuality?: 'poor' | 'fair' | 'good' | 'excellent';
+  powerOutlets?: boolean;
+  noiseLevel?: 'low' | 'moderate' | 'high';
+  familyFriendly?: boolean;
+  kidsArea?: boolean;
+  smokeFree?: boolean;
+  sportsBroadcast?: boolean;
+  liveMusic?: boolean;
+  sportTypes?: string[];
+  instagram?: string;
+  tiktok?: string;
+  isOpenNow?: boolean;
+  hasPowerBackup?: boolean;
+  analytics?: {
+    viewsCount?: number;
+    whatsappClicks?: number;
+    phoneClicks?: number;
+    mapsClicks?: number;
+  };
   menu?: ActivityMenuData;
 }
 

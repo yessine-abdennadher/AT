@@ -53,6 +53,8 @@ export const getPlatformStats = async () => {
     pendingActivities,
     totalReviews,
     activitiesByCity,
+    engagementAgg,
+    topDemandedActivities,
   ] = await Promise.all([
     User.countDocuments({ role: "user" }),
     User.countDocuments({ role: "partner" }),
@@ -64,7 +66,24 @@ export const getPlatformStats = async () => {
       { $group: { _id: "$city", count: { $sum: 1 } } },
       { $sort: { count: -1 } },
     ]),
+    Activity.aggregate([
+      {
+        $group: {
+          _id: null,
+          totalViews: { $sum: { $ifNull: ["$analytics.viewsCount", 0] } },
+          totalWhatsappClicks: { $sum: { $ifNull: ["$analytics.whatsappClicks", 0] } },
+          totalPhoneClicks: { $sum: { $ifNull: ["$analytics.phoneClicks", 0] } },
+        },
+      },
+    ]),
+    Activity.find()
+      .sort({ "analytics.whatsappClicks": -1, rating: -1 })
+      .limit(5)
+      .select("name city analytics")
+      .lean(),
   ]);
+
+  const engagement = engagementAgg[0] || { totalViews: 0, totalWhatsappClicks: 0, totalPhoneClicks: 0 };
 
   return {
     users: {
@@ -77,6 +96,21 @@ export const getPlatformStats = async () => {
       total: totalActivities,
       pendingApproval: pendingActivities,
       byCity: activitiesByCity.map((c) => ({ city: c._id || "Inconnu", count: c.count })),
+    },
+    engagement: {
+      totalViews: engagement.totalViews,
+      totalWhatsappClicks: engagement.totalWhatsappClicks,
+      totalPhoneClicks: engagement.totalPhoneClicks,
+      conversionRate: engagement.totalViews > 0
+        ? Math.round((engagement.totalWhatsappClicks / engagement.totalViews) * 100 * 10) / 10
+        : 0,
+      topDemanded: topDemandedActivities.map((a) => ({
+        id: a._id,
+        name: a.name,
+        city: a.city,
+        whatsappClicks: a.analytics?.whatsappClicks || 0,
+        viewsCount: a.analytics?.viewsCount || 0,
+      })),
     },
     reviews: {
       total: totalReviews,

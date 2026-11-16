@@ -19,6 +19,7 @@ import {
   getSystemStatus,
   getSearchSuggestions,
   postPowerReport,
+  trackActivity,
 } from "../controllers/activity.controller.js";
 import { protect, authorize } from "../middlewares/auth.middleware.js";
 
@@ -39,6 +40,7 @@ router.patch("/partner/:id/promotion", protect, authorize("admin", "partner"), s
 router.post("/partner/:id/events", protect, authorize("admin", "partner"), createEvent);
 
 router.post("/:id/favorite", protect, toggleFavorite);
+router.post("/:id/track", trackActivity);
 router.get("/:id", getActivity);
 
 // ── Routes des Avis & Réactions ─────────────────────────────────────────────

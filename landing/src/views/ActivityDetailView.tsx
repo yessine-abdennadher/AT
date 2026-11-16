@@ -5,6 +5,7 @@ import {
   createActivityReview,
   fetchActivityReviews,
   mapBackendToActivity,
+  trackActivityEvent,
   type BackendActivity,
   type PublicReview,
 } from '../services/activityApi';
@@ -51,6 +52,7 @@ export function ActivityDetailView() {
         if (active) {
           setActivity(mapBackendToActivity(result, language));
           setError(false);
+          void trackActivityEvent(activityId, 'view');
         }
       })
       .catch(() => {

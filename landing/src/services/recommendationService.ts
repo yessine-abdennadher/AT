@@ -2,6 +2,7 @@ import { apiRequest } from './apiClient';
 import type { BackendActivity } from './activityApi';
 
 export interface RecommendationFilters {
+  when?: 'now' | 'tonight' | 'weekend';
   city?: string;
   category?: string;
   type?: string;

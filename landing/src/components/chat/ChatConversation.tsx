@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 
@@ -6,8 +6,8 @@ interface ChatMessage { id: string; text: string; role: 'user' | 'assistant'; }
 interface ChatSession { sessionId: string; sessionToken: string; }
 interface StoredChatSession extends ChatSession { title: string; updatedAt?: string; }
 interface BackendChatMessage { sender?: string; role?: string; text?: string; suggestions?: string[]; }
-const HISTORY_STORAGE_KEY = 'tfarhida-chat-sessions';
-const ACTIVE_SESSION_STORAGE_KEY = 'tfarhida-chat-session';
+const HISTORY_STORAGE_KEY = 'Hamla-chat-sessions';
+const ACTIVE_SESSION_STORAGE_KEY = 'Hamla-chat-session';
 const MAX_STORED_SESSIONS = 20;
 
 function readStoredSessions(): StoredChatSession[] {
@@ -68,7 +68,7 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
     apiRequest<{ messages?: BackendChatMessage[] }>(`/chat/history/${encodeURIComponent(session.sessionId)}`, {
       headers: { 'X-Chat-Session-Token': session.sessionToken },
     }).then((result) => { if (alive) setMessages(mapMessages(result.messages)); }).catch(() => {
-      if (alive) { sessionStorage.removeItem('tfarhida-chat-session'); setSession(null); }
+      if (alive) { sessionStorage.removeItem('Hamla-chat-session'); setSession(null); }
     });
     return () => { alive = false; };
   }, [session]);
@@ -150,3 +150,4 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
     </form>
   </>;
 }
+

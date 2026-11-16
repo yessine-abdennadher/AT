@@ -76,33 +76,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="navbar-brand"
           >
-            {language === 'ar' ? (
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
-                <img
-                  src="/Logo.png"
-                  alt="Tfarhida Logo"
-                  className="navbar-brand-logo"
-                  style={{ height: '34px', width: 'auto' }}
-                />
-                <span className="navbar-brand-title">
-                  {t('brand.name')}
-                  {isPartnerView && (
-                    <span className="navbar-brand-domain"> Business</span>
-                  )}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }} dir="ltr">
+              <img
+                src={isDark || isHeroActive ? '/logo-hamla-white.png' : '/logo-hamla.png'}
+                alt="Hamla"
+                className="navbar-brand-logo-full"
+                style={{ height: '36px', width: 'auto' }}
+              />
+              {isPartnerView && (
+                <span className="navbar-brand-domain" style={{ fontWeight: 800, fontSize: '1.25rem' }}>
+                  {' '}Business
                 </span>
-              </div>
-            ) : (
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <img
-                  src={isDark ? '/logo-full-white.png' : '/logo-full.png'}
-                  alt="Tfarhida"
-                  className="navbar-brand-logo-full"
-                />
-                {isPartnerView && (
-                  <span className="navbar-brand-domain"> Business</span>
-                )}
-              </div>
-            )}
+              )}
+            </div>
           </a>
         </div>
 
@@ -156,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* 3. Contrôles de Droite (Ville, Langue, Thème, CTA) */}
         <div className="navbar-actions">
-      
+
           {/* Sélecteur de Langue (FR / AR / EN) */}
           <div ref={langMenuRef} style={{ position: 'relative' }}>
             <button
@@ -234,7 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button type="button" className="btn btn-primary nav-login-btn" onClick={onOpenAuth}>{t('auth.login')}</button>
           )}
-          
+
 
           {/* Bouton Menu Mobile */}
           <button

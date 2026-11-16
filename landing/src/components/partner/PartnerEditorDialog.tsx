@@ -27,6 +27,12 @@ export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) 
       name: activity?.name || '', category: activity?.category || 'food', type: activity?.type || 'restaurant',
       city: activity?.city || '', address: activity?.address || '', mapsUrl: activity?.mapsUrl || '',
       price: String(activity?.price ?? 0), description: activity?.description || '', imageUrl: activity?.imageUrl || '',
+      district: activity?.district || '', priceMin: activity?.priceMin == null ? '' : String(activity.priceMin),
+      priceMax: activity?.priceMax == null ? '' : String(activity.priceMax), priceUnit: activity?.priceUnit || '',
+      parkingAccess: activity?.parkingAccess || '', wifiQuality: activity?.wifiQuality || '', powerOutlets: activity?.powerOutlets ?? '',
+      noiseLevel: activity?.noiseLevel || '', familyFriendly: activity?.familyFriendly ?? '', kidsArea: activity?.kidsArea ?? '',
+      smokeFree: activity?.smokeFree ?? '', sportsBroadcast: activity?.sportsBroadcast ?? '', liveMusic: activity?.liveMusic ?? '',
+      sportTypes: activity?.sportTypes?.join(', ') || '', tiktok: activity?.tiktok || '',
       menuImageUrl: activity?.menuImageUrl || '', menuUrl: activity?.menuUrl || '',
       amenities: activity?.amenities?.join(', ') || '', phone: activity?.phone || '', whatsapp: activity?.whatsapp || '', instagram: activity?.instagram || '',
       openingTime: activity?.openingTime || '09:00', closingTime: activity?.closingTime || '23:00',
@@ -55,14 +61,30 @@ export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) 
           city: String(form.city || '').trim(), address: String(form.address || '').trim(),
           locationName: String(form.address || form.city || '').trim(), mapsUrl: String(form.mapsUrl || '').trim(),
           price: Number(form.price) || 0, description: String(form.description || '').trim(), imageUrl: String(form.imageUrl || '').trim(),
+          district: String(form.district || '') || null,
+          priceMin: String(form.priceMin).trim() === '' ? null : Number(form.priceMin),
+          priceMax: String(form.priceMax).trim() === '' ? null : Number(form.priceMax),
+          priceUnit: String(form.priceUnit || '') || null,
+          parkingAccess: String(form.parkingAccess || '') || null,
+          wifiQuality: String(form.wifiQuality || '') || null,
+          powerOutlets: form.powerOutlets === '' ? null : form.powerOutlets === 'true',
+          noiseLevel: String(form.noiseLevel || '') || null,
+          familyFriendly: form.familyFriendly === '' ? null : form.familyFriendly === 'true',
+          kidsArea: form.kidsArea === '' ? null : form.kidsArea === 'true',
+          smokeFree: form.smokeFree === '' ? null : form.smokeFree === 'true',
+          sportsBroadcast: form.sportsBroadcast === '' ? null : form.sportsBroadcast === 'true',
+          liveMusic: form.liveMusic === '' ? null : form.liveMusic === 'true',
+          sportTypes: String(form.sportTypes || '').split(',').map((value) => value.trim()).filter(Boolean),
           menuImageUrl: String(form.menuImageUrl || '').trim(), menuUrl: String(form.menuUrl || '').trim(),
           amenities: String(form.amenities || '').split(',').map((amenity) => amenity.trim()).filter(Boolean),
           phone: String(form.phone || '').trim(), whatsapp: String(form.whatsapp || '').trim(), instagram: String(form.instagram || '').trim().replace(/^@/, ''),
+          tiktok: String(form.tiktok || '').trim().replace(/^@/, ''),
           openingTime: String(form.openingTime || ''), closingTime: String(form.closingTime || ''),
           openDays: String(form.openDays || '').split(',').map((day) => day.trim()).filter(Boolean),
           hasAirConditioning: Boolean(form.hasAirConditioning), hasPowerBackup: Boolean(form.hasPowerBackup),
         } as PartnerActivityInput;
         if (!payload.name || !payload.city || !payload.imageUrl || !payload.description) throw new Error(t('partnerDashboard.requiredFields'));
+        if (payload.priceMin != null && payload.priceMax != null && payload.priceMin > payload.priceMax) throw new Error(t('hamlaDiscovery.priceRangeError'));
       } else if (mode === 'promotion') {
         payload = {
           isPromo: Boolean(form.isPromo), promoType: String(form.promoType) as 'all' | 'item',
@@ -115,7 +137,20 @@ export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) 
           {select('type', t('partnerDashboard.type'), [['restaurant', t('partnerDashboard.restaurant')], ['cafe', t('partnerDashboard.cafe')], ['activity', t('partnerDashboard.activityType')], ['other', t('partnerDashboard.other')]])}
           {select('category', t('partnerDashboard.category'), [['food', t('partnerDashboard.food')], ['fun', t('partnerDashboard.fun')], ['sport', t('partnerDashboard.sport')], ['outdoor', t('partnerDashboard.outdoor')], ['creative', t('partnerDashboard.creative')], ['couple', t('partnerDashboard.couple')], ['friends', t('partnerDashboard.friends')]])}
           {input('city', t('partnerDashboard.city'), 'text', true)}{input('address', t('partnerDashboard.address'))}
+          {select('district', t('hamlaDiscovery.district'), [['', t('hamlaDiscovery.unknown')], ...['route-aeroport', 'route-tunis', 'route-gremda', 'route-ain', 'centre-bab-bhar', 'sakiet-ezzit', 'sakiet-eddaier', 'chott-thyna', 'kerkennah'].map((slug) => [slug, t(`hamlaDiscovery.districts.${slug}`)] as [string, string])])}
           {input('mapsUrl', t('partnerDashboard.mapsUrl'), 'url')}{input('price', t('partnerDashboard.price'), 'number')}
+          {input('priceMin', t('hamlaDiscovery.priceMin'), 'number')}{input('priceMax', t('hamlaDiscovery.priceMax'), 'number')}
+          {select('priceUnit', t('hamlaDiscovery.priceUnit'), [['', t('hamlaDiscovery.unknown')], ['person', t('hamlaDiscovery.perPerson')], ['item', t('hamlaDiscovery.perItem')], ['activity', t('hamlaDiscovery.perActivity')]])}
+          {select('parkingAccess', t('hamlaDiscovery.parking'), [['', t('hamlaDiscovery.unknown')], ['easy', t('hamlaDiscovery.easy')], ['limited', t('hamlaDiscovery.limited')], ['none', t('hamlaDiscovery.none')]])}
+          {select('wifiQuality', t('hamlaDiscovery.wifi'), [['', t('hamlaDiscovery.unknown')], ['poor', t('hamlaDiscovery.poor')], ['fair', t('hamlaDiscovery.fair')], ['good', t('hamlaDiscovery.good')], ['excellent', t('hamlaDiscovery.excellent')]])}
+          {select('noiseLevel', t('hamlaDiscovery.noise'), [['', t('hamlaDiscovery.unknown')], ['low', t('hamlaDiscovery.low')], ['moderate', t('hamlaDiscovery.moderate')], ['high', t('hamlaDiscovery.high')]])}
+          {select('powerOutlets', t('hamlaDiscovery.outlets'), [['', t('hamlaDiscovery.unknown')], ['true', t('hamlaDiscovery.yes')], ['false', t('hamlaDiscovery.no')]])}
+          {select('familyFriendly', t('hamlaDiscovery.family'), [['', t('hamlaDiscovery.unknown')], ['true', t('hamlaDiscovery.yes')], ['false', t('hamlaDiscovery.no')]])}
+          {select('kidsArea', t('hamlaDiscovery.kidsArea'), [['', t('hamlaDiscovery.unknown')], ['true', t('hamlaDiscovery.yes')], ['false', t('hamlaDiscovery.no')]])}
+          {select('smokeFree', t('hamlaDiscovery.smokeFree'), [['', t('hamlaDiscovery.unknown')], ['true', t('hamlaDiscovery.yes')], ['false', t('hamlaDiscovery.no')]])}
+          {select('sportsBroadcast', t('hamlaDiscovery.matches'), [['', t('hamlaDiscovery.unknown')], ['true', t('hamlaDiscovery.yes')], ['false', t('hamlaDiscovery.no')]])}
+          {select('liveMusic', t('hamlaDiscovery.liveMusic'), [['', t('hamlaDiscovery.unknown')], ['true', t('hamlaDiscovery.yes')], ['false', t('hamlaDiscovery.no')]])}
+          {input('sportTypes', t('hamlaDiscovery.sportTypes'))}{input('tiktok', t('hamlaDiscovery.tiktok'))}
           {input('amenities', t('partnerDashboard.amenities'))}{input('menuUrl', t('partnerDashboard.menuUrl'), 'url')}
           {input('phone', t('partnerDashboard.phone'), 'tel')}{input('whatsapp', t('partnerDashboard.whatsapp'), 'tel')}
           {input('instagram', t('partnerDashboard.instagram'))}{input('openingTime', t('partnerDashboard.openingTime'), 'time')}

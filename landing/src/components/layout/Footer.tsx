@@ -1,7 +1,6 @@
 import React from 'react';
 import { Mail, Phone, Zap, Building2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { useTheme } from '../../context/ThemeContext';
 
 const InstagramIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -31,7 +30,6 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
   const { t, isRTL } = useLanguage();
-  const { isDark } = useTheme();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -43,37 +41,19 @@ export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
             marginBottom: '48px',
           }}
         >
-          {/* Colonne 1 : Marque Tfarhida & Réseaux Sociaux */}
+          {/* Colonne 1 : Marque Hamla & Réseaux Sociaux */}
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-              {isRTL ? (
-                <>
-                  <img
-                    src="/Logo.png"
-                    alt="Tfarhida Logo"
-                    style={{
-                      height: '34px',
-                      width: 'auto',
-                      objectFit: 'contain',
-                      filter: 'drop-shadow(0 2px 6px rgba(0, 210, 255, 0.25))',
-                    }}
-                  />
-                  <span style={{ fontSize: '1.4rem', fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--color-navy)' }}>
-                    {t('brand.name')}
-                  </span>
-                </>
-              ) : (
-                <img
-                  src={isDark ? '/logo-full-white.png' : '/logo-full.png'}
-                  alt="Tfarhida"
-                  style={{
-                    height: '32px',
-                    width: 'auto',
-                    objectFit: 'contain',
-                    filter: 'drop-shadow(0 2px 6px rgba(0, 210, 255, 0.22))',
-                  }}
-                />
-              )}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }} dir="ltr">
+              <img
+                src="/logo-hamla.png"
+                alt="Hamla"
+                style={{
+                  height: '36px',
+                  width: 'auto',
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 2px 6px rgba(0, 210, 255, 0.25))',
+                }}
+              />
               <span
                 style={{
                   fontSize: '0.8rem',
@@ -81,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
                   fontWeight: 700,
                   color: 'var(--color-purple-signature)',
                   backgroundColor: 'var(--color-pale-purple)',
-                  padding: '2px 8px',
+                  padding: '3px 10px',
                   borderRadius: '8px',
                 }}
               >
@@ -98,7 +78,7 @@ export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram Tfarhida"
+                aria-label="Instagram Hamla"
                 className="footer-social-link"
               >
                 <InstagramIcon size={18} />
@@ -107,7 +87,7 @@ export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
                 href="https://facebook.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Facebook Tfarhida"
+                aria-label="Facebook Hamla"
                 className="footer-social-link"
               >
                 <FacebookIcon size={18} />
@@ -116,7 +96,7 @@ export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
                 href="https://linkedin.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LinkedIn Tfarhida"
+                aria-label="LinkedIn Hamla"
                 className="footer-social-link"
               >
                 <LinkedinIcon size={18} />
@@ -194,12 +174,12 @@ export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
             <h4 className="footer-heading">{t('footer.contactTitle')}</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.875rem' }}>
               <a
-                href="mailto:contact@tfarhida.tn"
+                href="mailto:contact@hamla.tn"
                 className="footer-link"
                 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
               >
                 <Mail size={16} color="var(--color-primary)" />
-                <span>contact@tfarhida.tn</span>
+                <span>contact@hamla.tn</span>
               </a>
               <a
                 href="tel:+21674000000"
