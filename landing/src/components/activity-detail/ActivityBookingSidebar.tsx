@@ -1,7 +1,15 @@
 import React from 'react';
-import { Star, MessageCircle, Phone, ExternalLink, MapPin, Clock, Zap, ShieldCheck, Sparkles } from 'lucide-react';
+import { Star, MessageCircle, Phone, ExternalLink, MapPin, Clock, Zap, ShieldCheck, Sparkles, Wifi, Car } from 'lucide-react';
 import type { DemoActivity } from '../../data/demoActivities';
 import { useLanguage } from '../../context/LanguageContext';
+
+const InstagramIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
 
 interface ActivityBookingSidebarProps {
   activity: DemoActivity;
@@ -22,6 +30,14 @@ export const ActivityBookingSidebar: React.FC<ActivityBookingSidebarProps> = ({
   // Priorité aux avis réels reçus, avec repli sur la note officielle de l'activité
   const ratingValue = reviewsCount > 0 ? averageRating : (activity.rating || 0);
   const countValue = reviewsCount > 0 ? reviewsCount : (activity.reviewCount || 0);
+  const priceKnown = activity.priceMin != null || activity.priceMax != null || activity.price > 0;
+  const priceText = activity.priceMin != null || activity.priceMax != null
+    ? activity.priceMin != null && activity.priceMax != null && activity.priceMin !== activity.priceMax
+      ? `${activity.priceMin}–${activity.priceMax} DT`
+      : `${activity.priceMin ?? activity.priceMax} DT`
+    : activity.price > 0 ? `${activity.price} DT` : '';
+  const socialUrl = (value: string, network: 'instagram' | 'tiktok') =>
+    /^https?:\/\//i.test(value) ? value : `https://${network}.com/${value.replace(/^@/, '')}`;
 
   const mapsUrl =
     activity.coordinates?.latitude && activity.coordinates?.longitude
@@ -38,14 +54,14 @@ export const ActivityBookingSidebar: React.FC<ActivityBookingSidebarProps> = ({
         {/* Prix & Note */}
         <div className="activity-detail-price-box">
           <div>
-            {activity.price > 0 ? (
+            {priceKnown ? (
               <>
-                <span className="activity-detail-price-amount">{activity.price} DT</span>
-                <span className="activity-detail-price-label"> / personne</span>
+                <span className="activity-detail-price-amount">{priceText}</span>
+                {activity.priceUnit && <span className="activity-detail-price-label"> / {t(`hamlaDiscovery.per${activity.priceUnit[0].toUpperCase()}${activity.priceUnit.slice(1)}`)}</span>}
               </>
             ) : (
-              <span className="activity-detail-price-amount" style={{ color: 'var(--color-emerald, #10B981)', fontSize: '1.4rem' }}>
-                Accès Libre
+              <span className="activity-detail-price-amount" style={{ fontSize: '1.1rem' }}>
+                {t('hamlaDiscovery.unknownPrice')}
               </span>
             )}
           </div>
@@ -125,8 +141,13 @@ export const ActivityBookingSidebar: React.FC<ActivityBookingSidebarProps> = ({
 
           <div className="activity-detail-info-row">
             <Clock size={16} color="var(--color-primary)" style={{ flexShrink: 0 }} aria-hidden="true" />
-            <span>Ouvert aujourd'hui</span>
+            <span>{t('hamlaDiscovery.hoursToConfirm')}</span>
           </div>
+
+          {activity.parkingAccess && <div className="activity-detail-info-row"><Car size={16} color="var(--color-primary)" aria-hidden="true" /><span>{t('hamlaDiscovery.parking')}: {t(`hamlaDiscovery.${activity.parkingAccess}`)}</span></div>}
+          {activity.wifiQuality && <div className="activity-detail-info-row"><Wifi size={16} color="var(--color-primary)" aria-hidden="true" /><span>{t('hamlaDiscovery.wifi')}: {t(`hamlaDiscovery.${activity.wifiQuality}`)}</span></div>}
+          {activity.instagram && <a className="activity-detail-info-row" href={socialUrl(activity.instagram, 'instagram')} target="_blank" rel="noopener noreferrer"><InstagramIcon size={16} /><span>Instagram</span></a>}
+          {activity.tiktok && <a className="activity-detail-info-row" href={socialUrl(activity.tiktok, 'tiktok')} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /><span>TikTok</span></a>}
 
           {activity.lightingActive && (
             <div className="activity-detail-info-row" style={{ color: '#059669', fontWeight: 700 }}>

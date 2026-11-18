@@ -9,6 +9,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: 'user' | 'partner' | 'admin';
+  avatar?: string;
   city?: string;
   favoriteActivities?: string[];
   partnerTier?: 'standard' | 'pro' | 'premium';
@@ -74,6 +75,22 @@ export const authService = {
 
   async toggleFavorite(activityId: string): Promise<{ isFavorite: boolean }> {
     return apiRequest<{ isFavorite: boolean }>(`/activities/${encodeURIComponent(activityId)}/favorite`, { method: 'POST' });
+  },
+
+  async loginWithGoogle(idToken: string): Promise<AuthUser> {
+    const result = await apiRequest<AuthResponse>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ idToken }),
+    });
+    return result.user;
+  },
+
+  async loginWithFacebook(accessToken: string): Promise<AuthUser> {
+    const result = await apiRequest<AuthResponse>('/auth/facebook', {
+      method: 'POST',
+      body: JSON.stringify({ accessToken }),
+    });
+    return result.user;
   },
 
   async forgotPassword(email: string): Promise<{ success: boolean; message: string; email: string; devOtp?: string }> {

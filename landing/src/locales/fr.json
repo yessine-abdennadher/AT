@@ -1,11 +1,11 @@
 {
   "hamlaDiscovery": {
-    "district": "Quartier de Sfax",
+    "district": "Quartier de Sfax", "unknownPrice": "Prix non renseigné", "hoursToConfirm": "Horaires à confirmer",
     "unknown": "Non renseigné",
     "districts": { "route-aeroport": "Route de l’Aéroport", "route-tunis": "Route de Tunis", "route-gremda": "Route de Gremda", "route-ain": "Route de l’Aïn", "centre-bab-bhar": "Centre / Bab Bhar", "sakiet-ezzit": "Sakiet Ezzit", "sakiet-eddaier": "Sakiet Eddaïer", "chott-thyna": "Chott / Thyna", "kerkennah": "Kerkennah" },
     "priceMin": "Prix minimum (DT)", "priceMax": "Prix maximum (DT)", "priceUnit": "Prix par", "perPerson": "Personne", "perItem": "Article", "perActivity": "Activité", "priceRangeError": "Le prix maximum doit être supérieur ou égal au prix minimum.",
     "parking": "Parking", "easy": "Facile", "limited": "Limité", "none": "Aucun", "wifi": "Qualité du Wi-Fi", "poor": "Faible", "fair": "Correcte", "good": "Bonne", "excellent": "Excellente", "noise": "Niveau sonore", "low": "Calme", "moderate": "Modéré", "high": "Élevé", "outlets": "Prises électriques", "family": "Adapté aux familles", "kidsArea": "Espace enfants", "smokeFree": "Espace non-fumeur", "matches": "Diffusion de matchs", "liveMusic": "Musique live", "sportTypes": "Sports proposés (séparés par des virgules)", "tiktok": "TikTok", "yes": "Oui", "no": "Non",
-    "intentLabel": "Je cherche", "intents": { "study_work": "Calme pour étudier / travailler", "match_tonight": "Voir un match", "family": "Sortie en famille", "nightlife": "Soirée et ambiance", "sports_activities": "Sport et activités" }, "allDistricts": "Tous les quartiers", "parkingFilter": "Parking disponible", "wifiFilter": "Wi-Fi correct ou meilleur", "reset": "Effacer"
+    "intentLabel": "Je cherche", "intents": { "study_work": "Calme pour étudier / travailler", "match_tonight": "Lieux qui diffusent les matchs", "family": "Sortie en famille", "nightlife": "Soirée et ambiance", "sports_activities": "Sport et activités" }, "allDistricts": "Tous les quartiers", "parkingFilter": "Parking disponible", "wifiFilter": "Wi-Fi correct ou meilleur", "reset": "Effacer"
   },
   "iosInstall": {
     "title": "Installez Hamla sur votre iPhone",
@@ -59,6 +59,8 @@
     "forgotPassword": "Mot de passe oublié ?",
     "forgotPasswordAlert": "Pour réinitialiser votre mot de passe, contactez l'assistance ou utilisez votre adresse email.",
     "continueWithGoogle": "Continuer avec Google",
+    "continueWithFacebook": "Continuer avec Facebook",
+    "socialConfigHint": "La configuration des clés API Google et Facebook est en cours. Vous pouvez aussi vous connecter par email.",
     "orDivider": "ou avec votre email",
     "noAccount": "Pas encore de compte ?",
     "haveAccount": "Vous avez déjà un compte ?",

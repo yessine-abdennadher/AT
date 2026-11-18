@@ -60,6 +60,10 @@ export const ActivityExplorer: React.FC<ActivityExplorerProps> = ({
   const [activeCategory, setActiveCategory] = useState<ActivityCategoryFilter>((searchParams.get('category') as ActivityCategoryFilter) || 'all');
   const [selectedCity, setSelectedCity] = useState(searchParams.get('city') || 'all');
   const [localSearch, setLocalSearch] = useState(searchParams.get('search') || '');
+  const [intent, setIntent] = useState(searchParams.get('intent') || '');
+  const [district, setDistrict] = useState(searchParams.get('district') || '');
+  const [parking, setParking] = useState(searchParams.get('parking') === 'true');
+  const [wifi, setWifi] = useState(searchParams.get('wifi') === 'true');
   const [loadedPage, setLoadedPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -83,14 +87,20 @@ export const ActivityExplorer: React.FC<ActivityExplorerProps> = ({
     activeCategory === 'all' ? next.delete('category') : next.set('category', activeCategory);
     selectedCity === 'all' ? next.delete('city') : next.set('city', selectedCity);
     localSearch.trim() ? next.set('search', localSearch.trim()) : next.delete('search');
+    intent ? next.set('intent', intent) : next.delete('intent');
+    district ? next.set('district', district) : next.delete('district');
+    parking ? next.set('parking', 'true') : next.delete('parking');
+    wifi ? next.set('wifi', 'true') : next.delete('wifi');
     setSearchParams(next, { replace: true });
-  }, [activeCategory, selectedCity, localSearch]);
+  }, [activeCategory, selectedCity, localSearch, intent, district, parking, wifi]);
 
   const filters = () => ({
     ...(selectedCity !== 'all' ? { city: selectedCity } : {}),
     ...(activeCategory === 'restaurant' || activeCategory === 'cafe' ? { type: activeCategory } : {}),
     ...(activeCategory !== 'all' && activeCategory !== 'restaurant' && activeCategory !== 'cafe' ? { category: activeCategory } : {}),
     ...(localSearch.trim() ? { search: localSearch.trim() } : {}),
+    ...(intent ? { intent } : {}), ...(district ? { district } : {}),
+    ...(parking ? { parking } : {}), ...(wifi ? { wifi } : {}),
   });
 
   useEffect(() => {
@@ -115,7 +125,7 @@ export const ActivityExplorer: React.FC<ActivityExplorerProps> = ({
         .finally(() => { if (alive && requestId === requestVersion.current) setLoading(false); });
     }, localSearch.trim() ? 250 : 0);
     return () => { alive = false; window.clearTimeout(timer); };
-  }, [language, reloadVersion, activeCategory, selectedCity, localSearch]);
+  }, [language, reloadVersion, activeCategory, selectedCity, localSearch, intent, district, parking, wifi]);
 
   const loadMore = async () => {
     if (loadingMore || !hasMore) return;
@@ -208,6 +218,30 @@ export const ActivityExplorer: React.FC<ActivityExplorerProps> = ({
               {cities.map((city) => <option key={city.value} value={city.value}>{city.label}</option>)}
             </select>
           </label>
+        </div>
+
+        <div className="hamla-discovery-filters" dir={isRTL ? 'rtl' : 'ltr'}>
+          <span className="hamla-discovery-label">{t('hamlaDiscovery.intentLabel')}</span>
+          <div className="hamla-intent-list" role="group" aria-label={t('hamlaDiscovery.intentLabel')}>
+            {(['study_work', 'match_tonight', 'family', 'nightlife', 'sports_activities'] as const).map((key) => (
+              <button key={key} type="button" className={`hamla-intent-chip${intent === key ? ' is-active' : ''}`}
+                aria-pressed={intent === key} onClick={() => setIntent((current) => current === key ? '' : key)}>
+                {t(`hamlaDiscovery.intents.${key}`)}
+              </button>
+            ))}
+          </div>
+          <label className="activity-explorer-city hamla-district-filter">
+            <MapPin size={17} aria-hidden="true" />
+            <span className="sr-only">{t('hamlaDiscovery.district')}</span>
+            <select value={district} onChange={(event) => setDistrict(event.target.value)} aria-label={t('hamlaDiscovery.district')}>
+              <option value="">{t('hamlaDiscovery.allDistricts')}</option>
+              {(['route-aeroport', 'route-tunis', 'route-gremda', 'route-ain', 'centre-bab-bhar', 'sakiet-ezzit', 'sakiet-eddaier', 'chott-thyna', 'kerkennah'] as const).map((slug) =>
+                <option key={slug} value={slug}>{t(`hamlaDiscovery.districts.${slug}`)}</option>)}
+            </select>
+          </label>
+          <label className="hamla-toggle-filter"><input type="checkbox" checked={parking} onChange={(event) => setParking(event.target.checked)} />{t('hamlaDiscovery.parkingFilter')}</label>
+          <label className="hamla-toggle-filter"><input type="checkbox" checked={wifi} onChange={(event) => setWifi(event.target.checked)} />{t('hamlaDiscovery.wifiFilter')}</label>
+          {(intent || district || parking || wifi) && <button className="hamla-clear-filter" type="button" onClick={() => { setIntent(''); setDistrict(''); setParking(false); setWifi(false); }}>{t('hamlaDiscovery.reset')}</button>}
         </div>
 
         {/* ── Segmented Control iOS Apple Signature Gradient ── */}
@@ -327,6 +361,7 @@ export const ActivityExplorer: React.FC<ActivityExplorerProps> = ({
                 setActiveCategory('all');
                 setSelectedCity('all');
                 setLocalSearch('');
+                setIntent(''); setDistrict(''); setParking(false); setWifi(false);
                 if (onResetSearch) onResetSearch();
               }}
               className="btn btn-secondary"
@@ -548,8 +583,8 @@ export const ActivityExplorer: React.FC<ActivityExplorerProps> = ({
                       position: 'absolute',
                       bottom: '12px',
                       right: '12px',
-                      backgroundColor: activity.price === 0 ? 'rgba(16, 185, 129, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-                      color: activity.price === 0 ? '#FFFFFF' : 'var(--color-navy)',
+                      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                      color: 'var(--color-navy)',
                       padding: '5px 12px',
                       borderRadius: 'var(--radius-full)',
                       fontSize: '0.85rem',
@@ -559,8 +594,11 @@ export const ActivityExplorer: React.FC<ActivityExplorerProps> = ({
                       zIndex: 3,
                     }}
                   >
-                    {activity.price === 0 ? 'Gratuit' : `${activity.price} DT`}
-                    {activity.price > 0 && <span style={{ fontSize: '0.725rem', fontWeight: 600, opacity: 0.8 }}> /pers</span>}
+                    {activity.priceMin != null || activity.priceMax != null
+                      ? activity.priceMin != null && activity.priceMax != null && activity.priceMin !== activity.priceMax
+                        ? `${activity.priceMin}–${activity.priceMax} DT`
+                        : `${activity.priceMin ?? activity.priceMax} DT`
+                      : activity.price > 0 ? `${activity.price} DT` : t('hamlaDiscovery.unknownPrice')}
                   </div>
                 </div>
 

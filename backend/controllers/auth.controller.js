@@ -52,7 +52,13 @@ export const loginUser = async (req, res, next) => {
   try {
     const result = await authService.loginUser(req.body);
     if (result.mfaRequired) {
-      return res.status(202).json({ success: true, mfaRequired: true, challengeId: result.challengeId, maskedEmail: result.maskedEmail });
+      return res.status(202).json({
+        success: true,
+        mfaRequired: true,
+        challengeId: result.challengeId,
+        maskedEmail: result.maskedEmail,
+        ...(result.devOtp ? { devOtp: result.devOtp } : {}),
+      });
     }
     const browserSession = setBrowserSession(req, res, result);
     res.json({
@@ -173,6 +179,23 @@ export const getFavorites = async (req, res, next) => {
 export const googleAuth = async (req, res, next) => {
   try {
     const result = await authService.authenticateWithGoogle(req.body);
+    const browserSession = setBrowserSession(req, res, result);
+    res.status(200).json({
+      success: true,
+      ...(!browserSession ? { token: result.accessToken, accessToken: result.accessToken, refreshToken: result.refreshToken } : {}),
+      user: result.user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Authentification / Connexion avec Facebook OAuth
+// @route   POST /api/auth/facebook
+// @access  Public
+export const facebookAuth = async (req, res, next) => {
+  try {
+    const result = await authService.authenticateWithFacebook(req.body);
     const browserSession = setBrowserSession(req, res, result);
     res.status(200).json({
       success: true,

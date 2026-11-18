@@ -187,24 +187,36 @@
   box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
 }
 
-/* 6. Bouton Social Google 1-Clic */
+/* 6. Boutons Sociaux Google & Facebook 1-Clic */
+.auth-social-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  width: 100%;
+}
+
 .auth-social-btn {
   width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-height: 46px;
-  padding: 0.65rem 1rem;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
   border: 1px solid var(--border-strong);
   border-radius: 0.85rem;
   background: var(--bg-main);
   color: var(--text-primary);
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 180ms ease;
+}
+
+.auth-facebook-btn:hover {
+  border-color: #1877F2;
+  background: rgba(24, 119, 242, 0.06);
 }
 
 .auth-social-btn:hover {

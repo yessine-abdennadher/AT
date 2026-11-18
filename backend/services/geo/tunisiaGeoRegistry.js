@@ -279,6 +279,13 @@ export const cleanGeoString = (str = "") =>
     .trim()
     .toLowerCase();
 
+export const resolveSfaxDiscoveryDistrict = (value = "") => {
+  const normalized = cleanGeoString(value);
+  return SFAX_DISCOVERY_DISTRICTS.find((district) =>
+    cleanGeoString(district.slug) === normalized || district.aliases.some((alias) => cleanGeoString(alias) === normalized)
+  ) || null;
+};
+
 /**
  * Résout une chaîne géographique (nom de ville, délégation, alias, arabe/français)
  * vers son entité canonique structurée.

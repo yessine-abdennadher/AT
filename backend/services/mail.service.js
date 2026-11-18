@@ -6,9 +6,14 @@
 
 export async function sendPartnerOtpEmail({ email, managerName, establishmentName, otpCode }) {
   const apiKey = process.env.RESEND_API_KEY;
+  const isDev = process.env.NODE_ENV === "development" || !process.env.NODE_ENV;
 
-  // Refuser l'émission si l'email n'est pas réellement envoyé.
+  // Refuser l'émission si l'email n'est pas réellement envoyé (sauf en dev).
   if (!apiKey || apiKey === "re_test_dummy_key" || apiKey.trim() === "") {
+    if (isDev) {
+      console.log(`\n🔑 [DEV PARTNER OTP] Code pour ${email} : ${otpCode}\n`);
+      return { success: true, delivered: false, dev: true };
+    }
     const error = new Error("Le service d'envoi d'emails n'est pas configuré.");
     error.statusCode = 503;
     throw error;
@@ -88,6 +93,12 @@ export async function sendPartnerOtpEmail({ email, managerName, establishmentNam
 
     const data = await res.json();
     if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      console.warn(`[Resend Partner Warning] Échec envoi email à ${email} (${res.status}):`, errData.message || res.statusText);
+      if (isDev) {
+        console.log(`\n🔑 [FALLBACK DEV PARTNER OTP] Code pour ${email} : ${otpCode}\n`);
+        return { success: true, delivered: false, dev: true };
+      }
       const error = new Error("Impossible d'envoyer le code de vérification.");
       error.statusCode = 503;
       throw error;
@@ -102,27 +113,52 @@ export async function sendPartnerOtpEmail({ email, managerName, establishmentNam
 
 export async function sendAdminLoginOtpEmail({ email, otpCode }) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
+  const isDev = process.env.NODE_ENV === "development" || !process.env.NODE_ENV;
+
   if (!apiKey || apiKey === "re_test_dummy_key") {
+    if (isDev) {
+      console.log(`\n🔑 [DEV ADMIN OTP] Code de connexion pour ${email} : ${otpCode}\n`);
+      return { success: true, delivered: false, dev: true };
+    }
     const error = new Error("Le service d’envoi des codes admin n’est pas configuré.");
     error.statusCode = 503;
     throw error;
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.RESEND_FROM || "Tfarhida <onboarding@resend.dev>",
-      to: [email],
-      subject: "Code de connexion administrateur ActivityTN",
-      text: `Votre code de connexion administrateur est ${otpCode}. Il expire dans 10 minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez cet email.`,
-    }),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) {
-    const error = new Error("Impossible d’envoyer le code de connexion administrateur.");
-    error.statusCode = 503;
-    throw error;
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || "Tfarhida <onboarding@resend.dev>",
+        to: [email],
+        subject: "Code de connexion administrateur ActivityTN",
+        text: `Votre code de connexion administrateur est ${otpCode}. Il expire dans 10 minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez cet email.`,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      console.warn(`[Resend Warning] Échec envoi email à ${email} (${response.status}):`, errData.message || response.statusText);
+
+      // En mode développement, si Resend bloque l'email (ex: domaine non vérifié / compte test), afficher le code en console
+      if (isDev) {
+        console.log(`\n🔑 [FALLBACK DEV ADMIN OTP] Code de connexion pour ${email} : ${otpCode}\n`);
+        return { success: true, delivered: false, dev: true };
+      }
+
+      const error = new Error("Impossible d’envoyer le code de connexion administrateur.");
+      error.statusCode = 503;
+      throw error;
+    }
+  } catch (err) {
+    if (isDev) {
+      console.log(`\n🔑 [FALLBACK DEV ADMIN OTP] Code de connexion pour ${email} : ${otpCode}\n`);
+      return { success: true, delivered: false, dev: true };
+    }
+    if (!err.statusCode) err.statusCode = 503;
+    throw err;
   }
 }
 

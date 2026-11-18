@@ -1,10 +1,10 @@
 {
   "hamlaDiscovery": {
-    "district": "Sfax district", "unknown": "Not provided",
+    "district": "Sfax district", "unknown": "Not provided", "unknownPrice": "Price not provided", "hoursToConfirm": "Hours to be confirmed",
     "districts": { "route-aeroport": "Airport Road", "route-tunis": "Tunis Road", "route-gremda": "Gremda Road", "route-ain": "Aïn Road", "centre-bab-bhar": "Centre / Bab Bhar", "sakiet-ezzit": "Sakiet Ezzit", "sakiet-eddaier": "Sakiet Eddaïer", "chott-thyna": "Chott / Thyna", "kerkennah": "Kerkennah" },
     "priceMin": "Minimum price (TND)", "priceMax": "Maximum price (TND)", "priceUnit": "Price per", "perPerson": "Person", "perItem": "Item", "perActivity": "Activity", "priceRangeError": "Maximum price must be greater than or equal to minimum price.",
     "parking": "Parking", "easy": "Easy", "limited": "Limited", "none": "None", "wifi": "Wi-Fi quality", "poor": "Poor", "fair": "Fair", "good": "Good", "excellent": "Excellent", "noise": "Noise level", "low": "Quiet", "moderate": "Moderate", "high": "High", "outlets": "Power outlets", "family": "Family friendly", "kidsArea": "Kids area", "smokeFree": "Smoke-free area", "matches": "Sports broadcasts", "liveMusic": "Live music", "sportTypes": "Sports offered (comma separated)", "tiktok": "TikTok", "yes": "Yes", "no": "No",
-    "intentLabel": "I’m looking for", "intents": { "study_work": "Quiet to study / work", "match_tonight": "Watch a match", "family": "Family outing", "nightlife": "Nightlife and atmosphere", "sports_activities": "Sports and activities" }, "allDistricts": "All districts", "parkingFilter": "Parking available", "wifiFilter": "Fair or better Wi-Fi", "reset": "Clear"
+    "intentLabel": "I’m looking for", "intents": { "study_work": "Quiet to study / work", "match_tonight": "Places that show matches", "family": "Family outing", "nightlife": "Nightlife and atmosphere", "sports_activities": "Sports and activities" }, "allDistricts": "All districts", "parkingFilter": "Parking available", "wifiFilter": "Fair or better Wi-Fi", "reset": "Clear"
   },
   "iosInstall": {
     "title": "Install Hamla on your iPhone",
@@ -58,6 +58,8 @@
     "forgotPassword": "Forgot password?",
     "forgotPasswordAlert": "Please contact support or enter your email to reset your password.",
     "continueWithGoogle": "Continue with Google",
+    "continueWithFacebook": "Continue with Facebook",
+    "socialConfigHint": "Google & Facebook OAuth keys configuration is pending. You can also sign in with email.",
     "orDivider": "or with email",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",

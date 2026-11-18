@@ -46,12 +46,12 @@
 - Activity response exposes `district`, `priceMin`, `priceMax`, `priceUnit`, `parkingAccess`, `wifiQuality`, `powerOutlets`, `noiseLevel`, `familyFriendly`, `kidsArea`, `smokeFree`, `sportsBroadcast`, `liveMusic`, `sportTypes`, `instagram`, and `tiktok` when known.
 - District values are normalized slugs for the nine approved Sfax areas; old `locationName` remains searchable.
 
-- [ ] Extend the Activity schema with optional typed fields and validation; do not assign real-looking defaults to unknown legacy data.
-- [ ] Add/normalize the Sfax district registry, including aliases in Arabic, French and transliteration.
-- [ ] Extend list query construction and the service filter so each requested attribute is an AND condition and intent matching uses only explicit structured values.
-- [ ] Update the API mapper and `DemoActivity` type, preserving the legacy price fallback only as a single-price display.
-- [ ] Review the diff to confirm old fields and unrelated local edits remain intact.
-- [ ] Document the new fields and legacy fallback in `docs/`.
+- [x] Extend the Activity schema with optional typed fields and validation; do not assign real-looking defaults to unknown legacy data.
+- [x] Add/normalize the Sfax district registry, including aliases in Arabic, French and transliteration.
+- [x] Extend list query construction and the service filter so each requested attribute is an AND condition and intent matching uses only explicit structured values.
+- [x] Update the API mapper and `DemoActivity` type, preserving the legacy price fallback only as a single-price display.
+- [x] Review the diff to confirm old fields and unrelated local edits remain intact.
+- [x] Document the new fields and legacy fallback in `docs/`.
 
 ### Task 2: Capture reliable partner data
 
@@ -66,11 +66,11 @@
 - `PartnerActivityInput` writes the structured fields from Task 1.
 - Existing free-form `amenities` remains readable but is not treated as verified structured data.
 
-- [ ] Add explicit partner controls for district, price range/unit, parking, Wi-Fi, outlets, noise, family suitability, sports broadcast, live music, sports and social links.
-- [ ] Make unknown/unspecified a valid state; do not silently submit checkboxes as true.
-- [ ] Add localized helper text and validation for min/max prices and approved district choices.
-- [ ] Show the saved structured values on the partner card without exposing internal field names.
-- [ ] Document partner data entry and unknown-value behavior.
+- [x] Add explicit partner controls for district, price range/unit, parking, Wi-Fi, outlets, noise, family suitability, sports broadcast, live music, sports and social links.
+- [x] Make unknown/unspecified a valid state; do not silently submit checkboxes as true.
+- [x] Add localized helper text and validation for min/max prices and approved district choices.
+- [x] Show the saved structured values on the partner card without exposing internal field names.
+- [x] Document partner data entry and unknown-value behavior.
 
 ### Task 3: Add quick intent and district discovery UI
 
@@ -85,12 +85,12 @@
 - The quick filters use the API query contract from Task 1.
 - Intent keys are stable slugs: `study_work`, `match_tonight`, `family`, `nightlife`, `sports_activities`.
 
-- [ ] Add one-gesture intent chips and the Sfax district selector, keeping existing category, city and text search controls.
-- [ ] Keep URL search parameters synchronized for intent and district and clear them through the existing reset action.
-- [ ] Show an honest empty state if records do not contain the selected structured attribute.
-- [ ] Display price range/unit, parking, Wi-Fi, Instagram and TikTok only when values exist; keep Maps, call and WhatsApp actions.
-- [ ] Add French, English and Arabic/RTL labels and responsive styles.
-- [ ] Document the discovery behavior and data-quality limitation for incomplete legacy records.
+- [x] Add one-gesture intent chips and the Sfax district selector, keeping existing category, city and text search controls.
+- [x] Keep URL search parameters synchronized for intent and district and clear them through the existing reset action.
+- [x] Show an honest empty state if records do not contain the selected structured attribute.
+- [x] Display price range/unit, parking, Wi-Fi, Instagram and TikTok only when values exist; keep Maps, call and WhatsApp actions.
+- [x] Add French, English and Arabic/RTL labels and responsive styles.
+- [x] Document the discovery behavior and data-quality limitation for incomplete legacy records.
 
 ## Handoff
 

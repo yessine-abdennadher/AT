@@ -110,7 +110,14 @@ export function PartnerDashboardView() {
           <div className="partner-activity-cover">{activity.imageUrl ? <img src={activity.imageUrl} alt={activity.name} loading="lazy" /> : <span><Building2 size={28} /></span>}
             <span className={`partner-status ${activity.isApproved ? 'approved' : 'pending'}`}>{activity.isApproved ? t('partnerDashboard.statusOnline') : t('partnerDashboard.statusPending')}</span></div>
           <div className="partner-activity-content"><div className="partner-activity-title"><div><h3>{activity.name}</h3><p><MapPin size={14} />{[activity.city, activity.address].filter(Boolean).join(' · ')}</p></div>
-            <strong>{activity.price} DT</strong></div>
+            <strong>{activity.priceMin != null || activity.priceMax != null
+              ? `${activity.priceMin ?? activity.priceMax}${activity.priceMin != null && activity.priceMax != null && activity.priceMin !== activity.priceMax ? `–${activity.priceMax}` : ''} DT`
+              : activity.price > 0 ? `${activity.price} DT` : t('hamlaDiscovery.unknownPrice')}</strong></div>
+          {(activity.district || activity.parkingAccess || activity.wifiQuality) && <p className="partner-activity-discovery-facts">
+            {[activity.district && t(`hamlaDiscovery.districts.${activity.district}`),
+              activity.parkingAccess && `${t('hamlaDiscovery.parking')}: ${t(`hamlaDiscovery.${activity.parkingAccess}`)}`,
+              activity.wifiQuality && `${t('hamlaDiscovery.wifi')}: ${t(`hamlaDiscovery.${activity.wifiQuality}`)}`].filter(Boolean).join(' · ')}
+          </p>}
             <p className="partner-activity-description">{activity.description || t('partnerDashboard.noDescription')}</p>
             <div className="partner-activity-meta"><span><Star size={14} />{activity.reviewsCount ? `${activity.rating || 0} (${activity.reviewsCount})` : t('partnerDashboard.noReviews')}</span>
               <span>{activity.openingTime || '09:00'} – {activity.closingTime || '23:00'}</span></div>

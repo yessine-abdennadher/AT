@@ -13,9 +13,12 @@ interface AuthContextValue {
   pendingAction: (() => void | Promise<void>) | null;
   favoriteIds: string[];
   toggleFavorite: (activityId: string) => Promise<boolean>;
+  acceptUser: (nextUser: AuthUser) => Promise<void>;
   openAuth: (mode?: AuthMode, action?: () => void | Promise<void>) => void;
   closeAuth: () => void;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: (idToken: string) => Promise<void>;
+  signInWithFacebook: (accessToken: string) => Promise<void>;
   completeAdminMfa: (challengeId: string, otp: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -88,6 +91,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => {
     await acceptUser(await authService.login(email, password));
   }, [acceptUser]);
+  const signInWithGoogle = useCallback(async (idToken: string) => {
+    await acceptUser(await authService.loginWithGoogle(idToken));
+  }, [acceptUser]);
+  const signInWithFacebook = useCallback(async (accessToken: string) => {
+    await acceptUser(await authService.loginWithFacebook(accessToken));
+  }, [acceptUser]);
   const completeAdminMfa = useCallback(async (challengeId: string, otp: string) => {
     await acceptUser(await authService.verifyAdminMfa(challengeId, otp));
   }, [acceptUser]);
@@ -132,8 +141,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(() => ({
-    user, status, authModalOpen, authMode, pendingAction, favoriteIds, toggleFavorite, openAuth, closeAuth, signIn, completeAdminMfa, signUp, signOut, reloadUser, saveProfile,
-  }), [user, status, authModalOpen, authMode, pendingAction, favoriteIds, toggleFavorite, openAuth, closeAuth, signIn, completeAdminMfa, signUp, signOut, reloadUser, saveProfile]);
+    user, status, authModalOpen, authMode, pendingAction, favoriteIds, toggleFavorite, acceptUser, openAuth, closeAuth, signIn, signInWithGoogle, signInWithFacebook, completeAdminMfa, signUp, signOut, reloadUser, saveProfile,
+  }), [user, status, authModalOpen, authMode, pendingAction, favoriteIds, toggleFavorite, acceptUser, openAuth, closeAuth, signIn, signInWithGoogle, signInWithFacebook, completeAdminMfa, signUp, signOut, reloadUser, saveProfile]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -122,7 +122,7 @@ export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) 
       <input type={type} value={String(form[key] ?? '')} required={required} onChange={(event) => set(key, event.target.value)} />}</label>
   );
   const select = (key: string, label: string, options: Array<[string, string]>) => (
-    <label className="partner-field" key={key}><span>{label}</span><select value={String(form[key] || '')} onChange={(event) => set(key, event.target.value)}>
+    <label className="partner-field" key={key}><span>{label}</span><select value={String(form[key] ?? '')} onChange={(event) => set(key, event.target.value)}>
       {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
     </select></label>
   );

@@ -28,9 +28,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    facebookId: {
+      type: String,
+      default: null,
+    },
     provider: {
       type: String,
-      enum: ["local", "google"],
+      enum: ["local", "google", "facebook"],
       default: "local",
     },
     bio: {

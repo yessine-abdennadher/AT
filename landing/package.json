@@ -11,7 +11,9 @@
     "generate-pwa-assets": "node ./node_modules/@vite-pwa/assets-generator/bin/pwa-assets-generator.mjs --config pwa-assets.config.ts"
   },
   "dependencies": {
+    "@greatsumini/react-facebook-login": "^3.4.0",
     "@gsap/react": "^2.1.2",
+    "@react-oauth/google": "^0.13.5",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.1",
     "@types/canvas-confetti": "^1.9.0",

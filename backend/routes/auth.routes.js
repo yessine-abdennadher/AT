@@ -9,6 +9,7 @@ import {
   updateProfile,
   getFavorites,
   googleAuth,
+  facebookAuth,
   sendPartnerOtp,
   verifyPartnerOtp,
   forgotPassword,
@@ -31,6 +32,7 @@ router.post("/verify-reset-otp", otpVerifyLimiter, verifyResetOtp);
 router.post("/reset-password", otpVerifyLimiter, resetPassword);
 router.post("/admin/mfa/verify", authLimiter, verifyAdminLoginOtp);
 router.post("/google", authLimiter, googleAuth);
+router.post("/facebook", authLimiter, facebookAuth);
 router.post("/refresh", authLimiter, refreshToken);
 router.post("/logout", authLimiter, logoutUser);
 router.get("/me", protect, getMe);

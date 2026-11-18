@@ -211,8 +211,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {user ? (
             <div className="navbar-account">
-              <button type="button" className="nav-pill-btn" aria-label={t('nav.account')} onClick={() => navigate('/profil')}>
-                <UserRound size={16} /><span>{user.name.split(' ')[0]}</span>
+              <button type="button" className="nav-pill-btn" aria-label={t('nav.account')} onClick={() => navigate('/profil')} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover' }}
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <UserRound size={16} />
+                )}
+                <span>{user.name.split(' ')[0]}</span>
               </button>
               <button type="button" className="theme-toggle-btn" aria-label={t('nav.favorites')} title={t('nav.favorites')} onClick={() => navigate('/favoris')}><Heart size={17} /></button>
               <button type="button" className="theme-toggle-btn" aria-label={t('auth.logout')} title={t('auth.logout')} onClick={() => void signOut()}><LogOut size={17} /></button>

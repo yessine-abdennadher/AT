@@ -1,6 +1,7 @@
 import { Activity } from "../models/Activity.js";
 import { User } from "../models/User.js";
 import { escapeRegex } from "./activity.utils.js";
+import { resolveSfaxDiscoveryDistrict } from "./geo/tunisiaGeoRegistry.js";
 
 const buildPublicActivityFilter = ({ type, city, category, search, district, intent, parking, wifi } = {}) => {
   const filter = { isApproved: true };
@@ -8,11 +9,18 @@ const buildPublicActivityFilter = ({ type, city, category, search, district, int
   if (type) filter.type = type;
   if (city) {
     const cityRegex = new RegExp(escapeRegex(city), "i");
-    filter.city = { $regex: escapeRegex(city), $options: "i" };
     andFilters.push({ $or: ["city", "cityFr", "cityAr", "cityEn", "translations.fr.city", "translations.ar.city", "translations.en.city"].map((field) => ({ [field]: cityRegex })) });
   }
   if (category) filter.category = category;
-  if (district) filter.district = district;
+  if (district) {
+    const resolvedDistrict = resolveSfaxDiscoveryDistrict(district);
+    if (!resolvedDistrict) {
+      const error = new Error("Quartier de Sfax invalide.");
+      error.statusCode = 400;
+      throw error;
+    }
+    filter.district = resolvedDistrict.slug;
+  }
   if (parking === "true") filter.parkingAccess = { $in: ["easy", "limited"] };
   if (wifi === "true") filter.wifiQuality = { $in: ["fair", "good", "excellent"] };
   const intentFilters = {
@@ -22,6 +30,11 @@ const buildPublicActivityFilter = ({ type, city, category, search, district, int
     nightlife: { liveMusic: true },
     sports_activities: { $or: [{ sportTypes: { $exists: true, $ne: [] } }, { category: "sport" }] },
   };
+  if (intent && !Object.prototype.hasOwnProperty.call(intentFilters, intent)) {
+    const error = new Error("Filtre d’intention invalide.");
+    error.statusCode = 400;
+    throw error;
+  }
   if (intentFilters[intent]) andFilters.push(intentFilters[intent]);
   if (search && search.trim()) {
     const searchRegex = new RegExp(escapeRegex(search), "i");
@@ -46,6 +59,24 @@ const buildPublicActivityFilter = ({ type, city, category, search, district, int
 
 const buildPublicActivityQuery = (id) => ({ _id: id, isApproved: true });
 
+const validateActivityDiscoveryData = (data, existing = {}) => {
+  const value = (key) => Object.hasOwn(data, key) ? data[key] : existing[key];
+  const city = value("city") || "";
+  const district = value("district");
+  const priceMin = value("priceMin");
+  const priceMax = value("priceMax");
+  if (district && !/(sfax|صفاقس)/i.test(city)) {
+    const error = new Error("Un quartier de Sfax ne peut être associé qu’à un établissement situé à Sfax.");
+    error.statusCode = 400;
+    throw error;
+  }
+  if (priceMin != null && priceMax != null && Number(priceMin) > Number(priceMax)) {
+    const error = new Error("Le prix maximum doit être supérieur ou égal au prix minimum.");
+    error.statusCode = 400;
+    throw error;
+  }
+};
+
 const buildActivityCreationData = (data, userId, userRole) => ({
   ...data,
   locationName: data.locationName || data.address || `${data.city || "Tunisie"}`,
@@ -66,8 +97,8 @@ const buildActivityUpdateData = (data) => {
   return safeData;
 };
 
-export const getAllActivities = async ({ type, city, category, search, page = 1, limit = 20 }) => {
-  const filter = buildPublicActivityFilter({ type, city, category, search });
+export const getAllActivities = async ({ type, city, category, search, district, intent, parking, wifi, page = 1, limit = 20 }) => {
+  const filter = buildPublicActivityFilter({ type, city, category, search, district, intent, parking, wifi });
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
   const skip = (pageNum - 1) * limitNum;
@@ -104,6 +135,7 @@ export const getActivityById = async (id) => {
 };
 
 export const createActivity = async (data, userId, userRole) => {
+  validateActivityDiscoveryData(data);
   return Activity.create(buildActivityCreationData(data, userId, userRole));
 };
 
@@ -119,6 +151,7 @@ export const updateActivity = async (id, data, user) => {
     error.statusCode = 403;
     throw error;
   }
+  validateActivityDiscoveryData(data, activity);
   const updated = await Activity.findByIdAndUpdate(id, buildActivityUpdateData(data), { new: true, runValidators: true });
   if (activity.createdBy) await User.findByIdAndUpdate(activity.createdBy, { lastActivityUpdate: new Date() });
   return updated;

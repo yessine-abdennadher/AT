@@ -93,10 +93,50 @@
 .activity-explorer-error h3 { margin-bottom: 0.5rem; }
 .activity-explorer-error p { margin-bottom: 1rem; color: var(--text-secondary); }
 
+.hamla-discovery-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  max-width: 70rem;
+  margin: 0 auto 1.75rem;
+}
+.hamla-discovery-label { color: var(--text-primary); font-weight: 800; }
+.hamla-intent-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.hamla-intent-chip,
+.hamla-toggle-filter,
+.hamla-clear-filter {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.hamla-intent-chip[aria-pressed="true"] { color: #fff; background: var(--color-primary); border-color: var(--color-primary); }
+.hamla-toggle-filter { cursor: pointer; }
+.hamla-toggle-filter input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-primary); }
+.hamla-district-filter { flex: 0 1 15rem; }
+.hamla-clear-filter { color: var(--color-primary); }
+.hamla-intent-chip:focus-visible,
+.hamla-toggle-filter:focus-within,
+.hamla-clear-filter:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
 @media (max-width: 40rem) {
   .activity-explorer-filters { align-items: stretch; flex-direction: column; }
   .activity-explorer-search,
   .activity-explorer-city { flex: 1 1 auto; width: 100%; }
+  .hamla-discovery-filters { align-items: stretch; flex-direction: column; }
+  .hamla-intent-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .hamla-district-filter { width: 100%; }
 }
 .favorite-button {
   position: absolute;
