@@ -39,6 +39,14 @@ export const recordInteraction = async ({ activityId, eventType, userId = null, 
   const type = normalizeInteractionType(eventType);
   if (!type || !activityId) return { recorded: false, reason: "invalid_params" };
 
+  // Exclure l'auto-interaction du propriétaire de l'établissement pour ne pas fausser les stats
+  if (userId) {
+    const activityOwner = await Activity.findById(activityId).select("createdBy").lean();
+    if (activityOwner?.createdBy && String(activityOwner.createdBy) === String(userId)) {
+      return { recorded: false, reason: "owner_self_interaction" };
+    }
+  }
+
   const userHash = generateUserHash(req);
   const cooldownMin = getCooldownMinutes(type);
   const cooldownThreshold = new Date(Date.now() - cooldownMin * 60 * 1000);
@@ -70,7 +78,7 @@ export const recordInteraction = async ({ activityId, eventType, userId = null, 
     userHash,
   });
 
-  // Incrémentation directe des compteurs scalaires all-time et 30d
+  // Incrémentation directe des compteurs scalaires all-time et 30d pour les 4 types
   const counterFieldMap = {
     view: "viewsCount",
     whatsapp_click: "whatsappClicks",
@@ -81,10 +89,8 @@ export const recordInteraction = async ({ activityId, eventType, userId = null, 
   if (counterField) {
     const incUpdate = {
       [`analytics.${counterField}`]: 1,
+      [`analytics.${counterField}30d`]: 1,
     };
-    if (type === "view" || type === "whatsapp_click") {
-      incUpdate[`analytics.${counterField}30d`] = 1;
-    }
     await Activity.findByIdAndUpdate(activityId, { $inc: incUpdate }).catch(() => null);
   }
 

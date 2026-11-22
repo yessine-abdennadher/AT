@@ -33,6 +33,7 @@ const notificationSchema = new mongoose.Schema(
         "system_alert",
         "contact_stats",
         "moderation",
+        "partner_broadcast",
       ],
       default: "system_alert",
     },

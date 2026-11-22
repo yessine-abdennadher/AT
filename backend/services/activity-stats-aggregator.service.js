@@ -11,12 +11,12 @@ const STATS_LAST_RUN_KEY = "activity_stats_30d_last_run";
 export const recalculate30DayActivityStats = async () => {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-  // 1. Agrégation des interactions horodatées dans la fenêtre des 30 jours
+  // 1. Agrégation des interactions horodatées dans la fenêtre des 30 jours (4 types)
   const aggregatedStats = await ActivityInteraction.aggregate([
     {
       $match: {
         createdAt: { $gte: thirtyDaysAgo },
-        type: { $in: ["view", "whatsapp_click"] },
+        type: { $in: ["view", "whatsapp_click", "phone_click", "maps_click"] },
       },
     },
     {
@@ -35,13 +35,22 @@ export const recalculate30DayActivityStats = async () => {
   for (const entry of aggregatedStats) {
     const actId = String(entry._id.activityId);
     if (!activityCounts.has(actId)) {
-      activityCounts.set(actId, { viewsCount30d: 0, whatsappClicks30d: 0 });
+      activityCounts.set(actId, {
+        viewsCount30d: 0,
+        whatsappClicks30d: 0,
+        phoneClicks30d: 0,
+        mapsClicks30d: 0,
+      });
     }
     const current = activityCounts.get(actId);
     if (entry._id.type === "view") {
       current.viewsCount30d = entry.count;
     } else if (entry._id.type === "whatsapp_click") {
       current.whatsappClicks30d = entry.count;
+    } else if (entry._id.type === "phone_click") {
+      current.phoneClicks30d = entry.count;
+    } else if (entry._id.type === "maps_click") {
+      current.mapsClicks30d = entry.count;
     }
   }
 
@@ -57,6 +66,8 @@ export const recalculate30DayActivityStats = async () => {
           $set: {
             "analytics.viewsCount30d": counts.viewsCount30d,
             "analytics.whatsappClicks30d": counts.whatsappClicks30d,
+            "analytics.phoneClicks30d": counts.phoneClicks30d,
+            "analytics.mapsClicks30d": counts.mapsClicks30d,
           },
         },
       },
@@ -72,12 +83,16 @@ export const recalculate30DayActivityStats = async () => {
         $or: [
           { "analytics.viewsCount30d": { $gt: 0 } },
           { "analytics.whatsappClicks30d": { $gt: 0 } },
+          { "analytics.phoneClicks30d": { $gt: 0 } },
+          { "analytics.mapsClicks30d": { $gt: 0 } },
         ],
       },
       update: {
         $set: {
           "analytics.viewsCount30d": 0,
           "analytics.whatsappClicks30d": 0,
+          "analytics.phoneClicks30d": 0,
+          "analytics.mapsClicks30d": 0,
         },
       },
     },

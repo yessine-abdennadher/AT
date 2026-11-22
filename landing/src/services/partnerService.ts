@@ -38,7 +38,18 @@ export interface PartnerActivity {
   rating?: number;
   reviewsCount?: number;
   isApproved?: boolean;
+  analytics?: {
+    viewsCount?: number; whatsappClicks?: number; phoneClicks?: number; mapsClicks?: number;
+    viewsCount30d?: number; whatsappClicks30d?: number; phoneClicks30d?: number; mapsClicks30d?: number;
+  };
   hasPowerBackup?: boolean;
+  loyaltyProgram?: {
+    isActive?: boolean;
+    requiredStamps?: number;
+    rewardType?: 'free' | 'discount' | 'gift';
+    rewardDiscountPercent?: number;
+    rewardLabel?: string;
+  };
   powerBackupMode?: boolean;
   hasAirConditioning?: boolean;
   openingTime?: string;
@@ -61,6 +72,8 @@ export interface PartnerActivity {
     description?: string;
     category?: string;
     price?: number;
+    startDate?: string;
+    endDate?: string;
   }>;
 }
 
@@ -114,8 +127,39 @@ export const partnerService = {
   setPromotion: (id: string, input: NonNullable<PartnerActivity['promotion']>) => apiRequest<{ activity: PartnerActivity }>(`/activities/partner/${encodeURIComponent(id)}/promotion`, {
     method: 'PATCH', body: JSON.stringify(input),
   }),
+  deletePromotion: (id: string) => apiRequest<{ activity: PartnerActivity }>(`/activities/partner/${encodeURIComponent(id)}/promotion`, { method: 'DELETE' }),
   addEvent: (id: string, input: NonNullable<PartnerActivity['events']>[number]) => apiRequest<{ activity: PartnerActivity }>(`/activities/partner/${encodeURIComponent(id)}/events`, {
     method: 'POST', body: JSON.stringify(input),
   }),
+  updateEvent: (id: string, eventId: string, input: Partial<NonNullable<PartnerActivity['events']>[number]>) => apiRequest<{ activity: PartnerActivity }>(`/activities/partner/${encodeURIComponent(id)}/events/${encodeURIComponent(eventId)}`, {
+    method: 'PUT', body: JSON.stringify(input),
+  }),
+  deleteEvent: (id: string, eventId: string) => apiRequest<{ activity: PartnerActivity }>(`/activities/partner/${encodeURIComponent(id)}/events/${encodeURIComponent(eventId)}`, { method: 'DELETE' }),
+  saveLoyaltyProgram: (id: string, payload: { isActive: boolean; requiredStamps: number; rewardType: 'free' | 'discount' | 'gift'; rewardDiscountPercent: number; rewardLabel: string; cashierPin?: string }) => apiRequest<{ loyaltyProgram: NonNullable<PartnerActivity['loyaltyProgram']> }>(`/loyalty/partner/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+  stampCustomer: (activityId: string, customerQuery: string, action: 'stamp' | 'redeem') => apiRequest<{ message: string; customerName: string; card: { stampsCount: number }; requiredStamps: number; rewardReady: boolean }>('/loyalty/partner/stamp-customer', { method: 'POST', body: JSON.stringify({ activityId, customerQuery, action }) }),
+  pushQuota: () => apiRequest<{ quota: PartnerPushQuota }>('/partner/campaigns/push/quota').then((response) => response.quota),
+  sendPushCampaign: (input: PartnerPushCampaignInput) => apiRequest<PartnerPushCampaignResponse>('/partner/campaigns/push', { method: 'POST', body: JSON.stringify(input) }),
   uploadImage,
 };
+
+export interface PartnerPushQuota {
+  tier: PartnerTier;
+  monthlyAllowed: number;
+  usedThisMonth: number;
+  remainingQuota: number;
+  canSend: boolean;
+  history: Array<{ sentAt: string; title: string; campaignType: string; audienceCount: number }>;
+}
+
+export interface PartnerPushCampaignInput {
+  title: string;
+  body: string;
+  campaignType: 'geo_proximity' | 'event' | 'promo';
+  activityId?: string | null;
+}
+
+export interface PartnerPushCampaignResponse {
+  success: boolean;
+  deliveredPushCount: number;
+  audienceCount: number;
+}

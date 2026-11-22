@@ -135,6 +135,10 @@ const activitySchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    photos: {
+      type: [String],
+      default: [],
+    },
     badge: {
       type: String,
       default: "",
@@ -228,18 +232,42 @@ const activitySchema = new mongoose.Schema(
         image: { type: String, default: "" },
         date: { type: String, default: "" },
         time: { type: String, default: "" },
+        startDate: { type: Date },
+        endDate: { type: Date },
         description: { type: String, default: "" },
         category: { type: String, default: "music" }, // music, food, party, art
         price: { type: Number, default: 0 },
+        isArchived: { type: Boolean, default: false },
       },
     ],
     promotion: {
       isPromo: { type: Boolean, default: false },
+      offerType: {
+        type: String,
+        enum: ["percentage", "bogo", "bundle", "gift", "custom"],
+        default: "percentage",
+      },
       promoType: { type: String, enum: ["all", "item"], default: "all" },
       discountPercent: { type: Number, default: 0 },
       targetItem: { type: String, default: "" },
+      originalPrice: { type: Number },
+      promoPrice: { type: Number },
       promoLabel: { type: String, default: "" },
       validUntil: { type: String, default: "" },
+      validUntilDate: { type: Date },
+      isExpired: { type: Boolean, default: false },
+    },
+    loyaltyProgram: {
+      isActive: { type: Boolean, default: false },
+      requiredStamps: { type: Number, default: 5, min: 2, max: 20 },
+      rewardType: {
+        type: String,
+        enum: ["free", "discount", "gift"],
+        default: "free",
+      },
+      rewardDiscountPercent: { type: Number, default: 100 },
+      rewardLabel: { type: String, default: "6ème passage offert" },
+      cashierPin: { type: String, default: "1234", select: false },
     },
     menu: {
       pdfUrl: { type: String, default: "" },
@@ -277,6 +305,8 @@ const activitySchema = new mongoose.Schema(
       mapsClicks: { type: Number, default: 0 },
       viewsCount30d: { type: Number, default: 0 },
       whatsappClicks30d: { type: Number, default: 0 },
+      phoneClicks30d: { type: Number, default: 0 },
+      mapsClicks30d: { type: Number, default: 0 },
     },
   },
   { timestamps: true, strict: false }

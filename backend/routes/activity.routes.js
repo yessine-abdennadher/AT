@@ -15,13 +15,16 @@ import {
   getPartnerActivities,
   setPowerMode,
   setPromotion,
+  deletePromotion,
   createEvent,
+  updateEvent,
+  deleteEvent,
   getSystemStatus,
   getSearchSuggestions,
   postPowerReport,
   trackActivity,
 } from "../controllers/activity.controller.js";
-import { protect, authorize } from "../middlewares/auth.middleware.js";
+import { protect, authorize, optionalAuth } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
@@ -37,10 +40,13 @@ router.post("/:id/power-report", protect, postPowerReport);
 router.get("/partner/my-activities", protect, authorize("admin", "partner"), getPartnerActivities);
 router.patch("/partner/:id/power-mode", protect, authorize("admin", "partner"), setPowerMode);
 router.patch("/partner/:id/promotion", protect, authorize("admin", "partner"), setPromotion);
+router.delete("/partner/:id/promotion", protect, authorize("admin", "partner"), deletePromotion);
 router.post("/partner/:id/events", protect, authorize("admin", "partner"), createEvent);
+router.put("/partner/:id/events/:eventId", protect, authorize("admin", "partner"), updateEvent);
+router.delete("/partner/:id/events/:eventId", protect, authorize("admin", "partner"), deleteEvent);
 
 router.post("/:id/favorite", protect, toggleFavorite);
-router.post("/:id/track", trackActivity);
+router.post("/:id/track", optionalAuth, trackActivity);
 router.get("/:id", getActivity);
 
 // ── Routes des Avis & Réactions ─────────────────────────────────────────────

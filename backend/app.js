@@ -15,6 +15,8 @@ import uploadRoutes from "./routes/upload.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import telemetryRoutes from "./routes/telemetry.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
+import loyaltyRoutes from "./routes/loyalty.routes.js";
+import partnerRoutes from "./routes/partner.routes.js";
 import { parseAllowedOrigins, parseTrustProxyHops } from "./config/runtimeConfig.js";
 import { cookieCsrfGuard } from "./middlewares/cookieCsrf.middleware.js";
 
@@ -59,6 +61,8 @@ export const createApp = ({ connectionState = mongoose.connection, env = process
   app.use("/api/admin", adminRoutes);
   app.use("/api/telemetry", telemetryRoutes);
   app.use("/api/notifications", notificationRoutes);
+  app.use("/api/loyalty", loyaltyRoutes);
+  app.use("/api/partner", partnerRoutes);
   app.use((req, res) => res.status(404).json({ success: false, message: `Route introuvable : ${req.method} ${req.originalUrl}` }));
   app.use(errorHandler);
   return app;

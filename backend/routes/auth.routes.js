@@ -15,6 +15,7 @@ import {
   forgotPassword,
   verifyResetOtp,
   resetPassword,
+  updatePushToken,
 } from "../controllers/auth.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
 import { authLimiter, otpVerifyLimiter } from "../middlewares/rateLimit.middleware.js";
@@ -39,5 +40,6 @@ router.get("/me", protect, getMe);
 router.get("/favorites", protect, getFavorites);
 router.put("/profile", protect, updateProfile);
 router.patch("/profile", protect, updateProfile);
+router.post("/push-token", protect, updatePushToken);
 
 export default router;

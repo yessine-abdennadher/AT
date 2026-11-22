@@ -97,13 +97,41 @@ const buildActivityUpdateData = (data) => {
   return safeData;
 };
 
+export const sanitizePublicActivityDates = (activityDoc) => {
+  if (!activityDoc) return activityDoc;
+  const act = activityDoc.toObject ? activityDoc.toObject() : { ...activityDoc };
+  const now = new Date();
+
+  // Filtrer les événements passés / archivés pour le public
+  if (act.events && Array.isArray(act.events)) {
+    act.events = act.events.filter((evt) => {
+      if (evt.isArchived) return false;
+      if (evt.endDate && new Date(evt.endDate).getTime() < now.getTime()) return false;
+      return true;
+    });
+  }
+
+  // Désactiver les promotions périmées pour le public
+  if (act.promotion && act.promotion.isPromo) {
+    if (act.promotion.validUntilDate && new Date(act.promotion.validUntilDate).getTime() < now.getTime()) {
+      act.promotion = {
+        ...act.promotion,
+        isPromo: false,
+        isExpired: true,
+      };
+    }
+  }
+
+  return act;
+};
+
 export const getAllActivities = async ({ type, city, category, search, district, intent, parking, wifi, page = 1, limit = 20 }) => {
   const filter = buildPublicActivityFilter({ type, city, category, search, district, intent, parking, wifi });
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
   const skip = (pageNum - 1) * limitNum;
   const { getElectricityAlertStatus } = await import("./systemSetting.service.js");
-  const [total, activities, electricityAlertActive] = await Promise.all([
+  const [total, rawActivities, electricityAlertActive] = await Promise.all([
     Activity.countDocuments(filter),
     Activity.find(filter)
       .populate("createdBy", "name role establishmentName partnerTier subscriptionStatus")
@@ -114,6 +142,7 @@ export const getAllActivities = async ({ type, city, category, search, district,
   ]);
   const totalPages = Math.ceil(total / limitNum) || 1;
   const hasMore = pageNum < totalPages;
+  const activities = rawActivities.map(sanitizePublicActivityDates);
   return {
     activities,
     total,
@@ -131,7 +160,7 @@ export const getActivityById = async (id) => {
     error.statusCode = 404;
     throw error;
   }
-  return activity;
+  return sanitizePublicActivityDates(activity);
 };
 
 export const createActivity = async (data, userId, userRole) => {
@@ -250,7 +279,10 @@ export { toggleActivityFavorite } from "./activity-favorite.service.js";
 export {
   getActivitiesByCreator,
   updateActivityPromotion,
+  deleteActivityPromotion,
   addActivityEvent,
+  updateActivityEvent,
+  deleteActivityEvent,
 } from "./activity-partner.service.js";
 export const trackActivityInteraction = async (activityId, eventType, req = null, userId = null) => {
   const { recordInteraction } = await import("./activity-interaction.service.js");

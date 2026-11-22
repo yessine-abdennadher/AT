@@ -294,6 +294,22 @@ export const setPromotion = async (req, res, next) => {
   }
 };
 
+// @desc    Désactivation / suppression d'une promotion (Partenaire Pro)
+// @route   DELETE /api/activities/partner/:id/promotion
+// @access  Private (Partner / Admin)
+export const deletePromotion = async (req, res, next) => {
+  try {
+    const activity = await activityService.deleteActivityPromotion(req.params.id, req.user.id);
+    res.json({
+      success: true,
+      message: "Promotion désactivée avec succès",
+      activity,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // @desc    Ajout d'un événement / soirée (Partenaire Pro)
 // @route   POST /api/activities/partner/:id/events
 // @access  Private (Partner / Admin)
@@ -303,6 +319,47 @@ export const createEvent = async (req, res, next) => {
     res.status(201).json({
       success: true,
       message: "Événement ajouté avec succès",
+      activity,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Modification d'un événement / soirée (Partenaire Pro)
+// @route   PUT /api/activities/partner/:id/events/:eventId
+// @access  Private (Partner / Admin)
+export const updateEvent = async (req, res, next) => {
+  try {
+    const activity = await activityService.updateActivityEvent(
+      req.params.id,
+      req.user.id,
+      req.params.eventId,
+      req.body
+    );
+    res.json({
+      success: true,
+      message: "Événement modifié avec succès",
+      activity,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Suppression d'un événement / soirée (Partenaire Pro)
+// @route   DELETE /api/activities/partner/:id/events/:eventId
+// @access  Private (Partner / Admin)
+export const deleteEvent = async (req, res, next) => {
+  try {
+    const activity = await activityService.deleteActivityEvent(
+      req.params.id,
+      req.user.id,
+      req.params.eventId
+    );
+    res.json({
+      success: true,
+      message: "Événement supprimé avec succès",
       activity,
     });
   } catch (error) {

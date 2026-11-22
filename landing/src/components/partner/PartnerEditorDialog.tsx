@@ -8,11 +8,12 @@ type EditorValue = PartnerActivityInput | NonNullable<PartnerActivity['promotion
 interface Props {
   mode: EditorMode;
   activity: PartnerActivity | null;
+  event?: NonNullable<PartnerActivity['events']>[number] | null;
   onClose: () => void;
   onSave: (value: EditorValue) => Promise<void>;
 }
 
-export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) {
+export function PartnerEditorDialog({ mode, activity, event, onClose, onSave }: Props) {
   const { t } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
@@ -43,12 +44,12 @@ export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) 
       discountPercent: String(activity?.promotion?.discountPercent || 20), targetItem: activity?.promotion?.targetItem || '',
       promoLabel: activity?.promotion?.promoLabel || '', validUntil: activity?.promotion?.validUntil || '',
     } : {
-      title: '', image: activity?.imageUrl || '', date: '', time: '', price: '0', description: '', category: 'music',
+      title: event?.title || '', image: event?.image || activity?.imageUrl || '', date: event?.date || '', time: event?.time || '', price: String(event?.price ?? 0), description: event?.description || '', category: event?.category || 'music',
     };
     setForm(defaults);
     setError('');
     return () => { if (node?.open) node.close(); };
-  }, [mode, activity]);
+  }, [mode, activity, event]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError('');
@@ -127,9 +128,9 @@ export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) 
     </select></label>
   );
 
-  return <dialog ref={dialogRef} className="partner-editor-dialog" onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={onClose}>
+  return <dialog ref={dialogRef} className="partner-editor-dialog" aria-labelledby="partner-editor-title" onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={onClose}>
     <form onSubmit={handleSubmit}>
-      <header className="partner-dialog-heading"><div><p>{t('partnerDashboard.dialogEyebrow')}</p><h2>{t(`partnerDashboard.${mode}Title`)}</h2></div>
+      <header className="partner-dialog-heading"><div><p>{t('partnerDashboard.dialogEyebrow')}</p><h2 id="partner-editor-title">{mode === 'event' && event ? t('partnerDashboard.eventEditTitle') : t(`partnerDashboard.${mode}Title`)}</h2></div>
         <button type="button" className="partner-icon-button" aria-label={t('partnerDashboard.close')} onClick={onClose}>×</button></header>
       {mode === 'activity' && <>
         <div className="partner-form-grid">
@@ -175,6 +176,13 @@ export function PartnerEditorDialog({ mode, activity, onClose, onSave }: Props) 
         {input('description', t('partnerDashboard.eventDescription'))}
         <label className="partner-field"><span>{t('partnerDashboard.eventPhoto')}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void handleImage('image', event.target.files?.[0])} />{Boolean(form.image) && <img className="partner-image-preview" src={String(form.image)} alt={t('partnerDashboard.photoPreview')} />}</label>
       </div>}
+      {mode === 'event' && event?._id && <button type="button" className="partner-danger-button partner-event-delete" disabled={busy} onClick={async () => {
+        if (!window.confirm(t('partnerDashboard.confirmDeleteEvent'))) return;
+        setBusy(true); setError('');
+        try { await onSave({ ...event, _delete: true } as EditorValue); if (dialogRef.current?.open) dialogRef.current.close(); }
+        catch (reason) { setError(reason instanceof Error ? reason.message : t('partnerDashboard.saveError')); }
+        finally { setBusy(false); }
+      }}>{t('partnerDashboard.deleteEvent')}</button>}
       {error && <p className="partner-form-error" role="alert">{error}</p>}
       <footer className="partner-dialog-actions"><button type="button" className="partner-secondary-button" onClick={onClose}>{t('partnerDashboard.cancel')}</button>
         <button type="submit" className="partner-primary-button" disabled={busy}>{busy ? t('partnerDashboard.saving') : t('partnerDashboard.save')}</button></footer>

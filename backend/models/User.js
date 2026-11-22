@@ -140,6 +140,38 @@ const userSchema = new mongoose.Schema(
       enum: ["ar", "fr", "en"],
       default: "ar",
     },
+    pushToken: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    pushTokenUpdatedAt: {
+      type: Date,
+      default: null,
+    },
+    lastKnownLocation: {
+      latitude: { type: Number, default: null },
+      longitude: { type: Number, default: null },
+      updatedAt: { type: Date, default: null },
+    },
+    notificationPreferences: {
+      pushEnabled: { type: Boolean, default: true },
+      marketingEnabled: { type: Boolean, default: true },
+      geoEnabled: { type: Boolean, default: true },
+    },
+    pushQuotas: {
+      monthlyAllowed: { type: Number, default: 0 },
+      usedThisMonth: { type: Number, default: 0 },
+      quotaResetAt: { type: Date, default: () => new Date() },
+      history: [
+        {
+          sentAt: { type: Date, default: () => new Date() },
+          title: { type: String, default: "" },
+          campaignType: { type: String, default: "geo_proximity" },
+          audienceCount: { type: Number, default: 0 },
+        },
+      ],
+    },
   },
   {
     timestamps: true,
@@ -150,6 +182,7 @@ const userSchema = new mongoose.Schema(
 
 userSchema.index({ googleId: 1 }, { sparse: true });
 userSchema.index({ role: 1 });
+userSchema.index({ pushToken: 1 }, { sparse: true });
 
 userSchema.virtual("userType").get(function () {
   if (this.role === "admin") return "administrator";

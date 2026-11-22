@@ -1,4 +1,5 @@
 import * as authService from "../services/auth.service.js";
+import { User } from "../models/User.js";
 
 const readCookie = (req, name) => {
   const item = String(req.headers.cookie || "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
@@ -272,6 +273,53 @@ export const resetPassword = async (req, res, next) => {
   try {
     const result = await authService.resetPasswordWithOtp(req.body);
     res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Enregistrer ou actualiser le token push Expo et la localisation de l'utilisateur
+// @route   POST /api/auth/push-token ou POST /api/users/push-token
+// @access  Private
+export const updatePushToken = async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?._id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Non authentifié" });
+    }
+
+    const { pushToken, location, notificationPreferences } = req.body;
+    const updateData = {};
+
+    if (pushToken !== undefined) {
+      updateData.pushToken = pushToken;
+      updateData.pushTokenUpdatedAt = new Date();
+    }
+
+    if (location && typeof location.latitude === "number" && typeof location.longitude === "number") {
+      updateData.lastKnownLocation = {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        updatedAt: new Date(),
+      };
+    }
+
+    if (notificationPreferences) {
+      updateData.notificationPreferences = notificationPreferences;
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { $set: updateData },
+      { new: true }
+    ).select("-password");
+
+    return res.json({
+      success: true,
+      message: "Paramètres push enregistrés avec succès",
+      pushToken: updatedUser?.pushToken,
+      lastKnownLocation: updatedUser?.lastKnownLocation,
+    });
   } catch (error) {
     next(error);
   }
