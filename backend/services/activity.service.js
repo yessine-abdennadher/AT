@@ -2,6 +2,7 @@ import { Activity } from "../models/Activity.js";
 import { User } from "../models/User.js";
 import { escapeRegex } from "./activity.utils.js";
 import { resolveSfaxDiscoveryDistrict } from "./geo/tunisiaGeoRegistry.js";
+import { scheduleImagesCleanup } from "./upload.service.js";
 
 const buildPublicActivityFilter = ({ type, city, category, search, district, intent, parking, wifi } = {}) => {
   const filter = { isApproved: true };
@@ -122,6 +123,16 @@ export const sanitizePublicActivityDates = (activityDoc) => {
     }
   }
 
+  // Public activity responses expose aggregate power reports only, never voter IDs.
+  if (act.powerReports) {
+    act.powerReports = {
+      yesVotes: Number(act.powerReports.yesVotes) || 0,
+      noVotes: Number(act.powerReports.noVotes) || 0,
+      lastReportAt: act.powerReports.lastReportAt || null,
+      lastReportStatus: act.powerReports.lastReportStatus || null,
+    };
+  }
+
   return act;
 };
 
@@ -181,6 +192,12 @@ export const updateActivity = async (id, data, user) => {
     throw error;
   }
   validateActivityDiscoveryData(data, activity);
+
+  // Nettoyage de l'ancienne image principale si remplacée
+  if (data.imageUrl && activity.imageUrl && data.imageUrl !== activity.imageUrl) {
+    scheduleImagesCleanup(activity.imageUrl);
+  }
+
   const updated = await Activity.findByIdAndUpdate(id, buildActivityUpdateData(data), { new: true, runValidators: true });
   if (activity.createdBy) await User.findByIdAndUpdate(activity.createdBy, { lastActivityUpdate: new Date() });
   return updated;
@@ -198,7 +215,20 @@ export const deleteActivity = async (id, user) => {
     error.statusCode = 403;
     throw error;
   }
+
+  // Collecte de toutes les images à purger (principale, galerie, affiches d'événements)
+  const imagesToPurge = [
+    activity.imageUrl,
+    ...(Array.isArray(activity.photos) ? activity.photos : []),
+    ...(Array.isArray(activity.events) ? activity.events.map((e) => e.image) : []),
+  ].filter(Boolean);
+
   await activity.deleteOne();
+
+  if (imagesToPurge.length > 0) {
+    scheduleImagesCleanup(imagesToPurge);
+  }
+
   return true;
 };
 

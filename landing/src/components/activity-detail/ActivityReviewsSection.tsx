@@ -12,7 +12,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import type { PublicReview } from '../../services/activityApi';
+import type { ActivityReactionType, PublicReview } from '../../services/activityApi';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface ActivityReviewsSectionProps {
@@ -23,6 +23,10 @@ interface ActivityReviewsSectionProps {
   isSubmitting: boolean;
   submitMessage: string;
   submitError: string;
+  currentUserId?: string;
+  reactionBusyId?: string | null;
+  reactionError?: string;
+  onReact: (reviewId: string, type: ActivityReactionType) => void;
 }
 
 type FilterType = 'all' | 'recent' | 'top';
@@ -43,6 +47,10 @@ export const ActivityReviewsSection: React.FC<ActivityReviewsSectionProps> = ({
   isSubmitting,
   submitMessage,
   submitError,
+  currentUserId,
+  reactionBusyId,
+  reactionError,
+  onReact,
 }) => {
   const { t, language } = useLanguage();
   const [rating, setRating] = useState(5);
@@ -119,6 +127,7 @@ export const ActivityReviewsSection: React.FC<ActivityReviewsSectionProps> = ({
       </div>
 
       <div className="activity-detail-reviews-wrapper">
+        {reactionError && <p className="activity-detail-inline-error" role="alert">{reactionError}</p>}
         {/* En-tête : Score Global + Barres de Répartition */}
         <div className="activity-detail-reviews-header">
           <div className="activity-detail-reviews-stats">
@@ -391,6 +400,17 @@ export const ActivityReviewsSection: React.FC<ActivityReviewsSectionProps> = ({
                   </div>
 
                   <p className="activity-detail-review-text">{rev.comment}</p>
+                  <div className="activity-review-reactions" role="group" aria-label={t('reviews.reactions.label')}>
+                    {([
+                      ['like', '👍'], ['love', '❤️'], ['haha', '😆'], ['wow', '😮'], ['sad', '😢'], ['angry', '😡'],
+                    ] as const).map(([type, emoji]) => {
+                      const count = rev.reactions?.filter((reaction) => reaction.type === type).length || 0;
+                      const selected = Boolean(currentUserId && rev.reactions?.some((reaction) => reaction.type === type && reaction.user === currentUserId));
+                      return <button key={type} type="button" className={selected ? 'selected' : ''} aria-label={`${t(`reviews.reactions.${type}`)}${count ? ` (${count})` : ''}`} aria-pressed={selected} disabled={reactionBusyId === rev._id} onClick={() => onReact(rev._id, type)}>
+                        <span aria-hidden="true">{emoji}</span>{count > 0 && <span>{count}</span>}
+                      </button>;
+                    })}
+                  </div>
                 </div>
               );
             })}

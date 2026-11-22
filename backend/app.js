@@ -24,7 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const createApp = ({ connectionState = mongoose.connection, env = process.env } = {}) => {
   const app = express();
-  const proxyHops = parseTrustProxyHops(env.TRUST_PROXY_HOPS);
+  const proxyHops = parseTrustProxyHops(env.TRUST_PROXY_HOPS, env.NODE_ENV);
   if (proxyHops !== undefined) app.set("trust proxy", proxyHops);
   const allowedOrigins = parseAllowedOrigins({ nodeEnv: env.NODE_ENV, corsOrigin: env.CORS_ORIGIN });
   app.locals.allowedOrigins = allowedOrigins;

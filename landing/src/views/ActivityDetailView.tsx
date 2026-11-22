@@ -6,6 +6,10 @@ import {
   fetchActivityReviews,
   mapBackendToActivity,
   trackActivityEvent,
+  fetchActivitySystemStatus,
+  reactToActivityReview,
+  reportActivityPowerStatus,
+  type ActivityReactionType,
   type BackendActivity,
   type PublicReview,
 } from '../services/activityApi';
@@ -22,6 +26,8 @@ import {
   ActivityReviewsSection,
   ActivityBookingSidebar,
   ActivitySuggestionsSection,
+  ActivityLoyaltyCard,
+  ActivityPowerCommunityReport,
 } from '../components/activity-detail';
 import '../styles/activity-detail.css';
 
@@ -35,6 +41,12 @@ export function ActivityDetailView() {
   const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [averageRating, setAverageRating] = useState(0);
   const [reviewsCount, setReviewsCount] = useState(0);
+  const [powerReports, setPowerReports] = useState<NonNullable<DemoActivity['powerReports']>>({ yesVotes: 0, noVotes: 0 });
+  const [electricityAlertActive, setElectricityAlertActive] = useState(false);
+  const [powerVoteBusy, setPowerVoteBusy] = useState(false);
+  const [reactionBusyId, setReactionBusyId] = useState<string | null>(null);
+  const [powerError, setPowerError] = useState('');
+  const [reactionError, setReactionError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -47,12 +59,16 @@ export function ActivityDetailView() {
   useEffect(() => {
     let active = true;
     setIsLoading(true);
+    setElectricityAlertActive(false);
     apiRequest<{ activity: BackendActivity }>(`/activities/${encodeURIComponent(activityId)}`)
       .then(({ activity: result }) => {
         if (active) {
-          setActivity(mapBackendToActivity(result, language));
+          const mappedActivity = mapBackendToActivity(result, language);
+          setActivity(mappedActivity);
+          setPowerReports(mappedActivity.powerReports || { yesVotes: 0, noVotes: 0 });
           setError(false);
           void trackActivityEvent(activityId, 'view');
+          void fetchActivitySystemStatus().then((status) => { if (active) setElectricityAlertActive(status.electricityAlertActive); }).catch(() => undefined);
         }
       })
       .catch(() => {
@@ -116,6 +132,32 @@ export function ActivityDetailView() {
     }
   };
 
+  const submitPowerVote = async (hasPower: boolean) => {
+    if (!user) { openAuth('login', () => submitPowerVoteRequest(hasPower)); return; }
+    await submitPowerVoteRequest(hasPower);
+  };
+
+  const submitPowerVoteRequest = async (hasPower: boolean) => {
+    setPowerVoteBusy(true); setPowerError('');
+    try { setPowerReports(await reportActivityPowerStatus(activityId, hasPower)); }
+    catch (reason) { setPowerError(reason instanceof Error ? reason.message : t('powerReport.voteError')); }
+    finally { setPowerVoteBusy(false); }
+  };
+
+  const submitReaction = async (reviewId: string, type: ActivityReactionType) => {
+    if (!user) { openAuth('login', () => submitReactionRequest(reviewId, type)); return; }
+    await submitReactionRequest(reviewId, type);
+  };
+
+  const submitReactionRequest = async (reviewId: string, type: ActivityReactionType) => {
+    setReactionBusyId(reviewId); setReactionError('');
+    try {
+      const result = await reactToActivityReview(activityId, reviewId, type);
+      setReviews(result.reviews);
+    } catch (reason) { setReactionError(reason instanceof Error ? reason.message : t('reviews.reactionError')); }
+    finally { setReactionBusyId(null); }
+  };
+
   if (error) {
     return (
       <main className="activity-detail-container" style={{ textAlign: 'center', padding: '80px 20px' }}>
@@ -158,6 +200,11 @@ export function ActivityDetailView() {
           {/* Présentation & Équipements */}
           <ActivityAboutSection activity={activity} />
 
+          {electricityAlertActive && <ActivityPowerCommunityReport reports={powerReports} powerBackupMode={activity.powerBackupMode} isSubmitting={powerVoteBusy} onVote={(hasPower) => void submitPowerVote(hasPower)} />}
+          {powerError && <p className="activity-detail-inline-error" role="alert">{powerError}</p>}
+
+          {activity.loyaltyProgram?.isActive && <ActivityLoyaltyCard activityId={activity.id} activityName={activity.name} loyaltyProgram={activity.loyaltyProgram} />}
+
           {/* Carte, Menu & Tarifs */}
           <ActivityMenuSection activity={activity} />
 
@@ -178,6 +225,10 @@ export function ActivityDetailView() {
             isSubmitting={reviewBusy}
             submitMessage={reviewMessage}
             submitError={reviewError}
+            currentUserId={user?.id}
+            reactionBusyId={reactionBusyId}
+            reactionError={reactionError}
+            onReact={(reviewId, type) => void submitReaction(reviewId, type)}
           />
         </div>
 

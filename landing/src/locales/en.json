@@ -120,6 +120,8 @@
     "fullPage": "Open full details",
     "open": "Open activity details"
   },
+  "loyalty": { "title": "VIP loyalty card", "rewardReady": "Reward unlocked", "stamps": "visits", "defaultReward": "Partner reward", "progress": "Loyalty card progress", "showPass": "Show my pass", "loginToJoin": "Sign in to join", "join": "Join", "passTitle": "My loyalty pass", "close": "Close pass", "qrAlt": "Loyalty pass QR code", "presentPass": "Show this QR code to the partner to record a visit.", "passLoading": "Loading your pass…", "pinRequired": "Enter the counter PIN provided by the venue.", "validationError": "Could not validate the pass.", "hidePin": "Hide counter PIN", "usePin": "Enter counter PIN", "pinLabel": "Venue PIN", "validating": "Validating…", "redeem": "Redeem reward", "validate": "Validate visit", "loadError": "Could not load your loyalty card." },
+  "powerReport": { "statusOn": "Power reported available", "statusOff": "Power outage reported", "statusUnknown": "Power status needs confirmation", "communityStatus": "Status shared by visitors", "noRecentReports": "No recent reports", "voteSummary": "Votes: {yes} power available, {no} outage", "yesVotes": "{count} available", "noVotes": "{count} outage", "prompt": "Are you at the venue? Report the current status.", "voteOn": "Power available", "voteOff": "Outage", "voteError": "Could not submit your report." },
   "map": {
     "locationNote": "Verified locations are exact. Other activities are grouped at their city center as approximate until their address is verified.",
     "locateMe": "Locate me",
@@ -186,7 +188,9 @@
     "comment": "Your comment",
     "submit": "Submit review",
     "pending": "Your review was sent for moderation before publication.",
-    "submitError": "Unable to submit your review."
+    "submitError": "Unable to submit your review.",
+    "reactionError": "Could not save your reaction.",
+    "reactions": { "label": "Review reactions", "like": "Like", "love": "Love", "haha": "Haha", "wow": "Wow", "sad": "Sad", "angry": "Angry" }
   },
   "favorite": {
     "add": "Add to favorites",

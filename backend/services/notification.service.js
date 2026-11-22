@@ -1,5 +1,6 @@
 import { Notification } from "../models/Notification.js";
 import { Activity } from "../models/Activity.js";
+import { User } from "../models/User.js";
 
 /**
  * Génère des notifications par défaut si la base est vide pour un rôle donné.
@@ -242,8 +243,11 @@ export async function getNotificationsForUser(userId = null, role = "user", lang
   const list = await Notification.find(query).sort({ createdAt: -1 }).lean();
 
   return list.map((item) => {
+    const isBroadcast = !item.recipient;
     const isRead =
-      item.read || (userId && item.readBy?.some((uid) => String(uid) === String(userId)));
+      isBroadcast && userId
+        ? Boolean(item.readBy?.some((uid) => String(uid) === String(userId)))
+        : Boolean(item.read || (userId && item.readBy?.some((uid) => String(uid) === String(userId))));
 
     return {
       id: item._id.toString(),
@@ -273,12 +277,20 @@ export async function markNotificationAsRead(notificationId, userId = null) {
     throw new Error("Notification introuvable");
   }
 
+  const isBroadcast = !notif.recipient;
+
   if (userId) {
     if (!notif.readBy.some((uid) => String(uid) === String(userId))) {
       notif.readBy.push(userId);
     }
+    // Pour une notification broadcast (recipient: null), ne jamais passer notif.read = true globalement
+    if (!isBroadcast && String(notif.recipient) === String(userId)) {
+      notif.read = true;
+    }
+  } else {
+    notif.read = true;
   }
-  notif.read = true;
+
   await notif.save();
 
   return notif;
@@ -288,20 +300,22 @@ export async function markNotificationAsRead(notificationId, userId = null) {
  * Marque toutes les notifications comme lues pour un utilisateur.
  */
 export async function markAllNotificationsAsRead(userId = null, role = "user") {
-  const query = {
-    $or: [
-      { recipient: userId },
-      { recipient: null, targetRole: { $in: ["all", role] } },
-    ],
-  };
-
   if (userId) {
-    await Notification.updateMany(query, {
-      $addToSet: { readBy: userId },
-      $set: { read: true },
-    });
+    // 1. Notifications personnelles : passer read à true
+    await Notification.updateMany(
+      { recipient: userId },
+      { $set: { read: true } }
+    );
+    // 2. Notifications broadcast : ajouter uniquement userId à readBy sans polluer read global
+    await Notification.updateMany(
+      { recipient: null, targetRole: { $in: ["all", role] } },
+      { $addToSet: { readBy: userId } }
+    );
   } else {
-    await Notification.updateMany(query, { $set: { read: true } });
+    await Notification.updateMany(
+      { recipient: null, targetRole: { $in: ["all", role] } },
+      { $set: { read: true } }
+    );
   }
 
   return { success: true };
@@ -321,4 +335,64 @@ export async function deleteNotification(notificationId) {
 export async function createNotification(data) {
   const created = await Notification.create(data);
   return created;
+}
+
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Envoie une notification ciblée uniquement aux utilisateurs pertinents :
+ * 1. Utilisateurs ayant l'établissement en favori
+ * 2. Utilisateurs de la même ville que l'établissement
+ * Crée une notification individuelle par destinataire (read indépendant).
+ */
+export async function dispatchTargetedOfferNotification(activity, notificationData) {
+  if (!activity?._id) return { sentCount: 0 };
+
+  const cityCandidates = [
+    activity.city,
+    activity.cityFr,
+    activity.cityAr,
+    activity.cityEn,
+  ]
+    .map((c) => (typeof c === "string" ? c.trim() : ""))
+    .filter(Boolean);
+
+  const orConditions = [{ favorites: activity._id }];
+  for (const cityName of cityCandidates) {
+    orConditions.push({ city: new RegExp(`^${escapeRegex(cityName)}$`, "i") });
+  }
+
+  const targetUsers = await User.find({
+    role: "user",
+    isActive: true,
+    notificationsEnabled: { $ne: false },
+    $or: orConditions,
+  })
+    .select("_id")
+    .limit(1000)
+    .lean();
+
+  if (!targetUsers.length) return { sentCount: 0 };
+
+  const docs = targetUsers.map((u) => ({
+    ...notificationData,
+    recipient: u._id,
+    targetRole: "user",
+    read: false,
+    readBy: [],
+  }));
+
+  await Notification.insertMany(docs, { ordered: false });
+  return { sentCount: docs.length };
+}
+
+/**
+ * Planifie l'envoi ciblé en arrière-plan (non-bloquant pour la requête HTTP partenaire).
+ */
+export function scheduleTargetedOfferNotification(activity, notificationData) {
+  setImmediate(() => {
+    dispatchTargetedOfferNotification(activity, notificationData).catch((err) => {
+      console.warn("[NotificationService] Échec dispatch ciblé asynchrone :", err.message);
+    });
+  });
 }

@@ -6,6 +6,7 @@ import { OtpVerification } from "../models/OtpVerification.js";
 import { AdminLoginChallenge } from "../models/AdminLoginChallenge.js";
 import { sendAdminLoginOtpEmail, sendPartnerOtpEmail } from "./mail.service.js";
 import { JWT_SECRET, JWT_REFRESH_SECRET, JWT_EXPIRE } from "../config/jwt.config.js";
+import { scheduleImagesCleanup } from "./upload.service.js";
 
 // Génération de tokens JWT
 const hashRefreshToken = (token) => createHash("sha256").update(token).digest("hex");
@@ -333,6 +334,18 @@ export const updateUserProfile = async (userId, { name, bio, avatar, city, estab
   if (typeof city === "string") fieldsToUpdate.city = city.trim().slice(0, 100);
   if (establishmentName !== undefined && userRole === "partner") {
     fieldsToUpdate.establishmentName = establishmentName;
+  }
+
+  // Si l'avatar change, purger l'ancien fichier orphelin
+  if (avatar) {
+    const existingUser = await User.findById(userId).select("avatar");
+    if (
+      existingUser?.avatar &&
+      existingUser.avatar !== avatar &&
+      (existingUser.avatar.includes("cloudinary.com") || existingUser.avatar.includes("/uploads/"))
+    ) {
+      scheduleImagesCleanup(existingUser.avatar);
+    }
   }
 
   const updatedUser = await User.findByIdAndUpdate(userId, fieldsToUpdate, {

@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
 
+const HTTP_URL_REGEX = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
+const httpUrlValidator = {
+  validator: (v) => !v || HTTP_URL_REGEX.test(v),
+  message: "L'URL de l'image doit être une URL HTTP(S) valide.",
+};
+
 const activitySchema = new mongoose.Schema(
   {
     name: {
@@ -134,9 +140,10 @@ const activitySchema = new mongoose.Schema(
     imageUrl: {
       type: String,
       required: true,
+      validate: httpUrlValidator,
     },
     photos: {
-      type: [String],
+      type: [{ type: String, validate: httpUrlValidator }],
       default: [],
     },
     badge: {
@@ -229,7 +236,7 @@ const activitySchema = new mongoose.Schema(
     events: [
       {
         title: { type: String, required: true },
-        image: { type: String, default: "" },
+        image: { type: String, default: "", validate: httpUrlValidator },
         date: { type: String, default: "" },
         time: { type: String, default: "" },
         startDate: { type: Date },

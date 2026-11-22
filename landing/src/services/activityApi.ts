@@ -25,6 +25,8 @@ export interface BackendActivity {
   image?: string;
   hasPowerBackup?: boolean;
   powerBackupMode?: boolean;
+  powerReports?: { yesVotes?: number; noVotes?: number; lastReportAt?: string | null; lastReportStatus?: 'light_on' | 'light_off' | null; userVote?: 'yes' | 'no' | null };
+  loyaltyProgram?: { isActive: boolean; requiredStamps?: number; rewardType?: 'free' | 'discount' | 'gift'; rewardDiscountPercent?: number; rewardLabel?: string };
   hasAirConditioning?: boolean;
   isOpenNow?: boolean;
   phone?: string;
@@ -100,6 +102,15 @@ export function mapBackendToActivity(item: BackendActivity, language = 'fr'): De
     reviewCount: typeof item.reviewsCount === 'number' ? item.reviewsCount : 0,
     imageUrl: item.imageUrl || item.image || '',
     lightingActive: Boolean(item.hasPowerBackup || item.powerBackupMode),
+    powerBackupMode: item.powerBackupMode,
+    powerReports: item.powerReports ? {
+      yesVotes: item.powerReports.yesVotes || 0,
+      noVotes: item.powerReports.noVotes || 0,
+      lastReportAt: item.powerReports.lastReportAt,
+      lastReportStatus: item.powerReports.lastReportStatus,
+      userVote: item.powerReports.userVote,
+    } : undefined,
+    loyaltyProgram: item.loyaltyProgram,
     hasAirConditioning: Boolean(item.hasAirConditioning),
     directContact: Boolean(item.phone || item.whatsapp),
     phone: item.phone,
@@ -272,8 +283,10 @@ export interface PublicReview {
   userName?: string;
   userAvatar?: string;
   createdAt?: string;
-  reactions?: Array<{ user?: string; type?: string }>;
+  reactions?: Array<{ user?: string; userName?: string; type?: 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry' }>;
 }
+
+export type ActivityReactionType = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
 
 export async function fetchActivityReviews(activityId: string) {
   return apiRequest<{ reviews: PublicReview[]; averageRating: number; reviewsCount: number; count: number }>(`/activities/${encodeURIComponent(activityId)}/reviews`);
@@ -283,6 +296,39 @@ export async function createActivityReview(activityId: string, rating: number, c
   return apiRequest<{ pending: boolean; averageRating: number; reviewsCount: number }>(`/activities/${encodeURIComponent(activityId)}/reviews`, {
     method: 'POST', body: JSON.stringify({ rating, comment }),
   });
+}
+
+export async function reactToActivityReview(activityId: string, reviewId: string, type: ActivityReactionType) {
+  return apiRequest<{ reviews: PublicReview[]; userReaction: ActivityReactionType | null }>(`/activities/${encodeURIComponent(activityId)}/reviews/${encodeURIComponent(reviewId)}/react`, {
+    method: 'POST', body: JSON.stringify({ type }),
+  });
+}
+
+export async function reportActivityPowerStatus(activityId: string, hasPower: boolean) {
+  const response = await apiRequest<{ powerReports: NonNullable<DemoActivity['powerReports']> }>(`/activities/${encodeURIComponent(activityId)}/power-report`, {
+    method: 'POST', body: JSON.stringify({ hasPower }),
+  });
+  return response.powerReports;
+}
+
+export interface UserLoyaltyCard {
+  isActive: boolean; requiredStamps: number; rewardType: 'free' | 'discount' | 'gift'; rewardDiscountPercent: number;
+  rewardLabel: string; stampsCount: number; totalVisits: number; rewardsRedeemed: number; rewardReady: boolean;
+  customerCode?: string;
+}
+
+export async function fetchUserLoyaltyCard(activityId: string) {
+  return apiRequest<UserLoyaltyCard>(`/loyalty/activity/${encodeURIComponent(activityId)}`);
+}
+
+export async function validateLoyaltyCard(activityId: string, pin: string, redeem: boolean) {
+  return apiRequest<{ message: string; card: { stampsCount: number; totalVisits: number; rewardsRedeemed: number }; requiredStamps: number; rewardReady: boolean }>(`/loyalty/${redeem ? 'redeem' : 'stamp'}`, {
+    method: 'POST', body: JSON.stringify({ activityId, pin }),
+  });
+}
+
+export async function fetchActivitySystemStatus() {
+  return apiRequest<{ electricityAlertActive: boolean }>('/activities/system-status');
 }
 
 export async function fetchSearchSuggestions(query: string = ''): Promise<{

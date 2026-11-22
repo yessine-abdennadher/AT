@@ -6,3 +6,5 @@ export { ActivityLocationMap } from './ActivityLocationMap';
 export { ActivityReviewsSection } from './ActivityReviewsSection';
 export { ActivityBookingSidebar } from './ActivityBookingSidebar';
 export { ActivitySuggestionsSection, computeSuggestionScore } from './ActivitySuggestionsSection';
+export { ActivityLoyaltyCard } from './ActivityLoyaltyCard';
+export { ActivityPowerCommunityReport } from './ActivityPowerCommunityReport';

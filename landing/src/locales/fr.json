@@ -121,6 +121,8 @@
     "fullPage": "Afficher la fiche complète",
     "open": "Ouvrir la fiche"
   },
+  "loyalty": { "title": "Carte fidélité VIP", "rewardReady": "Récompense disponible", "stamps": "passages", "defaultReward": "Récompense partenaire", "progress": "Progression de la carte fidélité", "showPass": "Voir mon Pass", "loginToJoin": "Connexion requise pour participer", "join": "Rejoindre", "passTitle": "Mon Pass fidélité", "close": "Fermer le Pass", "qrAlt": "QR code du Pass fidélité", "presentPass": "Présentez ce QR code au partenaire pour enregistrer un passage.", "passLoading": "Chargement de votre Pass…", "pinRequired": "Saisissez le code comptoir fourni par l’établissement.", "validationError": "Impossible de valider le Pass.", "hidePin": "Masquer le code comptoir", "usePin": "Saisir le code comptoir", "pinLabel": "Code PIN de l’établissement", "validating": "Validation…", "redeem": "Réclamer la récompense", "validate": "Valider le passage", "loadError": "Impossible de charger votre carte fidélité." },
+  "powerReport": { "statusOn": "Électricité signalée comme disponible", "statusOff": "Coupure de courant signalée", "statusUnknown": "État du courant à confirmer", "communityStatus": "État partagé par les visiteurs", "noRecentReports": "Aucun signalement récent", "voteSummary": "Votes : {yes} courant disponible, {no} coupure", "yesVotes": "{count} disponible", "noVotes": "{count} coupure", "prompt": "Vous êtes sur place ? Signalez l’état actuel.", "voteOn": "Courant disponible", "voteOff": "Coupure", "voteError": "Impossible d’enregistrer votre signalement." },
   "map": {
     "locationNote": "Les positions validées sont exactes. Les autres activités sont regroupées au centre de leur ville, de façon approximative, jusqu’à vérification de leur adresse.",
     "locateMe": "Me localiser",
@@ -187,7 +189,9 @@
     "comment": "Votre commentaire",
     "submit": "Envoyer mon avis",
     "pending": "Avis envoyé pour modération avant publication.",
-    "submitError": "Impossible d’envoyer votre avis."
+    "submitError": "Impossible d’envoyer votre avis.",
+    "reactionError": "Impossible d’enregistrer votre réaction.",
+    "reactions": { "label": "Réactions aux avis", "like": "J’aime", "love": "J’adore", "haha": "Haha", "wow": "Wouah", "sad": "Triste", "angry": "En colère" }
   },
   "favorite": {
     "add": "Ajouter aux favoris",

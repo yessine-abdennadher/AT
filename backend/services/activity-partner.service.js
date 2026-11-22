@@ -1,6 +1,7 @@
 import { Activity } from "../models/Activity.js";
 import { User } from "../models/User.js";
-import { createNotification } from "./notification.service.js";
+import { scheduleTargetedOfferNotification } from "./notification.service.js";
+import { scheduleImagesCleanup } from "./upload.service.js";
 
 /**
  * Normalise et calcule les dates réelles (startDate, endDate) pour un événement.
@@ -219,33 +220,27 @@ export const updateActivityPromotion = async (activityId, userId, promoData) => 
         : offerType === "gift"
         ? "CADEAU OFFERT"
         : `PROMO -${activity.promotion.discountPercent}%`;
-    try {
-      await createNotification({
-        recipient: null,
-        targetRole: "user",
-        category: "offers_reviews",
-        type: "promo",
-        title: {
-          ar: `عرض خاص (${badgeStr}) لدى «${activity.name}»!`,
-          fr: `${badgeStr} chez « ${activity.name} » !`,
-          en: `${badgeStr} at "${activity.name}"!`,
-        },
-        description: {
-          ar: `عرض خاص: ${activity.promotion.promoLabel || "تخفيض فوري"}. احجز مباشرة عبر حملة.`,
-          fr: `Offre spéciale : ${activity.promotion.promoLabel || "Remise immédiate"}. Réservez directement sur Hamla !`,
-          en: `Special deal: ${activity.promotion.promoLabel || "Instant discount"}. Book directly on Hamla!`,
-        },
-        icon: "pricetag",
-        color: "#D97706",
-        badgeLabel: badgeStr,
-        ctaText: { ar: "عرض العرض الترويجي", fr: "Voir l'offre", en: "View deal" },
-        ctaIcon: "sparkles",
-        actionType: "activity",
-        activityId: activity._id,
-      });
-    } catch (error) {
-      console.warn("Échec notif promo:", error.message);
-    }
+    scheduleTargetedOfferNotification(activity, {
+      category: "offers_reviews",
+      type: "promo",
+      title: {
+        ar: `عرض خاص (${badgeStr}) لدى «${activity.name}»!`,
+        fr: `${badgeStr} chez « ${activity.name} » !`,
+        en: `${badgeStr} at "${activity.name}"!`,
+      },
+      description: {
+        ar: `عرض خاص: ${activity.promotion.promoLabel || "تخفيض فوري"}. احجز مباشرة عبر حملة.`,
+        fr: `Offre spéciale : ${activity.promotion.promoLabel || "Remise immédiate"}. Réservez directement sur Hamla !`,
+        en: `Special deal: ${activity.promotion.promoLabel || "Instant discount"}. Book directly on Hamla!`,
+      },
+      icon: "pricetag",
+      color: "#D97706",
+      badgeLabel: badgeStr,
+      ctaText: { ar: "عرض العرض الترويجي", fr: "Voir l'offre", en: "View deal" },
+      ctaIcon: "sparkles",
+      actionType: "activity",
+      activityId: activity._id,
+    });
   }
   return activity;
 };
@@ -314,33 +309,27 @@ export const addActivityEvent = async (activityId, userId, eventData) => {
 
   await activity.save();
   await User.findByIdAndUpdate(userId, { lastActivityUpdate: new Date() });
-  try {
-    await createNotification({
-      recipient: null,
-      targetRole: "user",
-      category: "offers_reviews",
-      type: "event",
-      title: {
-        ar: `🎶 سهرة وحدث جديد: «${eventData.title}» لدى «${activity.name}»!`,
-        fr: `🎶 Événement live : « ${eventData.title} » chez « ${activity.name} » !`,
-        en: `🎶 Live Event: "${eventData.title}" at "${activity.name}"!`,
-      },
-      description: {
-        ar: `موعدكم يوم ${eventData.date || "القريب"} الساعة ${eventData.time || "المساء"}. سارع بالحجز!`,
-        fr: `Rendez-vous le ${eventData.date || "ce soir"} à ${eventData.time || "21:00"}. Réservez votre place !`,
-        en: `Join on ${eventData.date || "tonight"} at ${eventData.time || "21:00"}. Book your spot!`,
-      },
-      icon: "musical-notes",
-      color: "#8B5CF6",
-      badgeLabel: "ÉVÉNEMENT",
-      ctaText: { ar: "تفاصيل وحجز", fr: "Voir l'événement", en: "View event" },
-      ctaIcon: "calendar-outline",
-      actionType: "activity",
-      activityId: activity._id,
-    });
-  } catch (error) {
-    console.warn("Échec notif événement:", error.message);
-  }
+  scheduleTargetedOfferNotification(activity, {
+    category: "offers_reviews",
+    type: "event",
+    title: {
+      ar: `🎶 سهرة وحدث جديد: «${eventData.title}» لدى «${activity.name}»!`,
+      fr: `🎶 Événement live : « ${eventData.title} » chez « ${activity.name} » !`,
+      en: `🎶 Live Event: "${eventData.title}" at "${activity.name}"!`,
+    },
+    description: {
+      ar: `موعدكم يوم ${eventData.date || "القريب"} الساعة ${eventData.time || "المساء"}. سارع بالحجز!`,
+      fr: `Rendez-vous le ${eventData.date || "ce soir"} à ${eventData.time || "21:00"}. Réservez votre place !`,
+      en: `Join on ${eventData.date || "tonight"} at ${eventData.time || "21:00"}. Book your spot!`,
+    },
+    icon: "musical-notes",
+    color: "#8B5CF6",
+    badgeLabel: "ÉVÉNEMENT",
+    ctaText: { ar: "تفاصيل وحجز", fr: "Voir l'événement", en: "View event" },
+    ctaIcon: "calendar-outline",
+    actionType: "activity",
+    activityId: activity._id,
+  });
   return activity;
 };
 
@@ -366,7 +355,13 @@ export const updateActivityEvent = async (activityId, userId, eventId, eventData
   }
 
   if (eventData.title !== undefined) event.title = eventData.title;
-  if (eventData.image !== undefined) event.image = eventData.image;
+  if (eventData.image !== undefined) {
+    const oldImage = event.image;
+    if (oldImage && oldImage !== eventData.image) {
+      scheduleImagesCleanup(oldImage);
+    }
+    event.image = eventData.image;
+  }
   if (eventData.date !== undefined) event.date = eventData.date;
   if (eventData.time !== undefined) event.time = eventData.time;
   if (eventData.description !== undefined) event.description = eventData.description;
@@ -400,16 +395,22 @@ export const deleteActivityEvent = async (activityId, userId, eventId) => {
     throw error;
   }
 
-  const initialCount = activity.events.length;
-  activity.events = activity.events.filter((e) => e._id?.toString() !== eventId?.toString());
-
-  if (activity.events.length === initialCount) {
+  const eventToDelete = activity.events.find((e) => e._id?.toString() === eventId?.toString());
+  if (!eventToDelete) {
     const error = new Error("Événement introuvable.");
     error.statusCode = 404;
     throw error;
   }
 
+  const oldImage = eventToDelete.image;
+  activity.events = activity.events.filter((e) => e._id?.toString() !== eventId?.toString());
+
   await activity.save();
   await User.findByIdAndUpdate(userId, { lastActivityUpdate: new Date() });
+
+  if (oldImage) {
+    scheduleImagesCleanup(oldImage);
+  }
+
   return activity;
 };
