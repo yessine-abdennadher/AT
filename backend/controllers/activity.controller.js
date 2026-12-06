@@ -144,6 +144,15 @@ export const toggleFavorite = async (req, res, next) => {
 // @desc    Obtenir tous les avis d'une activité
 // @route   GET /api/activities/:id/reviews
 // @access  Public
+export const getRecentReviews = async (req, res, next) => {
+  try {
+    const reviews = await activityService.getRecentPublicReviews(req.query.limit);
+    res.json({ success: true, count: reviews.length, reviews });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getActivityReviews = async (req, res, next) => {
   try {
     const result = await activityService.getReviews(req.params.id);

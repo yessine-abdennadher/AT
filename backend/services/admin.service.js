@@ -312,29 +312,52 @@ export const toggleActivityApproval = async (activityId, isApprovedInput, actorU
     throw error;
   }
 
-  const session = await mongoose.startSession();
+  const applyTransition = async (session = null) => {
+    const query = Activity.findById(activityId);
+    if (session) query.session(session);
+    const found = await query;
+    if (!found) {
+      const error = new Error("Activité introuvable.");
+      error.statusCode = 404;
+      throw error;
+    }
+    const previousState = Boolean(found.isApproved);
+    if (previousState === isApproved) {
+      return { activity: found, transitioned: false };
+    }
+    found.isApproved = isApproved;
+    await found.save(session ? { session } : undefined);
+    await ActivityApprovalAudit.create(
+      [
+        {
+          activity: found._id,
+          actor: actorUserId,
+          previousState,
+          nextState: isApproved,
+        },
+      ],
+      session ? { session } : undefined
+    );
+    return { activity: found, transitioned: true };
+  };
+
   let activity;
   let transitioned = false;
+  const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
-      activity = await Activity.findById(activityId).session(session);
-      if (!activity) {
-        const error = new Error("Activité introuvable.");
-        error.statusCode = 404;
-        throw error;
-      }
-      const previousState = Boolean(activity.isApproved);
-      if (previousState === isApproved) return;
-      activity.isApproved = isApproved;
-      await activity.save({ session });
-      await ActivityApprovalAudit.create([{
-        activity: activity._id,
-        actor: actorUserId,
-        previousState,
-        nextState: isApproved,
-      }], { session });
-      transitioned = true;
+      const result = await applyTransition(session);
+      activity = result.activity;
+      transitioned = result.transitioned;
     });
+  } catch (err) {
+    const isStandaloneTxError =
+      err?.code === 20 ||
+      /Transaction numbers are only allowed on a replica set member or mongos/i.test(err?.message || "");
+    if (!isStandaloneTxError) throw err;
+    const result = await applyTransition(null);
+    activity = result.activity;
+    transitioned = result.transitioned;
   } finally {
     await session.endSession();
   }
@@ -353,9 +376,9 @@ export const toggleActivityApproval = async (activityId, isApprovedInput, actorU
         category: "management",
         type: "approval",
         title: {
-          ar: `🎉 تم اعتماد نشاطكم «${activity.name}» بنجاح!`,
-          fr: `🎉 Votre établissement « ${activity.name} » est validé !`,
-          en: `🎉 Your venue "${activity.name}" is approved!`,
+          ar: `تم اعتماد نشاطكم «${activity.name}» بنجاح!`,
+          fr: `Votre établissement « ${activity.name} » est validé !`,
+          en: `Your venue "${activity.name}" is approved!`,
         },
         description: {
           ar: `وافقت إدارة المنصة على نشر نشاطكم. أصبح الآن متاحاً لجميع مستخدمي ActivityTN.`,
@@ -364,7 +387,7 @@ export const toggleActivityApproval = async (activityId, isApprovedInput, actorU
         },
         icon: "checkmark-circle",
         color: "#10B981",
-        badgeLabel: "APPROUVÉ ✅",
+        badgeLabel: "APPROUVÉ",
         ctaText: {
           ar: "عرض النشاط المباشر",
           fr: "Voir ma fiche",

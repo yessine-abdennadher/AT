@@ -4,6 +4,7 @@ import { Sparkles, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { AccountHeader, AccountNavTabs, ProfileForm, SecurityCard } from '../components/account';
+import { AvatarPickerDialog } from '../components/account/AvatarPickerDialog';
 import '../styles/account-views.css';
 
 export const ProfileView: React.FC = () => {
@@ -11,6 +12,7 @@ export const ProfileView: React.FC = () => {
   const { user, status, openAuth, saveProfile, favoriteIds, signOut } = useAuth();
   const { t } = useLanguage();
   const [profileSubTab, setProfileSubTab] = useState<'profile' | 'security'>('profile');
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
 
   if (status === 'loading') {
     return (
@@ -61,7 +63,11 @@ export const ProfileView: React.FC = () => {
 
   return (
     <main className="account-page-wrapper">
-      <AccountHeader user={user} favoritesCount={favoriteIds.length} />
+      <AccountHeader
+        user={user}
+        favoritesCount={favoriteIds.length}
+        onEditAvatar={() => setAvatarModalOpen(true)}
+      />
 
       <AccountNavTabs
         activeTab={profileSubTab}
@@ -72,12 +78,17 @@ export const ProfileView: React.FC = () => {
       {profileSubTab === 'profile' ? (
         <ProfileForm user={user} onSave={saveProfile} />
       ) : (
-        <SecurityCard
-          userEmail={user.email}
-          onChangePassword={() => openAuth('login')}
-          onLogout={handleLogout}
-        />
+        <SecurityCard userEmail={user.email} onLogout={handleLogout} />
       )}
+
+      <AvatarPickerDialog
+        open={avatarModalOpen}
+        currentAvatar={user.avatar}
+        onClose={() => setAvatarModalOpen(false)}
+        onSelectAvatar={async (url) => {
+          await saveProfile({ avatar: url });
+        }}
+      />
     </main>
   );
 };

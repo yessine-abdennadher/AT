@@ -30,16 +30,16 @@
   --color-emerald: #10B981;
   --color-emerald-light: #D1FAE5;
 
-  /* Surfaces & Backgrounds alignées avec App Mobile Tfarhida */
-  --bg-main: #F0F7FF;
-  --bg-secondary: #E0F2FE;
+  /* Surfaces & Backgrounds alignées à 100% avec l'App Mobile Tfarhida (Neutres Slate) */
+  --bg-main: #F8FAFC;
+  --bg-secondary: #F1F5F9;
   --bg-surface: #FFFFFF;
   --bg-card: #FFFFFF;
   --bg-card-hover: #FFFFFF;
   --bg-card-subtle: #F8FAFC;
-  --border-subtle: rgba(224, 242, 254, 0.9);
-  --border-strong: #BAE6FD;
-  --border-accent: rgba(2, 132, 199, 0.25);
+  --border-subtle: #F1F5F9;
+  --border-strong: #E2E8F0;
+  --border-accent: rgba(2, 132, 199, 0.22);
 
   /* Typographie */
   --text-primary: #0F172A;
@@ -53,11 +53,11 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-arabic: 'Noto Kufi Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Ombres & Effets */
-  --shadow-sm: 0 1px 3px 0 rgba(2, 132, 199, 0.08);
-  --shadow-md: 0 4px 6px -1px rgba(2, 132, 199, 0.1), 0 2px 4px -2px rgba(2, 132, 199, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(2, 132, 199, 0.12), 0 4px 6px -4px rgba(2, 132, 199, 0.08);
-  --shadow-xl: 0 20px 25px -5px rgba(11, 21, 40, 0.12), 0 8px 10px -6px rgba(11, 21, 40, 0.08);
+  /* Ombres & Effets (Neutres Slate — Parité Mobile getPremiumCardShadow) */
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 10px -2px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 20px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -4px rgba(15, 23, 42, 0.04);
+  --shadow-xl: 0 20px 30px -6px rgba(15, 23, 42, 0.12), 0 8px 12px -6px rgba(15, 23, 42, 0.06);
   --shadow-glow: 0 0 28px rgba(0, 210, 255, 0.45);
 
   /* Rayons de bordure */
@@ -73,8 +73,9 @@
   --transition-normal: 250ms var(--ease-out-cubic);
   --transition-smooth: 400ms var(--ease-out-cubic);
 
-  /* Layout */
+  /* Layout & Spacing */
   --max-width-container: 1240px;
+  --space-lg: 16px;
   --nav-height: 74px;
   --navbar-bg: rgba(255, 255, 255, 0.94);
 
@@ -97,13 +98,13 @@
 [data-theme="dark"], html.dark, body.dark {
   /* Surfaces & Backgrounds Dark */
   --bg-main: #060B24;
-  --bg-secondary: #0A1232;
+  --bg-secondary: #0B132B;
   --bg-surface: #0F172A;
   --bg-card: #0F172A;
   --bg-card-hover: #151D3B;
   --bg-card-subtle: #1E293B;
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.12);
   --border-accent: rgba(0, 210, 255, 0.35);
 
   /* Typographie Dark */

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import { fetchActivityById, fetchSearchSuggestions, type SearchSuggestion } from '../../services/activityApi';
 import type { DemoActivity } from '../../data/demoActivities';
 import { AnimatedGlowRecommendationButton } from '../ui/AnimatedGlowRecommendationButton';
@@ -27,6 +28,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onSelectActivity,
 }) => {
   const { t, isRTL } = useLanguage();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -453,9 +455,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               }}
             />
 
-            <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '480px' }}>
-              <AnimatedGlowRecommendationButton />
-            </div>
+            {user && (
+              <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '480px' }}>
+                <AnimatedGlowRecommendationButton />
+              </div>
+            )}
           </div>
         </div>
       </div>

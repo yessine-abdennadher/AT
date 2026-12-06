@@ -46,7 +46,7 @@ export interface DemoActivity {
   lightingActive: boolean;
   powerBackupMode?: boolean;
   powerReports?: { yesVotes: number; noVotes: number; lastReportAt?: string | null; lastReportStatus?: 'light_on' | 'light_off' | null; userVote?: 'yes' | 'no' | null };
-  loyaltyProgram?: { isActive: boolean; requiredStamps: number; rewardType: 'free' | 'discount' | 'gift'; rewardDiscountPercent?: number; rewardLabel: string };
+  loyaltyProgram?: { isActive: boolean; requiredStamps?: number; rewardType?: 'free' | 'discount' | 'gift'; rewardDiscountPercent?: number; rewardLabel?: string };
   hasAirConditioning?: boolean;
   directContact: boolean;
   phone?: string;

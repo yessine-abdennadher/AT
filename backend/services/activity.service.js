@@ -4,7 +4,7 @@ import { escapeRegex } from "./activity.utils.js";
 import { resolveSfaxDiscoveryDistrict } from "./geo/tunisiaGeoRegistry.js";
 import { scheduleImagesCleanup } from "./upload.service.js";
 
-const buildPublicActivityFilter = ({ type, city, category, search, district, intent, parking, wifi } = {}) => {
+const buildPublicActivityFilter = ({ type, city, category, search, district, intent, parking, wifi, maxPrice } = {}) => {
   const filter = { isApproved: true };
   const andFilters = [];
   if (type) filter.type = type;
@@ -24,6 +24,17 @@ const buildPublicActivityFilter = ({ type, city, category, search, district, int
   }
   if (parking === "true") filter.parkingAccess = { $in: ["easy", "limited"] };
   if (wifi === "true") filter.wifiQuality = { $in: ["fair", "good", "excellent"] };
+  if (maxPrice !== undefined && maxPrice !== null && maxPrice !== "") {
+    const cap = Number(maxPrice);
+    if (!Number.isNaN(cap) && cap >= 0) {
+      andFilters.push({
+        $or: [
+          { price: { $lte: cap } },
+          { priceMin: { $lte: cap } },
+        ],
+      });
+    }
+  }
   const intentFilters = {
     study_work: { powerOutlets: true, wifiQuality: { $in: ["good", "excellent"] }, noiseLevel: "low" },
     match_tonight: { sportsBroadcast: true },
@@ -136,8 +147,8 @@ export const sanitizePublicActivityDates = (activityDoc) => {
   return act;
 };
 
-export const getAllActivities = async ({ type, city, category, search, district, intent, parking, wifi, page = 1, limit = 20 }) => {
-  const filter = buildPublicActivityFilter({ type, city, category, search, district, intent, parking, wifi });
+export const getAllActivities = async ({ type, city, category, search, district, intent, parking, wifi, maxPrice, page = 1, limit = 20 }) => {
+  const filter = buildPublicActivityFilter({ type, city, category, search, district, intent, parking, wifi, maxPrice });
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
   const skip = (pageNum - 1) * limitNum;
@@ -298,6 +309,7 @@ export {
 } from "./activity-recommendation.service.js";
 export {
   getReviews,
+  getRecentPublicReviews,
   addReview,
   updateReview,
   deleteReview,

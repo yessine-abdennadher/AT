@@ -106,14 +106,14 @@ pastelWave: ['#FCDADC', '#E0D4FC', '#CCE0FB', '#E7DEFE']
 
 ### 2.3 Surfaces, Arrière-plans & Neutres (Clair & Sombre)
 
-#### Mode Clair (Sidi Bou Saïd & Pureté Méditerranéenne)
+#### Mode Clair (Parité Mobile Neutre Slate & Pureté Méditerranéenne)
 | Élément | Valeur Hex | Variable Web | Variable Mobile |
 | :--- | :--- | :--- | :--- |
-| **Fond d'Écran Principal** | `#F0F7FF` / `#F8FAFC` | `--bg-main` | `WIN_COLORS.slate50` / `bg` |
-| **Fond Secondaire / Voile** | `#E0F2FE` | `--bg-secondary` | `WIN_COLORS.slate100` |
+| **Fond d'Écran Principal** | `#F8FAFC` | `--bg-main` | `WIN_COLORS.slate50` / `bg` |
+| **Fond Secondaire / Surfaces Internes** | `#F1F5F9` | `--bg-secondary` | `WIN_COLORS.slate100` |
 | **Carte / Card Surface** | `#FFFFFF` | `--bg-card` | `WIN_COLORS.white` |
-| **Bordure Délicate** | `rgba(224, 242, 254, 0.9)` / `#E2E8F0` | `--border-subtle` | `WIN_COLORS.slate200` |
-| **Bordure Marquée** | `#BAE6FD` | `--border-strong` | `WIN_COLORS.slate300` |
+| **Bordure Délicate** | `#F1F5F9` | `--border-subtle` | `WIN_COLORS.slate100` |
+| **Bordure Marquée / Carte** | `#E2E8F0` | `--border-strong` | `WIN_COLORS.slate200` / `cardBorder` |
 | **Texte Principal** | `#0F172A` | `--text-primary` | `WIN_COLORS.slate900` |
 | **Texte Secondaire** | `#475569` | `--text-secondary` | `WIN_COLORS.slate600` |
 | **Texte Estompé / Muted** | `#64748B` | `--text-muted` | `WIN_COLORS.slate500` |

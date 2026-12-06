@@ -4,7 +4,8 @@
     "districts": { "route-aeroport": "طريق المطار", "route-tunis": "طريق تونس", "route-gremda": "طريق قرمدة", "route-ain": "طريق العين", "centre-bab-bhar": "وسط البلاد / باب بحر", "sakiet-ezzit": "ساقية الزيت", "sakiet-eddaier": "ساقية الدائر", "chott-thyna": "الشط / طينة", "kerkennah": "قرقنة" },
     "priceMin": "السعر الأدنى (د.ت)", "priceMax": "السعر الأقصى (د.ت)", "priceUnit": "السعر حسب", "perPerson": "الشخص", "perItem": "القطعة", "perActivity": "النشاط", "priceRangeError": "يجب أن يكون السعر الأقصى أكبر من أو يساوي السعر الأدنى.",
     "parking": "موقف السيارات", "easy": "سهل", "limited": "محدود", "none": "لا يوجد", "wifi": "جودة الواي فاي", "poor": "ضعيفة", "fair": "مقبولة", "good": "جيدة", "excellent": "ممتازة", "noise": "مستوى الضجيج", "low": "هادئ", "moderate": "متوسط", "high": "مرتفع", "outlets": "مقابس كهربائية", "family": "مناسب للعائلات", "kidsArea": "فضاء للأطفال", "smokeFree": "فضاء غير مدخنين", "matches": "بث المباريات", "liveMusic": "موسيقى مباشرة", "sportTypes": "الرياضات المتاحة (افصل بينها بفواصل)", "tiktok": "تيك توك", "yes": "نعم", "no": "لا",
-    "intentLabel": "نحب نلقى", "intents": { "study_work": "بلاصة هادئة للقراية أو الخدمة", "match_tonight": "قهاوي تعرض المقابلات", "family": "خرجة عائلية", "nightlife": "سهرة وأجواء", "sports_activities": "رياضة وأنشطة" }, "allDistricts": "كل المناطق", "parkingFilter": "موقف سيارات متوفر", "wifiFilter": "واي فاي مقبول أو أفضل", "reset": "مسح"
+    "intentLabel": "نحب نلقى", "intents": { "study_work": "بلاصة هادئة للقراية أو الخدمة", "match_tonight": "قهاوي تعرض المقابلات", "family": "خرجة عائلية", "nightlife": "سهرة وأجواء", "sports_activities": "رياضة وأنشطة" }, "allDistricts": "كل المناطق", "parkingFilter": "موقف سيارات متوفر", "wifiFilter": "واي فاي مقبول أو أفضل", "reset": "مسح",
+    "viewList": "قائمة", "viewMap": "خريطة", "budgetMax30": "ميزانية ≤ 30 د.ت", "advancedFilters": "فلاتر متقدمة", "resetAll": "إعادة تعيين"
   },
   "iosInstall": {
     "title": "ثبّت هملة على جهاز iPhone",
@@ -36,7 +37,12 @@
     "exploreOutings": "استكشف الخرجات",
     "registerSteps": "التسجيل (4 خطوات)",
     "assistance": "المساعدة",
-    "cityActive": "صفاقس"
+    "cityActive": "صفاقس",
+    "language": "اللغة",
+    "menu": "القائمة",
+    "overview": "نظرة عامة",
+    "venues": "المؤسسات",
+    "performances": "الأداء"
   },
   "auth": {
     "login": "تسجيل الدخول",

@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { fetchActivityExplorerData } from '../../services/activityApi';
 import type { DemoActivity } from '../../data/demoActivities';
-import { Calendar, Music, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Calendar, Music } from 'lucide-react';
+import { RailScrollControls } from '../ui/RailScrollControls';
 import '../../styles/user-discovery.css';
 
 interface PartnerEventsRailProps {
@@ -19,11 +21,17 @@ interface ActivityEventDisplay {
   description: string;
 }
 
-export const PartnerEventsRail: React.FC<PartnerEventsRailProps> = ({
-  onSelectActivity,
-}) => {
-  const { t, isRTL, language } = useLanguage();
+export const PartnerEventsRail: React.FC<PartnerEventsRailProps> = () => {
+  const { t, language } = useLanguage();
+  const navigate = useNavigate();
   const [eventsList, setEventsList] = useState<ActivityEventDisplay[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const openEventDetails = (item: ActivityEventDisplay) => {
+    navigate(
+      `/evenements/${encodeURIComponent(item.activity.id)}?title=${encodeURIComponent(item.title)}`
+    );
+  };
 
   useEffect(() => {
     let alive = true;
@@ -100,7 +108,7 @@ export const PartnerEventsRail: React.FC<PartnerEventsRailProps> = ({
           });
         }
 
-        setEventsList(eventsFound.slice(0, 4));
+        setEventsList(eventsFound.slice(0, 8));
       })
       .catch(() => {});
 
@@ -114,62 +122,69 @@ export const PartnerEventsRail: React.FC<PartnerEventsRailProps> = ({
   return (
     <section className="discovery-events-section">
       <div className="discovery-rail-header">
-        <div className="discovery-rail-title-group">
-          <div className="discovery-rail-badge" style={{ color: '#7C3AED' }}>
-            <Music size={13} />
-            <span>{t('discovery.eventsTitle')}</span>
+        <div className="discovery-section-head">
+          <div className="discovery-section-icon is-purple" aria-hidden="true">
+            <Music size={17} />
           </div>
-          <h2 className="discovery-rail-title">{t('discovery.eventsTitle')}</h2>
-          <p className="discovery-rail-subtitle">{t('discovery.eventsSubtitle')}</p>
+          <div className="discovery-rail-title-group">
+            <h2 className="discovery-rail-title">{t('discovery.eventsTitle')}</h2>
+            <p className="discovery-rail-subtitle">{t('discovery.eventsSubtitle')}</p>
+          </div>
         </div>
+
+        <RailScrollControls scrollRef={scrollRef} />
       </div>
 
-      <div className="discovery-rail-scroll">
+      <div ref={scrollRef} className="discovery-events-track modal-no-scrollbar">
         {eventsList.map((item, idx) => {
+          const priceLabel = item.price === 0 ? t('discovery.freeEntry') : `${item.price} DT`;
           return (
-            <div
+            <article
               key={`event-${idx}`}
-              className="discovery-event-card"
-              onClick={() => onSelectActivity?.(item.activity)}
+              className="discovery-event-poster"
+              onClick={() => openEventDetails(item)}
               role="button"
               tabIndex={0}
+              aria-label={`${item.title} · ${item.date} · ${priceLabel}`}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') onSelectActivity?.(item.activity);
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openEventDetails(item);
+                }
               }}
             >
-              <div className="discovery-event-img-box">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="discovery-event-img"
-                  loading="lazy"
-                />
-                <span className="discovery-event-date-badge">
-                  <Calendar size={12} />
+              {/* 1. Image Full-Bleed Poster */}
+              <img
+                src={item.image}
+                alt={item.title}
+                className="discovery-event-poster-img"
+                loading="lazy"
+              />
+
+              {/* 2. Voile sombre en bas pour lisibilité parfaite */}
+              <div className="discovery-event-poster-gradient" aria-hidden="true" />
+
+              {/* 3. Badges supérieurs : Date & Prix */}
+              <div className="discovery-event-poster-top">
+                <span className="discovery-event-poster-date">
+                  <Calendar size={11} />
                   <span>{item.date}</span>
                 </span>
-                <span className="discovery-event-live-badge">
-                  <Music size={11} />
-                  <span>Live</span>
+                <span className={`discovery-event-poster-price ${item.price === 0 ? 'is-free' : ''}`}>
+                  {priceLabel}
                 </span>
               </div>
 
-              <div className="discovery-event-body">
-                <p className="discovery-event-partner">{item.activity.name}</p>
-                <h3 className="discovery-event-title">{item.title}</h3>
-                <p className="discovery-event-desc">{item.description}</p>
-
-                <div className="discovery-event-footer">
-                  <span className="discovery-event-price">
-                    {item.price === 0 ? t('discovery.freeEntry') : `${item.price} DT`}
-                  </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                    <span>Réserver</span>
-                    {isRTL ? <ArrowLeft size={13} /> : <ArrowRight size={13} />}
-                  </span>
-                </div>
+              {/* 4. Textes superposés en bas (Miroir EventCard mobile) */}
+              <div className="discovery-event-poster-bottom">
+                <p className="discovery-event-poster-venue">{item.activity.name}</p>
+                <h3 className="discovery-event-poster-title">{item.title}</h3>
+                <p className="discovery-event-poster-meta">
+                  {item.time ? `${item.time} · ` : ''}
+                  {item.activity.city}
+                </p>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>

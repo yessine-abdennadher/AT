@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Mail,
@@ -18,6 +19,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { authService, AdminMfaRequiredError } from '../../services/authService';
+import { apiRequest } from '../../services/apiClient';
 import { useGoogleLogin } from '@react-oauth/google';
 import '../../styles/auth-modal.css';
 
@@ -25,8 +27,8 @@ type ExtendedAuthMode = 'login' | 'register' | 'forgot' | 'admin-mfa';
 type ForgotStep = 'email' | 'verify' | 'reset';
 
 export function AuthModal() {
-  const { authModalOpen, authMode, closeAuth, acceptUser, signIn, signInWithGoogle, completeAdminMfa, signUp } = useAuth();
-  const { t, isRTL } = useLanguage();
+  const { authModalOpen, authMode, closeAuth, acceptUser, signIn, completeAdminMfa, signUp } = useAuth();
+  const { t, isRTL, language } = useLanguage();
 
   const [mode, setMode] = useState<ExtendedAuthMode>(authMode);
   const [forgotStep, setForgotStep] = useState<ForgotStep>('email');
@@ -61,26 +63,30 @@ export function AuthModal() {
         });
         const googleProfile = await userRes.json();
         if (!googleProfile.sub || !googleProfile.email) {
-          throw new Error("Impossible de récupérer l'email depuis Google.");
+          throw new Error(
+            language === 'ar'
+              ? 'تعذر جلب البريد الإلكتروني من جوجل.'
+              : language === 'en'
+                ? 'Unable to retrieve email from Google.'
+                : "Impossible de récupérer l'email depuis Google."
+          );
         }
-        
-        const res = await fetch('/api/auth/google', {
+
+        const authData = await apiRequest<{ user?: Parameters<typeof acceptUser>[0] }>('/auth/google', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             idToken: tokenResponse.access_token,
             profile: googleProfile,
           }),
         });
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.message || "Erreur lors de la connexion Google.");
-        }
-
-        const authData = await res.json();
         setIsSuccess(true);
-        setSuccessText(`Bienvenue ${googleProfile.name || ''} !`);
+        setSuccessText(
+          language === 'ar'
+            ? `مرحباً ${googleProfile.name || ''} !`
+            : language === 'en'
+              ? `Welcome ${googleProfile.name || ''}!`
+              : `Bienvenue ${googleProfile.name || ''} !`
+        );
         
         // Exécuter l'action en attente (ex: ajouter le favori) si l'utilisateur avait cliqué sur le cœur
         if (authData.user) {
@@ -97,14 +103,24 @@ export function AuthModal() {
       }
     },
     onError: () => {
-      setError("Échec de l'authentification Google. Veuillez réessayer.");
+      setError(
+        language === 'ar'
+          ? 'فشل تسجيل الدخول عبر جوجل. يرجى المحاولة مرة أخرى.'
+          : language === 'en'
+            ? 'Google authentication failed. Please try again.'
+            : "Échec de l'authentification Google. Veuillez réessayer."
+      );
     },
   });
 
-  // Synchronisation avec le mode d'ouverture (login ou register)
+  // Synchronisation avec le mode d'ouverture et réinitialisation propre des champs
   useEffect(() => {
     setMode(authMode);
     setForgotStep('email');
+    setPassword('');
+    setOtp('');
+    setNewPassword('');
+    setConfirmPassword('');
     setError('');
     setInfoMessage('');
     setIsSuccess(false);
@@ -292,7 +308,7 @@ export function AuthModal() {
     setInfoMessage(t('auth.socialConfigHint'));
   };
 
-  return (
+  return createPortal(
     <div
       className="auth-backdrop"
       onMouseDown={(event) => {
@@ -307,6 +323,7 @@ export function AuthModal() {
         aria-labelledby="auth-title"
         dir={isRTL ? 'rtl' : 'ltr'}
       >
+        <div className="modal-sheet-handle" aria-hidden="true" />
         {/* Écran de Succès Festif et Instantané */}
         {isSuccess && (
           <div className="auth-success-overlay" role="status">
@@ -868,6 +885,7 @@ export function AuthModal() {
           )}
         </div>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }

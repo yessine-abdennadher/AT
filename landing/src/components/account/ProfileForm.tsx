@@ -1,18 +1,20 @@
 import React, { useState, useEffect, type FormEvent } from 'react';
-import { User, Mail, MapPin, CheckCircle2, AlertCircle } from 'lucide-react';
-import type { AuthUser } from '../../services/authService';
+import { User, Mail, MapPin, FileText, Building2, CheckCircle2, AlertCircle } from 'lucide-react';
+import type { AuthUser, ProfileUpdateInput } from '../../services/authService';
 import { TUNISIAN_CITIES } from '../../data/cities';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface ProfileFormProps {
   user: AuthUser;
-  onSave: (updates: { name: string; city: string }) => Promise<void>;
+  onSave: (updates: ProfileUpdateInput) => Promise<void>;
 }
 
 export const ProfileForm: React.FC<ProfileFormProps> = ({ user, onSave }) => {
   const { t } = useLanguage();
   const [name, setName] = useState(user.name || '');
   const [city, setCity] = useState(user.city || 'Sfax');
+  const [bio, setBio] = useState(user.bio || '');
+  const [establishmentName, setEstablishmentName] = useState(user.establishmentName || '');
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -20,6 +22,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ user, onSave }) => {
   useEffect(() => {
     setName(user.name || '');
     setCity(user.city || 'Sfax');
+    setBio(user.bio || '');
+    setEstablishmentName(user.establishmentName || '');
   }, [user]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -28,7 +32,15 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ user, onSave }) => {
     setSaveSuccess('');
     setIsSaving(true);
     try {
-      await onSave({ name: name.trim(), city: city.trim() });
+      const payload: ProfileUpdateInput = {
+        name: name.trim(),
+        city: city.trim(),
+        bio: bio.trim(),
+      };
+      if (user.role === 'partner') {
+        payload.establishmentName = establishmentName.trim();
+      }
+      await onSave(payload);
       setSaveSuccess(t('account.profileSaved'));
       setTimeout(() => setSaveSuccess(''), 4000);
     } catch (cause) {
@@ -42,7 +54,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ user, onSave }) => {
     <section className="profile-content-card" aria-label="Paramètres de profil">
       <div className="profile-card-header">
         <h2>{t('nav.profile')}</h2>
-        <p>Gérez vos informations personnelles et vos préférences de recommandation.</p>
+        <p>Gérez vos informations personnelles, votre bio et vos préférences de recommandation.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="profile-form-grid">
@@ -93,7 +105,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ user, onSave }) => {
               disabled
               value={user.email}
               className="profile-input-control"
-              title="L'adresse email est le garant de votre compte et ne peut pas être changée ici."
+              title="L'adresse email est liée à votre compte."
             />
           </div>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -121,19 +133,47 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ user, onSave }) => {
               ))}
             </select>
           </div>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Cette ville personnalise les suggestions en page d'accueil et les réponses de KharjaBot.
-          </span>
         </div>
 
-        <div className="profile-actions-bar">
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="btn btn-primary"
-            style={{ minWidth: '160px' }}
-          >
-            {isSaving ? t('auth.working') : t('account.save')}
+        {user.role === 'partner' && (
+          <div className="profile-field-group">
+            <label htmlFor="account-establishment" className="profile-field-label">
+              <Building2 size={16} color="var(--color-primary)" aria-hidden="true" />
+              <span>Nom commercial de l&apos;établissement</span>
+            </label>
+            <div className="profile-input-wrapper">
+              <Building2 size={18} className="profile-input-icon" aria-hidden="true" />
+              <input
+                id="account-establishment"
+                type="text"
+                value={establishmentName}
+                onChange={(e) => setEstablishmentName(e.target.value)}
+                className="profile-input-control"
+                placeholder="Ex: Le Moulin Café & Lounge"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="profile-field-group profile-field-full">
+          <label htmlFor="account-bio" className="profile-field-label">
+            <FileText size={16} color="var(--color-primary)" aria-hidden="true" />
+            <span>Bio / Présentation</span>
+          </label>
+          <textarea
+            id="account-bio"
+            rows={3}
+            maxLength={300}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            className="profile-textarea-control"
+            placeholder="Parlez un peu de vos sorties préférées ou de votre activité..."
+          />
+        </div>
+
+        <div className="profile-form-actions">
+          <button type="submit" className="btn btn-primary" disabled={isSaving}>
+            {isSaving ? t('account.saving') : t('account.saveProfile')}
           </button>
         </div>
       </form>

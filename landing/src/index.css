@@ -450,7 +450,7 @@ body.dark .hero-bottom-fade {
 /* Account and public destination pages */
 .site-shell{min-height:100vh;display:flex;flex-direction:column}
 .site-main{flex:1;min-width:0}
-.public-page{width:min(100% - 2rem,72rem);margin:0 auto;padding:clamp(2rem,6vw,5rem) 0;color:var(--text-primary)}
+.public-page{width:min(100% - 2rem,72rem);margin:0 auto;padding:calc(var(--nav-height, 74px) + clamp(1.5rem,4vw,3rem)) 0 clamp(2rem,6vw,5rem);color:var(--text-primary)}
 .public-page h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.15;color:var(--color-navy)}
 .public-page img{display:block;width:100%;max-height:32rem;object-fit:cover;border-radius:1.25rem}
 .profile-form{display:grid;gap:1rem;max-width:32rem}

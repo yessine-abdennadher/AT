@@ -60,6 +60,24 @@ const recalculateActivityRating = async (activityId) => {
   return { rating: 0, reviewsCount: 0 };
 };
 
+export const getRecentPublicReviews = async (limit = 9) => {
+  const safeLimit = Math.min(12, Math.max(1, Number.parseInt(limit, 10) || 9));
+  const rawReviews = await Review.find({
+    status: { $in: ["approved", null] },
+    rating: { $gte: 4 },
+    comment: { $exists: true, $ne: "" },
+  })
+    .populate({ path: "activity", match: { isApproved: true }, select: "name nameAr city category imageUrl" })
+    .populate({ path: "user", select: "name avatar" })
+    .sort({ createdAt: -1 })
+    .limit(safeLimit * 2)
+    .lean();
+
+  return rawReviews
+    .filter((review) => review.activity && review.comment?.trim())
+    .slice(0, safeLimit);
+};
+
 export const getReviews = async (activityId) => {
   const activity = await Activity.findOne({ _id: activityId, isApproved: true });
   if (!activity) {

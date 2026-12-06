@@ -363,6 +363,42 @@ export const updateUserProfile = async (userId, { name, bio, avatar, city, estab
 };
 
 /**
+ * Changer le mot de passe d'un utilisateur authentifié
+ */
+export const changeUserPassword = async (userId, { currentPassword, newPassword }) => {
+  if (typeof newPassword !== "string" || newPassword.length < 12 || newPassword.length > 128) {
+    const error = new Error("Le nouveau mot de passe doit comporter entre 12 et 128 caractères.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const user = await User.findById(userId).select("+password");
+  if (!user) {
+    const error = new Error("Utilisateur introuvable.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (user.password) {
+    if (typeof currentPassword !== "string" || !currentPassword) {
+      const error = new Error("Veuillez saisir votre mot de passe actuel.");
+      error.statusCode = 400;
+      throw error;
+    }
+    const isMatch = await user.matchPassword(currentPassword);
+    if (!isMatch) {
+      const error = new Error("Le mot de passe actuel est incorrect.");
+      error.statusCode = 401;
+      throw error;
+    }
+  }
+
+  user.password = newPassword;
+  await user.save();
+  return { success: true, message: "Mot de passe mis à jour avec succès." };
+};
+
+/**
  * Récupération des favoris
  */
 export const getUserFavorites = async (userId) => {

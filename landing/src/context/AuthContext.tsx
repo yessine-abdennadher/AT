@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { authService, type AuthUser } from '../services/authService';
+import { authService, type AuthUser, type ProfileUpdateInput } from '../services/authService';
 
 type AuthStatus = 'loading' | 'signed-out' | 'signed-in';
 type AuthMode = 'login' | 'register';
@@ -23,7 +23,7 @@ interface AuthContextValue {
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   reloadUser: () => Promise<AuthUser | null>;
-  saveProfile: (updates: Pick<AuthUser, 'name' | 'city'>) => Promise<void>;
+  saveProfile: (updates: ProfileUpdateInput) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
   }, []);
-  const saveProfile = useCallback(async (updates: Pick<AuthUser, 'name' | 'city'>) => {
+  const saveProfile = useCallback(async (updates: ProfileUpdateInput) => {
     const updated = await authService.updateProfile(updates);
     setUser(updated);
   }, []);

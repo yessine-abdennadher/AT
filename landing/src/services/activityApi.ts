@@ -1,4 +1,5 @@
 import type { DemoActivity } from '../data/demoActivities';
+import type { MapCity } from '../components/map/mapUtils';
 import { apiRequest } from './apiClient';
 
 export interface BackendActivity {
@@ -178,6 +179,7 @@ export interface ActivityExplorerFilters {
   intent?: string;
   parking?: boolean;
   wifi?: boolean;
+  maxPrice?: number;
   page?: number;
   limit?: number;
 }
@@ -190,6 +192,7 @@ export async function fetchActivityExplorerData(language = 'fr', filters: Activi
   hasMore: boolean;
   categories: ExplorerOption[];
   cities: ExplorerOption[];
+  mapCities: MapCity[];
 }> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -203,10 +206,11 @@ export async function fetchActivityExplorerData(language = 'fr', filters: Activi
     if (filters.intent) params.set('intent', filters.intent);
     if (filters.parking) params.set('parking', 'true');
     if (filters.wifi) params.set('wifi', 'true');
+    if (filters.maxPrice !== undefined && filters.maxPrice !== null) params.set('maxPrice', String(filters.maxPrice));
     const [activityResult, categoryResult, cityResult] = await Promise.allSettled([
       apiRequest<{ activities?: BackendActivity[]; total?: number; page?: number; totalPages?: number; hasMore?: boolean }>(`/activities?${params}`, { signal: controller.signal }),
       apiRequest<{ categories?: BackendTaxonomyItem[] }>('/categories', { signal: controller.signal }),
-      apiRequest<{ cities?: BackendTaxonomyItem[] }>('/cities?activeOnly=true', { signal: controller.signal }),
+      apiRequest<{ cities?: (BackendTaxonomyItem & { coords?: { latitude?: number; longitude?: number } })[] }>('/cities?activeOnly=true', { signal: controller.signal }),
     ]);
     if (activityResult.status === 'rejected') throw activityResult.reason;
 
@@ -216,14 +220,22 @@ export async function fetchActivityExplorerData(language = 'fr', filters: Activi
     const categories = categoryResult.status === 'fulfilled'
       ? localizedOptions(categoryResult.value.categories || [], language)
       : [];
-    const cities = cityResult.status === 'fulfilled'
-      ? (cityResult.value.cities || []).filter((city) => city.isActive !== false).map((city) => ({
-        value: city.nameFr || city.name || city.slug,
-        label: language === 'ar' ? city.nameAr || city.name || city.slug
-          : language === 'en' ? city.nameEn || city.name || city.slug
-            : city.nameFr || city.name || city.slug,
-      }))
-      : [];
+    const rawCities = cityResult.status === 'fulfilled' ? (cityResult.value.cities || []) : [];
+    const activeCities = rawCities.filter((city) => city.isActive !== false);
+    const cities = activeCities.map((city) => ({
+      value: city.nameFr || city.name || city.slug,
+      label: language === 'ar' ? city.nameAr || city.name || city.slug
+        : language === 'en' ? city.nameEn || city.name || city.slug
+          : city.nameFr || city.name || city.slug,
+    }));
+    const mapCities: MapCity[] = activeCities.map((city) => ({
+      slug: city.slug,
+      name: city.name || city.nameFr || city.slug,
+      nameFr: city.nameFr || city.name,
+      nameAr: city.nameAr,
+      nameEn: city.nameEn,
+      coords: city.coords,
+    }));
 
     return {
       activities,
@@ -235,6 +247,7 @@ export async function fetchActivityExplorerData(language = 'fr', filters: Activi
         .map((value) => ({ value, label: value })),
       cities: cities.length ? cities : Array.from(new Set(activities.map((activity) => activity.city).filter(Boolean)))
         .map((value) => ({ value, label: value })),
+      mapCities,
     };
   } finally {
     clearTimeout(timeoutId);
@@ -287,6 +300,24 @@ export interface PublicReview {
 }
 
 export type ActivityReactionType = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
+
+export interface RecentPublicReview extends PublicReview {
+  user?: { name?: string; avatar?: string };
+  activity?: {
+    _id: string;
+    name: string;
+    nameAr?: string;
+    city?: string;
+    category?: string;
+    imageUrl?: string;
+  };
+}
+
+export async function fetchRecentPublicReviews(limit = 6) {
+  return apiRequest<{ reviews: RecentPublicReview[]; count: number }>(
+    `/activities/reviews/recent?limit=${encodeURIComponent(String(limit))}`
+  );
+}
 
 export async function fetchActivityReviews(activityId: string) {
   return apiRequest<{ reviews: PublicReview[]; averageRating: number; reviewsCount: number; count: number }>(`/activities/${encodeURIComponent(activityId)}/reviews`);

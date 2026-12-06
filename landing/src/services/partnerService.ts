@@ -14,8 +14,23 @@ export interface PartnerActivity {
   price: number;
   description?: string;
   imageUrl?: string;
+  photos?: string[];
+  coordinates?: { latitude: number; longitude: number };
   menuImageUrl?: string;
   menuUrl?: string;
+  menu?: {
+    sections?: Array<{
+      id: string;
+      title: string;
+      items: Array<{
+        id: string;
+        name: string;
+        price: number;
+        description?: string;
+        photo?: string;
+      }>;
+    }>;
+  };
   instagram?: string;
   tiktok?: string;
   district?: string | null;

@@ -3,14 +3,17 @@ import { HeroSection } from '../components/sections/HeroSection';
 import { ActivityExplorer } from '../components/sections/ActivityExplorer';
 import { BentoPillars } from '../components/sections/BentoPillars';
 import { MobileAppShowcase } from '../components/sections/MobileAppShowcase';
-import { UserDiscoveryHero, type DiscoveryMood } from '../components/sections/UserDiscoveryHero';
+import { UserDiscoveryHero } from '../components/sections/UserDiscoveryHero';
 import { PersonalizedRecommendationsRail } from '../components/sections/PersonalizedRecommendationsRail';
 import { PartnerPromosRail } from '../components/sections/PartnerPromosRail';
 import { PartnerEventsRail } from '../components/sections/PartnerEventsRail';
+import { TrendingActivitiesRail } from '../components/sections/TrendingActivitiesRail';
+import { TrustedPartnersSection } from '../components/sections/TrustedPartnersSection';
+import { CommunityReviewsSection } from '../components/sections/CommunityReviewsSection';
 import type { DemoActivity } from '../data/demoActivities';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Building2, ArrowRight } from 'lucide-react';
+import { Building2, ArrowLeft, ArrowRight } from 'lucide-react';
 
 interface ClientHomeViewProps {
   onExploreClick: () => void;
@@ -24,39 +27,17 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({
   onSwitchToPartner,
 }) => {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeMood, setActiveMood] = useState<DiscoveryMood>('all');
-
-  const handleMoodSelect = (mood: DiscoveryMood) => {
-    setActiveMood(mood);
-    if (mood === 'all') {
-      setSearchQuery('');
-    } else if (mood === 'openNow') {
-      setSearchQuery('ouvert');
-    } else if (mood === 'family') {
-      setSearchQuery('famille');
-    } else if (mood === 'tonight') {
-      setSearchQuery('soir');
-    } else if (mood === 'cafe') {
-      setSearchQuery('cafe');
-    } else if (mood === 'food') {
-      setSearchQuery('restaurant');
-    } else if (mood === 'fun') {
-      setSearchQuery('jeux');
-    }
-  };
 
   // 1. Vue Utilisateur Connecté : Espace Découverte Personnel
   if (user) {
     return (
       <>
-        {/* En-tête Héro Convivial avec Salutation Personnalisée et Filtres d'Ambiance */}
+        {/* En-tête Héro Convivial avec Salutation Personnalisée et Recherche Live */}
         <UserDiscoveryHero
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          activeMood={activeMood}
-          onSelectMood={handleMoodSelect}
         />
 
         {/* 1. Section Bons Plans & Réductions Exclusives (Partenaires Pro) */}
@@ -65,16 +46,13 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({
         {/* 2. Section Événements & Soirées à venir (Partenaires Premium) */}
         <PartnerEventsRail onSelectActivity={onSelectActivity} />
 
-        {/* 3. Rail de Recommandations Personnalisées IA « Pour vous » */}
+        {/* 3. Section À la une / Tendances (Priorité Premium > Pro > Standard) */}
+        <TrendingActivitiesRail onSelectActivity={onSelectActivity} />
+
+        {/* 4. Rail de Recommandations Personnalisées IA « Pour vous » */}
         <PersonalizedRecommendationsRail onSelectActivity={onSelectActivity} />
 
-        {/* 4. Titre & Explorateur Complet des Sorties */}
-        <div className="discovery-explorer-heading">
-          <h2>{t('discovery.allOutingsTitle')}</h2>
-          <p>{t('discovery.allOutingsSubtitle')}</p>
-        </div>
 
-  
       </>
     );
   }
@@ -83,14 +61,14 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({
   return (
     <>
       {/* 1. Accroche Principale Grand Public */}
-      <HeroSection 
+      <HeroSection
         onExploreClick={onExploreClick}
         onSearch={setSearchQuery}
         onSelectActivity={onSelectActivity}
       />
 
       {/* 2. Explorateur des Sorties & Activités Réelles */}
-      <ActivityExplorer 
+      <ActivityExplorer
         onSelectActivity={onSelectActivity}
         searchQuery={searchQuery}
         onResetSearch={() => setSearchQuery('')}
@@ -99,7 +77,13 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({
       {/* 3. Piliers d'Avantages Tfarhida */}
       <BentoPillars />
 
-      {/* 4. Démonstrateur Application Mobile */}
+      {/* 4. Partenaires déjà avec nous */}
+      <TrustedPartnersSection onSelectActivity={onSelectActivity} />
+
+      {/* 5. Avis authentiques de la communauté */}
+      <CommunityReviewsSection />
+
+      {/* 6. Démonstrateur Application Mobile */}
       <MobileAppShowcase />
 
       {/* 5. Bannière discrète de transition vers l'Espace Établissements */}
@@ -139,7 +123,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({
               style={{ padding: '14px 26px', fontSize: '0.95rem', fontWeight: 800, gap: '10px' }}
             >
               <span>{t('partnerPortal.clientBannerCta')}</span>
-              <ArrowRight size={18} />
+              {isRTL ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
             </button>
           </div>
         </div>

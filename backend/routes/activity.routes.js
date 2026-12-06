@@ -8,6 +8,7 @@ import {
   updateActivity,
   deleteActivity,
   getActivityReviews,
+  getRecentReviews,
   addReview,
   updateReview,
   deleteReview,
@@ -30,6 +31,7 @@ const router = express.Router();
 
 router.get("/system-status", getSystemStatus);
 router.get("/suggestions", getSearchSuggestions);
+router.get("/reviews/recent", getRecentReviews);
 router.get("/", listActivities);
 router.post("/recommendations", getRecommendations);
 

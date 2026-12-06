@@ -1,48 +1,104 @@
 /* ==========================================================================
-   Tfarhida — Modals & OTP Styles (Scrollbar-Free & Apple Glass)
+   Tfarhida — Modals & Dialogs (Perfect Centering & Zero Scrollbars)
+   Design System Branding & High-End UX/UI (Web & Web Mobile)
    ========================================================================== */
 
-/* Suppression totale de la scrollbar sur les modals */
-.modal-no-scrollbar {
+/* 1. Centrage Universel Garanti pour tous les éléments <dialog> */
+dialog:not([open]) {
+  display: none !important;
+}
+
+dialog[open] {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  border: none;
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(2, 8, 23, 0.75) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 2. Suppression Universelle et Totale des Scrollbars sur TOUS les modals & dialogs */
+.no-scrollbar,
+.modal-no-scrollbar,
+dialog,
+.app-modal-card,
+.partner-editor-dialog,
+.admin-partner-dialog,
+.admin-confirm-dialog,
+.auth-dialog {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
 
-.modal-no-scrollbar::-webkit-scrollbar {
+.no-scrollbar::-webkit-scrollbar,
+.modal-no-scrollbar::-webkit-scrollbar,
+dialog::-webkit-scrollbar,
+.app-modal-card::-webkit-scrollbar,
+.partner-editor-dialog::-webkit-scrollbar,
+.admin-partner-dialog::-webkit-scrollbar,
+.admin-confirm-dialog::-webkit-scrollbar,
+.auth-dialog::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
-/* OTP 6-digits Input Boxes */
-.otp-container {
+/* 3. Universal Modal Overlay & Card (Parité Totale avec l'Application Mobile) */
+.app-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
   display: flex;
-  gap: 8px;
+  align-items: center;
   justify-content: center;
-  margin: 16px 0;
+  padding: 16px;
+  background: rgba(2, 8, 23, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.otp-box {
-  width: 44px;
-  height: 50px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border-strong);
-  background-color: var(--bg-card);
+.app-modal-card {
+  position: relative;
+  width: min(580px, calc(100% - 24px));
+  max-height: min(90vh, 860px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 1.4rem;
-  font-weight: 800;
-  text-align: center;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 26px;
+  padding: clamp(20px, 3.5vw, 28px);
+  box-shadow: 0 25px 65px -12px rgba(2, 8, 23, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  animation: modalCenterFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.otp-box:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
-  transform: translateY(-2px);
+[data-theme="dark"] .app-modal-card {
+  background: rgba(15, 23, 42, 0.94);
+  border-color: rgba(56, 189, 248, 0.25);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 30px rgba(2, 132, 199, 0.15);
 }
 
-@keyframes fadeIn {
+/* 4. Animations Fluides Centrées */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalCenterFadeIn {
   from {
     opacity: 0;
     transform: scale(0.96);
@@ -53,13 +109,923 @@
   }
 }
 
-@keyframes slideDown {
+/* 5. Styles PromoDetailModal */
+.promo-modal-hero {
+  position: relative;
+  height: 200px;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0f172a;
+  margin-bottom: 18px;
+}
+
+.promo-modal-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.promo-modal-hero-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2, 8, 23, 0.2) 0%, rgba(2, 8, 23, 0.7) 100%);
+}
+
+.promo-modal-close-btn,
+.event-modal-close-btn,
+.loyalty-modal-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.7);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[dir="rtl"] .promo-modal-close-btn,
+[dir="rtl"] .event-modal-close-btn,
+[dir="rtl"] .loyalty-modal-close-btn {
+  right: auto;
+  left: 14px;
+}
+
+.promo-modal-close-btn:hover,
+.event-modal-close-btn:hover,
+.loyalty-modal-close-btn:hover {
+  background: rgba(15, 23, 42, 0.95);
+  transform: scale(1.06);
+}
+
+.promo-modal-share-btn,
+.event-modal-share-btn {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.7);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[dir="rtl"] .promo-modal-share-btn,
+[dir="rtl"] .event-modal-share-btn {
+  left: auto;
+  right: 14px;
+}
+
+.promo-modal-discount-badge {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 1.15rem;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+}
+
+[dir="rtl"] .promo-modal-discount-badge {
+  left: auto;
+  right: 14px;
+}
+
+.promo-modal-header-block {
+  margin-bottom: 16px;
+}
+
+.promo-modal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #D97706;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.promo-modal-main-title {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.promo-modal-target-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.promo-modal-coupon-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px dashed #F87171;
+  background: #FEF2F2;
+  margin-bottom: 18px;
+}
+
+[data-theme="dark"] .promo-modal-coupon-box {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.promo-modal-coupon-content {
+  flex: 1;
+}
+
+.promo-modal-coupon-label {
+  margin: 0 0 3px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #991B1B;
+}
+
+[data-theme="dark"] .promo-modal-coupon-label {
+  color: #FCA5A5;
+}
+
+.promo-modal-coupon-code {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #DC2626;
+  font-family: monospace;
+}
+
+[data-theme="dark"] .promo-modal-coupon-code {
+  color: #F87171;
+}
+
+.promo-modal-coupon-validity {
+  margin: 4px 0 0;
+  font-size: 0.76rem;
+  color: #B91C1C;
+}
+
+[data-theme="dark"] .promo-modal-coupon-validity {
+  color: #F87171;
+}
+
+.promo-modal-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: none;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.promo-modal-copy-btn.is-copied {
+  background: #10B981;
+}
+
+.promo-modal-host-card,
+.event-modal-host-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 20px;
+}
+
+.promo-modal-host-header,
+.event-modal-host-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.promo-modal-host-body,
+.event-modal-host-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.promo-modal-host-avatar,
+.event-modal-host-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.promo-modal-host-info,
+.event-modal-host-info {
+  flex: 1;
+}
+
+.promo-modal-host-name-row,
+.event-modal-host-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.promo-modal-host-name,
+.event-modal-host-name {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.promo-modal-host-meta,
+.event-modal-host-meta {
+  margin: 2px 0 4px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.promo-modal-host-rating,
+.event-modal-host-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+
+.promo-modal-rating-val,
+.event-modal-rating-val {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.promo-modal-rating-count,
+.event-modal-rating-count {
+  color: var(--text-muted);
+}
+
+.promo-modal-view-venue-btn,
+.event-modal-view-venue-btn,
+.loyalty-modal-venue-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.promo-modal-view-venue-btn:hover,
+.event-modal-view-venue-btn:hover,
+.loyalty-modal-venue-link:hover {
+  background: var(--color-pale-blue);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.promo-modal-actions-row,
+.event-modal-actions-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.promo-modal-action-btn,
+.event-modal-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.promo-modal-call-btn,
+.event-modal-call-btn {
+  background: var(--bg-main);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.promo-modal-call-btn:hover,
+.event-modal-call-btn:hover {
+  background: var(--bg-card-hover);
+}
+
+.promo-modal-whatsapp-btn,
+.event-modal-whatsapp-btn {
+  background: #10B981;
+  border: none;
+  color: #FFFFFF;
+}
+
+.promo-modal-whatsapp-btn:hover,
+.event-modal-whatsapp-btn:hover {
+  background: #059669;
+}
+
+.promo-modal-maps-btn,
+.event-modal-maps-btn {
+  background: rgba(2, 132, 199, 0.1);
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  color: var(--color-primary);
+}
+
+.promo-modal-maps-btn:hover,
+.event-modal-maps-btn:hover {
+  background: rgba(2, 132, 199, 0.2);
+}
+
+/* 6. Styles EventDetailModal */
+.event-modal-hero {
+  position: relative;
+  height: 200px;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0f172a;
+  margin-bottom: 18px;
+}
+
+.event-modal-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event-modal-hero-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2, 8, 23, 0.2) 0%, rgba(2, 8, 23, 0.75) 100%);
+}
+
+.event-modal-ticket-banner {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+[dir="rtl"] .event-modal-ticket-banner {
+  left: auto;
+  right: 14px;
+}
+
+.event-modal-ticket-date,
+.event-modal-ticket-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.event-modal-meta-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.event-modal-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.event-modal-category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: rgba(124, 58, 237, 0.12);
+  color: #7C3AED;
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+.event-modal-main-title {
+  margin: 0 0 12px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.event-modal-desc-section {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+}
+
+.event-modal-desc-heading {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.event-modal-desc-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* 7. Styles LoyaltyPassModal & Carte VIP 3D */
+.loyalty-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.loyalty-modal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #D97706;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.loyalty-pass-container {
+  position: relative;
+  width: 100%;
+  perspective: 1000px;
+  margin-bottom: 18px;
+}
+
+.loyalty-pass-face {
+  position: relative;
+  width: 100%;
+  border-radius: 22px;
+  padding: 22px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #0F172A 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.loyalty-pass-back {
+  display: none;
+}
+
+.loyalty-pass-container.is-flipped .loyalty-pass-front {
+  display: none;
+}
+
+.loyalty-pass-container.is-flipped .loyalty-pass-back {
+  display: block;
+  animation: modalCenterFadeIn 0.24s ease forwards;
+}
+
+.loyalty-pass-holo-shine {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.loyalty-pass-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.loyalty-pass-eyebrow {
+  margin: 0 0 2px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #38BDF8;
+  text-transform: uppercase;
+}
+
+.loyalty-pass-venue-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.loyalty-pass-vip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38BDF8;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.loyalty-pass-reward-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #FDE047;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.loyalty-pass-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.loyalty-stamp-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.2s ease;
+}
+
+.loyalty-stamp-circle.is-stamped {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #10B981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+.loyalty-stamp-circle.is-next {
+  border-color: #38BDF8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  animation: pulseGlow 1.5s infinite alternate;
+}
+
+@keyframes pulseGlow {
   from {
-    opacity: 0;
-    transform: translateY(-10px);
+    box-shadow: 0 0 4px rgba(56, 189, 248, 0.2);
   }
   to {
-    opacity: 1;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+  }
+}
+
+.loyalty-stamp-num {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.loyalty-pass-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.loyalty-pass-code-pill {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.loyalty-pass-code-pill strong {
+  color: #38BDF8;
+  margin-left: 4px;
+}
+
+.loyalty-pass-status-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.loyalty-pass-status-pill.is-ready {
+  background: #10B981;
+  color: #FFFFFF;
+}
+
+.loyalty-pass-flip-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.12);
+  color: #38BDF8;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.loyalty-pass-flip-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.loyalty-pass-qr-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 16px 0;
+  text-align: center;
+}
+
+.loyalty-pass-qr-img {
+  width: 180px;
+  height: 180px;
+  border-radius: 16px;
+  padding: 10px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.loyalty-pass-qr-hint {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 280px;
+  line-height: 1.45;
+}
+
+.loyalty-pass-pin-section {
+  margin: 14px 0 16px;
+}
+
+.loyalty-pass-pin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.loyalty-pass-pin-toggle:hover {
+  color: #FFFFFF;
+}
+
+.loyalty-pass-pin-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.loyalty-pass-pin-input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.15em;
+}
+
+.loyalty-pass-pin-input:focus {
+  outline: none;
+  border-color: #38BDF8;
+}
+
+.loyalty-pass-pin-submit-btn {
+  padding: 0 16px;
+  border-radius: 10px;
+  border: none;
+  background: #0284C7;
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.loyalty-pass-pin-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loyalty-modal-error {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.loyalty-modal-success {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6EE7B7;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Poignée tactile Bottom Sheet (visible uniquement sur mobile <= 640px) */
+.modal-sheet-handle {
+  display: none;
+}
+
+/* 8. Media queries Mobile (< 640px) — Parité Bottom Sheet Mobile */
+@keyframes mobileSheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-sheet-handle {
+    display: block;
+    width: 44px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(15, 23, 42, 0.22);
+    margin: 2px auto 14px;
+    flex-shrink: 0;
+  }
+
+  [data-theme="dark"] .modal-sheet-handle {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .modal-sheet-handle--floating {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .app-modal-overlay {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 !important;
+  }
+
+  .app-modal-card,
+  .partner-editor-dialog,
+  .admin-partner-dialog,
+  .admin-confirm-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    max-height: 92dvh !important;
+    border-radius: 28px 28px 0 0 !important;
+    border-bottom: none !important;
+    animation: mobileSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+
+  .app-modal-card {
+    padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .partner-editor-dialog,
+  .admin-partner-dialog,
+  .admin-confirm-dialog {
+    padding-top: 10px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .promo-modal-hero,
+  .event-modal-hero {
+    height: 175px;
+  }
+
+  .promo-modal-actions-row,
+  .event-modal-actions-row {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+
+  .promo-modal-action-btn,
+  .event-modal-action-btn {
+    font-size: 0.78rem;
+    padding: 6px 8px;
+    min-height: 42px;
+  }
+
+  .loyalty-pass-face {
+    padding: 16px;
+  }
+
+  .loyalty-stamp-circle {
+    width: 40px;
+    height: 40px;
   }
 }

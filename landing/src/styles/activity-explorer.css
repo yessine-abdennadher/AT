@@ -134,9 +134,242 @@
   .activity-explorer-filters { align-items: stretch; flex-direction: column; }
   .activity-explorer-search,
   .activity-explorer-city { flex: 1 1 auto; width: 100%; }
-  .hamla-discovery-filters { align-items: stretch; flex-direction: column; }
-  .hamla-intent-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
-  .hamla-district-filter { width: 100%; }
+  .hamla-discovery-filters { display: none; } /* En mobile, les filtres avancés s'ouvrent dans le drawer dédié */
+}
+
+/* ── Barre d'actions & Switch Liste/Carte (Parité Mobile) ── */
+.activity-explorer-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 0 4px;
+}
+
+.explorer-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.explorer-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.explorer-view-btn.is-active {
+  background: linear-gradient(135deg, #0284C7 0%, #2563EB 50%, #7C3AED 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+}
+
+.explorer-count-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.explorer-mobile-filter-trigger {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.explorer-mobile-filter-trigger:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.explorer-filter-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 5px;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+@media (max-width: 48rem) {
+  .explorer-mobile-filter-trigger {
+    display: inline-flex;
+  }
+}
+
+/* ── Modal / Drawer Filtres Mobiles (< 768px) ── */
+.explorer-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+@media (min-width: 48rem) {
+  .explorer-drawer-overlay {
+    align-items: center;
+    padding: 1.5rem;
+  }
+}
+
+.explorer-drawer-sheet {
+  background: var(--bg-card);
+  width: 100%;
+  max-width: 36rem;
+  max-height: 88vh;
+  border-radius: 1.75rem 1.75rem 0 0;
+  box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUpDrawer 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 48rem) {
+  .explorer-drawer-sheet {
+    border-radius: 1.5rem;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.25);
+    animation: fadeInModal 0.25s ease;
+  }
+}
+
+@keyframes slideUpDrawer {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.explorer-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle, var(--border-strong));
+}
+
+.explorer-drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-main);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.explorer-drawer-close:hover {
+  color: var(--text-primary);
+  border-color: var(--color-primary);
+}
+
+.explorer-drawer-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.explorer-drawer-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.explorer-drawer-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.explorer-drawer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.explorer-drawer-select {
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--bg-main);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.85rem;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.explorer-drawer-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+}
+
+.explorer-drawer-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.15rem 1.5rem;
+  border-top: 1px solid var(--border-subtle, var(--border-strong));
+  background: var(--bg-card);
+}
+
+/* ── Conteneur Carte Intégrée dans l'Explorateur ── */
+.activity-explorer-map-wrapper {
+  width: 100%;
+  min-height: 540px;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  margin-bottom: 2rem;
 }
 .favorite-button {
   position: absolute;

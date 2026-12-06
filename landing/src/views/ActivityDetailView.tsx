@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest, ApiError } from '../services/apiClient';
 import {
   createActivityReview,
@@ -28,12 +28,15 @@ import {
   ActivitySuggestionsSection,
   ActivityLoyaltyCard,
   ActivityPowerCommunityReport,
+  ActivityPromoSection,
 } from '../components/activity-detail';
 import '../styles/activity-detail.css';
 
 export function ActivityDetailView() {
   const { activityId = '' } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const focus = searchParams.get('focus');
   const { t, language, isRTL } = useLanguage();
   const { user, openAuth } = useAuth();
 
@@ -82,6 +85,21 @@ export function ActivityDetailView() {
       active = false;
     };
   }, [activityId, language]);
+
+  useEffect(() => {
+    if (isLoading || !activity || !focus) return;
+    const targetId =
+      focus === 'promo'
+        ? 'activity-promo-section'
+        : focus === 'event'
+          ? 'activity-events-section'
+          : null;
+    if (!targetId) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, activity, focus]);
 
   // 2. Chargement des avis réels
   const loadReviews = async () => {
@@ -197,6 +215,9 @@ export function ActivityDetailView() {
       <div className="activity-detail-grid">
         {/* Colonne Principale (Gauche) */}
         <div className="activity-detail-main-col">
+          {/* Offre Promotionnelle Exclusive si active */}
+          <ActivityPromoSection activity={activity} highlighted={focus === 'promo'} />
+
           {/* Présentation & Équipements */}
           <ActivityAboutSection activity={activity} />
 
@@ -210,7 +231,9 @@ export function ActivityDetailView() {
 
           {/* Événements & Soirées si disponibles */}
           {activity.events && activity.events.length > 0 && (
-            <ActivityEventsSection events={activity.events} />
+            <div id="activity-events-section">
+              <ActivityEventsSection events={activity.events} activity={activity} />
+            </div>
           )}
 
           {/* Section Carte Interactive & Itinéraire */}

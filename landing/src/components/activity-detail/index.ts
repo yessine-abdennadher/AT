@@ -8,3 +8,4 @@ export { ActivityBookingSidebar } from './ActivityBookingSidebar';
 export { ActivitySuggestionsSection, computeSuggestionScore } from './ActivitySuggestionsSection';
 export { ActivityLoyaltyCard } from './ActivityLoyaltyCard';
 export { ActivityPowerCommunityReport } from './ActivityPowerCommunityReport';
+export { ActivityPromoSection } from './ActivityPromoSection';

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   CheckCircle2,
@@ -233,39 +234,20 @@ export const PartnerOnboardingModal: React.FC<PartnerOnboardingModalProps> = ({
     `Bonjour l'équipe Tfarhida, je viens d'enregistrer l'établissement "${formData.establishmentName}" à ${formData.city} (Formule ${plan.toUpperCase()}). Pouvez-vous valider ma fiche ? Merci !`
   )}`;
 
-  return (
+  return createPortal(
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(5, 10, 28, 0.8)',
-        backdropFilter: 'blur(12px)',
-        zIndex: 2500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-      }}
+      className="app-modal-overlay"
+      style={{ zIndex: 2500 }}
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
     >
       {/* ── Conteneur Modal Apple Sheet (Scrollbar 100% Invisible) ────── */}
       <div
-        className="modal-no-scrollbar"
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          borderRadius: '28px',
-          maxWidth: '580px',
-          width: '100%',
-          maxHeight: '92vh',
-          overflowY: 'auto',
-          boxShadow: '0 25px 60px -15px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
-          border: '1.5px solid var(--border-strong)',
-          position: 'relative',
-          padding: 'clamp(24px, 3.5vw, 32px)',
-          animation: 'fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
+        className="app-modal-card modal-no-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="modal-sheet-handle" aria-hidden="true" />
         {/* Bouton de Fermeture Épuré */}
         <button
           type="button"
@@ -1048,6 +1030,7 @@ export const PartnerOnboardingModal: React.FC<PartnerOnboardingModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

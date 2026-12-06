@@ -324,3 +324,15 @@ export const updatePushToken = async (req, res, next) => {
     next(error);
   }
 };
+
+// @desc    Changer le mot de passe de l'utilisateur connecté
+// @route   PATCH /api/auth/change-password
+// @access  Private
+export const changePassword = async (req, res, next) => {
+  try {
+    const result = await authService.changeUserPassword(req.user.id, req.body);
+    return res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};

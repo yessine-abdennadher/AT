@@ -20,6 +20,7 @@ export function AdminActivitiesTab() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<AdminActivityRow | null>(null);
+  const [approvalTarget, setApprovalTarget] = useState<AdminActivityRow | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(false);
@@ -56,7 +57,7 @@ export function AdminActivitiesTab() {
                 {row.imageUrl && <img className="admin-record-image" src={row.imageUrl} alt="" loading="lazy" />}
                 <div className="admin-record-main"><h3>{row.name}</h3><p>{[row.city, row.category, row.createdBy?.establishmentName || row.createdBy?.name].filter(Boolean).join(' · ')}</p><span className={`admin-status ${row.isApproved ? 'is-approved' : 'is-pending'}`}>{row.isApproved ? t('admin.activities.approved') : t('admin.activities.pending')}</span></div>
                 <div className="admin-record-actions">
-                  <button type="button" className="admin-secondary-button" disabled={busyId === row._id} onClick={() => void run(row, () => adminService.setActivityApproval(row._id, !row.isApproved))}><Check size={16} aria-hidden="true" />{row.isApproved ? t('admin.activities.suspend') : t('admin.activities.approve')}</button>
+                  <button type="button" className="admin-secondary-button" disabled={busyId === row._id} onClick={() => setApprovalTarget(row)}><Check size={16} aria-hidden="true" />{row.isApproved ? t('admin.activities.suspend') : t('admin.activities.approve')}</button>
                   <button type="button" className="admin-secondary-button" disabled={busyId === row._id} aria-label={`${t('admin.activities.featured')} : ${row.name}`} aria-pressed={Boolean(row.isFeatured)} onClick={() => void run(row, () => adminService.toggleActivityHighlight(row._id, 'isFeatured'))}><Star size={16} aria-hidden="true" />{t('admin.activities.featured')}</button>
                   <button type="button" className="admin-secondary-button" disabled={busyId === row._id} aria-label={`${t('admin.activities.popular')} : ${row.name}`} aria-pressed={Boolean(row.isPopular)} onClick={() => void run(row, () => adminService.toggleActivityHighlight(row._id, 'isPopular'))}><TrendingUp size={16} aria-hidden="true" />{t('admin.activities.popular')}</button>
                   <button type="button" className="admin-danger-button" disabled={busyId === row._id} aria-label={`${t('admin.activities.delete')} : ${row.name}`} onClick={() => setDeleteTarget(row)}><Trash2 size={16} aria-hidden="true" />{t('admin.activities.delete')}</button>
@@ -64,7 +65,87 @@ export function AdminActivitiesTab() {
               </article>
             ))}</div>}
       {!loading && !error && <nav className="admin-pagination" aria-label={t('admin.pagination')}><button className="admin-secondary-button" type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1}>{isRTL ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}{t('admin.previous')}</button><span>{formatText(t('admin.pageOf'), { page, totalPages })}</span><button className="admin-secondary-button" type="button" onClick={() => setPage((value) => Math.min(totalPages, value + 1))} disabled={page >= totalPages}>{t('admin.next')}{isRTL ? <ChevronLeft aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}</button></nav>}
-      <ConfirmAdminActionDialog open={Boolean(deleteTarget)} title={t('admin.activities.deleteTitle')} description={formatText(t('admin.activities.deleteDescription'), { name: deleteTarget?.name || '' })} onCancel={() => setDeleteTarget(null)} onConfirm={() => { if (!deleteTarget) return; void run(deleteTarget, () => adminService.deleteActivity(deleteTarget._id)).then(() => setDeleteTarget(null)); }} busy={busyId === deleteTarget?._id} />
+      <ConfirmAdminActionDialog
+        open={Boolean(approvalTarget)}
+        variant={approvalTarget?.isApproved ? 'warning' : 'approve'}
+        title={
+          approvalTarget?.isApproved
+            ? 'Suspendre cet établissement ?'
+            : 'Approuver et publier cet établissement ?'
+        }
+        description={
+          approvalTarget?.isApproved
+            ? 'Cet établissement ne sera plus visible publiquement sur Tfarhida tant qu’il restera suspendu.'
+            : 'Cet établissement deviendra immédiatement visible publiquement pour tous les utilisateurs de Tfarhida et le partenaire sera notifié.'
+        }
+        confirmLabel={
+          approvalTarget?.isApproved
+            ? t('admin.activities.suspend')
+            : t('admin.activities.approve')
+        }
+        subject={
+          approvalTarget
+            ? {
+                name: approvalTarget.name,
+                subtitle: [
+                  approvalTarget.city,
+                  approvalTarget.category,
+                  approvalTarget.createdBy?.establishmentName || approvalTarget.createdBy?.name,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+                imageUrl: approvalTarget.imageUrl,
+                badge: approvalTarget.isApproved
+                  ? t('admin.activities.approved')
+                  : t('admin.activities.pending'),
+              }
+            : null
+        }
+        onCancel={() => setApprovalTarget(null)}
+        onConfirm={() => {
+          if (!approvalTarget) return;
+          void run(approvalTarget, () =>
+            adminService.setActivityApproval(approvalTarget._id, !approvalTarget.isApproved)
+          ).then(() => setApprovalTarget(null));
+        }}
+        busy={busyId === approvalTarget?._id}
+      />
+
+      <ConfirmAdminActionDialog
+        open={Boolean(deleteTarget)}
+        variant="danger"
+        title={t('admin.activities.deleteTitle')}
+        description={formatText(t('admin.activities.deleteDescription'), {
+          name: deleteTarget?.name || '',
+        })}
+        confirmLabel={t('admin.activities.delete')}
+        subject={
+          deleteTarget
+            ? {
+                name: deleteTarget.name,
+                subtitle: [
+                  deleteTarget.city,
+                  deleteTarget.category,
+                  deleteTarget.createdBy?.establishmentName || deleteTarget.createdBy?.name,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+                imageUrl: deleteTarget.imageUrl,
+                badge: deleteTarget.isApproved
+                  ? t('admin.activities.approved')
+                  : t('admin.activities.pending'),
+              }
+            : null
+        }
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (!deleteTarget) return;
+          void run(deleteTarget, () => adminService.deleteActivity(deleteTarget._id)).then(() =>
+            setDeleteTarget(null)
+          );
+        }}
+        busy={busyId === deleteTarget?._id}
+      />
     </div>
   );
 }

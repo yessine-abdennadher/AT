@@ -4,8 +4,8 @@
    ========================================================================== */
 
 .account-page-wrapper {
-  min-height: calc(100vh - 80px);
-  padding: 40px 24px 80px;
+  min-height: calc(100vh - var(--nav-height, 74px));
+  padding: calc(var(--nav-height, 74px) + 28px) 24px 80px;
   background: radial-gradient(circle at 50% -10%, rgba(2, 132, 199, 0.08), transparent 50%),
               var(--bg-main);
   max-width: 1200px;
@@ -522,7 +522,7 @@
 
 @media (max-width: 768px) {
   .account-page-wrapper {
-    padding: 24px 16px 60px;
+    padding: calc(var(--nav-height, 74px) + 18px) 16px 60px;
   }
   .account-header-card {
     padding: 24px;
@@ -539,5 +539,382 @@
   .profile-content-card,
   .security-content-card {
     padding: 24px;
+  }
+}
+
+/* ==========================================================================
+   PROFILE HERO, AVATAR PICKER, BIO & CHANGE PASSWORD ENHANCEMENTS
+   ========================================================================== */
+.account-header-card.is-hero {
+  background: linear-gradient(135deg, #0369A1 0%, #4F46E5 55%, #7C3AED 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  box-shadow: 0 20px 44px -12px rgba(3, 105, 161, 0.35);
+}
+
+.account-header-card.is-hero .account-user-info h1 {
+  color: #FFFFFF;
+}
+
+.account-header-card.is-hero .account-user-email {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.account-header-card.is-hero .account-role-badge {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+}
+
+.account-user-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-city-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.account-header-card.is-hero .account-stat-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.account-header-card.is-hero .account-stat-value {
+  color: #FFFFFF;
+}
+
+.account-header-card.is-hero .account-stat-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.account-avatar-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.account-header-card.is-hero .account-avatar {
+  width: 82px;
+  height: 82px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+}
+
+.account-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.account-avatar-camera-btn {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  background: #0284C7;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.account-avatar-camera-btn:hover {
+  transform: scale(1.08);
+  background: #0369A1;
+}
+
+.profile-field-full {
+  grid-column: 1 / -1;
+}
+
+.profile-textarea-control {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.92rem;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.profile-textarea-control:focus {
+  outline: 3px solid rgba(2, 132, 199, 0.2);
+  border-color: var(--color-primary);
+}
+
+/* Security Password Form */
+.security-item.is-column-on-open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.security-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.security-password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.profile-eye-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.profile-eye-btn:hover {
+  color: var(--text-primary);
+}
+
+.pw-strength-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.pw-strength-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.pw-strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.security-password-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Avatar Picker Modal */
+.account-modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+}
+
+.account-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+.account-modal-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-modal-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #EEF2FF;
+  color: #4F46E5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="dark"] .account-modal-icon-box {
+  background: #1E1B4B;
+  color: #818CF8;
+}
+
+.account-modal-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.account-modal-header p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.account-modal-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.account-modal-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.account-avatar-upload-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed #818CF8;
+  background: rgba(79, 70, 229, 0.06);
+  color: #4F46E5;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-avatar-presets-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.account-avatar-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.account-avatar-preset-btn {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 3px;
+  border: 2px solid transparent;
+  background: var(--bg-secondary);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.account-avatar-preset-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.account-avatar-preset-btn.is-selected {
+  border-color: #4F46E5;
+  transform: scale(1.04);
+}
+
+.account-avatar-check {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4F46E5;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #FFFFFF;
+}
+
+.account-avatar-custom-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.account-avatar-custom-preview img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+@media (max-width: 640px) {
+  .account-modal-dialog {
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    margin: auto 0 0;
   }
 }

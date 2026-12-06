@@ -7,7 +7,7 @@
 .activity-detail-container {
   max-width: 1240px;
   margin: 0 auto;
-  padding: clamp(16px, 3vw, 32px) var(--space-lg);
+  padding: calc(var(--nav-height, 74px) + clamp(16px, 2.5vw, 28px)) var(--space-lg) clamp(24px, 3vw, 40px);
   color: var(--text-main);
   animation: fadeIn 0.25s ease-out;
 }
@@ -1729,8 +1729,39 @@ body.dark .activity-detail-booking-card {
 .activity-loyalty-progress, .activity-power-report-bar { display: flex; height: 8px; overflow: hidden; border-radius: 99px; background: var(--bg-secondary); }
 .activity-loyalty-progress > span { display: block; min-width: 0; border-radius: inherit; background: linear-gradient(90deg, #6366f1, #c026d3); transition: width .25s ease; }
 .activity-loyalty-open, .activity-loyalty-pin-form > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 13px; border: 0; border-radius: 12px; color: white; background: linear-gradient(115deg, #4f46e5, #7c3aed); font: inherit; font-weight: 800; cursor: pointer; }
-.activity-loyalty-dialog { width: min(34rem, calc(100% - 28px)); max-width: none; max-height: min(88vh, 760px); padding: 0; overflow: auto; border: 1px solid var(--border-strong); border-radius: 22px; color: var(--text-primary); background: var(--bg-card); box-shadow: var(--shadow-xl); }
-.activity-loyalty-dialog::backdrop { background: rgba(4, 12, 30, .62); backdrop-filter: blur(4px); }
+.activity-loyalty-dialog {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  width: min(34rem, calc(100% - 28px));
+  max-width: none;
+  max-height: min(88vh, 760px);
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  box-shadow: 0 25px 60px -15px rgba(2, 8, 23, 0.5), var(--shadow-xl);
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  animation: modalCenterFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.activity-loyalty-dialog::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.activity-loyalty-dialog::backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(2, 8, 23, 0.75) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
 .activity-loyalty-dialog-content { display: grid; gap: 16px; padding: 22px; }
 .activity-loyalty-dialog-content > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .activity-loyalty-dialog-content > header p { margin: 0 0 4px; color: var(--text-muted); }

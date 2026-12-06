@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Mail, Phone, Zap, Building2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -29,7 +30,7 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, language } = useLanguage();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -149,6 +150,11 @@ export const Footer: React.FC<FooterProps> = ({ onSwitchView }) => {
                 <a href="#piliers" className="footer-link">
                   {t('footer.navAdvantages')}
                 </a>
+              </li>
+              <li>
+                <Link to="/a-propos" className="footer-link">
+                  {language === 'ar' ? 'من نحن' : language === 'en' ? 'About' : 'À propos'}
+                </Link>
               </li>
               <li>
                 <button

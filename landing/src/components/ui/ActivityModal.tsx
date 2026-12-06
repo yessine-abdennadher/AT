@@ -1,9 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { DemoActivity } from '../../data/demoActivities';
-import { X, Star, MapPin, Zap, MessageCircle, Phone, Snowflake, Lightbulb } from 'lucide-react';
+import {
+  X,
+  Star,
+  MapPin,
+  Zap,
+  MessageCircle,
+  Phone,
+  Snowflake,
+  Lightbulb,
+  Flame,
+  Crown,
+  QrCode,
+  Music,
+  ArrowRight,
+  ArrowLeft,
+} from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { FavoriteButton } from './FavoriteButton';
+import { PromoDetailModal } from './PromoDetailModal';
+import { EventDetailModal } from './EventDetailModal';
+import { LoyaltyPassModal } from './LoyaltyPassModal';
 
 interface ActivityModalProps {
   activity: DemoActivity | null;
@@ -12,6 +31,9 @@ interface ActivityModalProps {
 
 export const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose }) => {
   const { t, isRTL } = useLanguage();
+  const [promoModalOpen, setPromoModalOpen] = useState(false);
+  const [loyaltyModalOpen, setLoyaltyModalOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
 
   // Verrouillage du défilement de l'arrière-plan et fermeture par touche Échap
   useEffect(() => {
@@ -39,38 +61,25 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose 
   const hasActivePromotion = Boolean(activity.promotion?.isPromo && activity.promotion.discountPercent > 0 &&
     (!activity.promotion.validUntil || Number.isNaN(promotionExpiry) || promotionExpiry >= Date.now()));
 
-  return (
+  return createPortal(
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.75)',
-        backdropFilter: 'blur(6px)',
-        zIndex: 2000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-      }}
+      className="app-modal-overlay"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="activity-modal-name"
     >
       <div
-        className="no-scrollbar"
+        className="app-modal-card modal-no-scrollbar"
         style={{
-          backgroundColor: 'var(--bg-card)',
-          borderRadius: 'var(--radius-xl)',
-          maxWidth: '560px',
-          width: '100%',
-          maxHeight: '90vh',
+          padding: 0,
           overflowY: 'auto',
-          boxShadow: 'var(--shadow-xl)',
-          border: '1.5px solid var(--border-strong)',
-          position: 'relative',
-          animation: 'fadeIn 0.2s ease',
+          overflowX: 'hidden',
           direction: isRTL ? 'rtl' : 'ltr',
         }}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="modal-sheet-handle modal-sheet-handle--floating" aria-hidden="true" />
         {/* Bouton Favori */}
         <FavoriteButton
           activityId={activity.id}
@@ -131,10 +140,22 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose 
           </div>
 
           {hasActivePromotion && (
-            <div className="activity-promotion-badge activity-promotion-badge--details">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPromoModalOpen(true);
+              }}
+              className="activity-promotion-badge activity-promotion-badge--details"
+              style={{ cursor: 'pointer', border: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
+            >
+              <Flame size={14} color="#FFFFFF" />
               <span>-{activity.promotion?.discountPercent}%</span>
               <span>{activity.promotion?.promoLabel || t('explorer.promotion')}</span>
-            </div>
+              <span style={{ textDecoration: 'underline', opacity: 0.9, fontSize: '0.78rem' }}>
+                {isRTL ? 'عرض العرض' : "Voir l'offre"}
+              </span>
+            </button>
           )}
         </div>
 
@@ -250,11 +271,151 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose 
               <span>{t('modal.call')}</span>
             </a>}
           </div>
+          {/* Carte Fidélité Pass VIP Privilège */}
+          {activity.loyaltyProgram?.isActive && (
+            <div
+              onClick={() => setLoyaltyModalOpen(true)}
+              style={{
+                marginBottom: '18px',
+                padding: '14px 16px',
+                borderRadius: '16px',
+                background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
+                border: '1.5px solid rgba(56, 189, 248, 0.4)',
+                color: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                cursor: 'pointer',
+                boxShadow: '0 8px 20px rgba(0, 0, 0, 0.3)',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
+                    background: 'rgba(56, 189, 248, 0.15)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Crown size={22} color="#F59E0B" />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38BDF8', letterSpacing: '0.08em' }}>
+                      DIGITAL PASS VIP
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        background: 'rgba(245, 158, 11, 0.2)',
+                        color: '#F59E0B',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {isRTL ? 'وفاء' : 'FIDÉLITÉ'}
+                    </span>
+                  </div>
+                  <h4 style={{ margin: '2px 0 0', fontSize: '0.98rem', fontWeight: 800, color: '#FFFFFF' }}>
+                    {activity.loyaltyProgram.rewardLabel || `${activity.loyaltyProgram.requiredStamps || 6}ème passage offert`}
+                  </h4>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38BDF8', fontWeight: 800, fontSize: '0.85rem' }}>
+                <QrCode size={18} />
+                <span>{isRTL ? 'البطاقة' : 'Pass'}</span>
+                {isRTL ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+              </div>
+            </div>
+          )}
+
+          {/* Événements & Soirées à venir */}
+          {activity.events && activity.events.length > 0 && (
+            <div style={{ marginBottom: '18px' }}>
+              <h4
+                style={{
+                  margin: '0 0 10px',
+                  fontSize: '0.95rem',
+                  fontWeight: 800,
+                  color: '#7C3AED',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <Music size={16} />
+                <span>{isRTL ? 'السهرات والفعاليات القادمة' : 'Événements & Soirées à venir'}</span>
+              </h4>
+              <div style={{ display: 'grid', gap: '8px' }}>
+                {activity.events.map((evt, idx) => (
+                  <div
+                    key={`modal-evt-${idx}`}
+                    onClick={() => setSelectedEvent(evt)}
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: '12px',
+                      background: 'var(--bg-main)',
+                      border: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <div>
+                      <p style={{ margin: '0 0 2px', fontWeight: 800, fontSize: '0.92rem' }}>{evt.title}</p>
+                      <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {evt.date} · {evt.time}
+                      </p>
+                    </div>
+                    <span style={{ fontWeight: 800, color: '#7C3AED', fontSize: '0.88rem' }}>
+                      {evt.price === 0 ? (isRTL ? 'دخول حر' : 'Entrée libre') : `${evt.price} DT`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <Link to={`/activites/${encodeURIComponent(activity.id)}`} onClick={onClose} className="btn btn-secondary" style={{ display: 'inline-flex', marginTop: '12px', minHeight: '44px', alignItems: 'center' }}>
             {t('detail.fullPage')}
           </Link>
         </div>
       </div>
-    </div>
+
+      {/* Modaux Détails Spécifiques Dédiés */}
+      <PromoDetailModal
+        isOpen={promoModalOpen}
+        activity={activity}
+        promotion={activity.promotion || null}
+        onClose={() => setPromoModalOpen(false)}
+      />
+
+      <EventDetailModal
+        isOpen={Boolean(selectedEvent)}
+        activity={activity}
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+      />
+
+      {activity.loyaltyProgram && (
+        <LoyaltyPassModal
+          isOpen={loyaltyModalOpen}
+          activityId={activity.id}
+          activityName={activity.name}
+          loyaltyProgram={activity.loyaltyProgram}
+          onClose={() => setLoyaltyModalOpen(false)}
+        />
+      )}
+    </div>,
+    document.body
   );
 };
