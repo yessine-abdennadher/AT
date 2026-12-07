@@ -7,6 +7,8 @@ const chatFeedbackSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: false },
     rating: { type: String, enum: ["up", "down"], required: true },
     reason: { type: String, maxlength: 300, trim: true },
+    intent: { type: String, default: null },
+    source: { type: String, default: null },
   },
   { timestamps: true }
 );

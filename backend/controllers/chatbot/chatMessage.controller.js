@@ -96,6 +96,8 @@ export const createChatMessageController = ({ sessionStore, replyProvider = crea
             userCity: typeof userCity === "string" ? userCity.trim() : null,
             lang: safeLang,
             role: req.user?.role || (session.roleContext === "partner" || session.roleContext === "admin" ? session.roleContext : "explorer"),
+            sessionState: session.workflowState ?? null,
+            persistInline: true,
           },
         });
       } catch (providerErr) {
@@ -108,12 +110,17 @@ export const createChatMessageController = ({ sessionStore, replyProvider = crea
         };
       }
 
-      const botMessage = stripPublicTrace(rawBotMessage, allowDebug);
+      const nextWorkflowState = rawBotMessage?._workflowState;
+      const sanitizedRaw = rawBotMessage && "_workflowState" in rawBotMessage
+        ? (({ _workflowState, ...rest }) => rest)(rawBotMessage)
+        : rawBotMessage;
+      const botMessage = stripPublicTrace(sanitizedRaw, allowDebug);
       const updatedSession = await sessionStore.appendChatExchange({
         sessionId,
         sessionToken,
         userText,
         botMessage,
+        workflowState: nextWorkflowState,
       });
       if (!updatedSession) return notFound(res);
 

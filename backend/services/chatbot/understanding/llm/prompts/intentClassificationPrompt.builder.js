@@ -14,7 +14,7 @@ export function buildClassifierPrompt(userText, allowedIntents, context = {}) {
     `Équipements autorisés : ${LLM_CLASSIFIER_CONFIG.VALID_AMENITIES.join(", ")}.`,
     context.activeCity ? `Ville active en mémoire : ${context.activeCity}` : null,
     context.pendingField ? `Question en attente : ${context.pendingField}` : null,
-    'Réponds uniquement avec ce JSON : {"intent":"...","city":null,"category":null,"budgetLevel":null,"amenities":[]}',
+    'Réponds uniquement avec ce JSON : {"intent":"...","city":null,"neighborhood":null,"category":null,"maxBudget":null,"budgetLevel":null,"group":null,"situation":null,"hasPromo":false,"hasEvent":false,"amenities":[],"excludedCategories":[],"excludedAmenities":[]}',
   ]
     .filter(Boolean)
     .join("\n");

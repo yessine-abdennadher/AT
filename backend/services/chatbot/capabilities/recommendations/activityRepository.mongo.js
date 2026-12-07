@@ -6,11 +6,21 @@ import mongoose from "mongoose";
  */
 export function createMongoActivityRepository() {
   return {
-    async find(query, limit = 40) {
+    async find(query, limit = 40, { userCoords = null, nearMe = false } = {}) {
       if (mongoose.connection.readyState !== 1) return [];
       const actModule = await import("../../../../models/Activity.js");
       const Activity = actModule.Activity || actModule.default;
-      return Activity.find({ isApproved: true, ...query }).limit(limit).lean();
+      const mongoQuery = { isApproved: true, ...query };
+      const lat = Number(userCoords?.latitude ?? userCoords?.lat);
+      const lng = Number(userCoords?.longitude ?? userCoords?.lng ?? userCoords?.lon);
+      if (nearMe && Number.isFinite(lat) && Number.isFinite(lng)) {
+        mongoQuery.geoPoint = {
+          $nearSphere: {
+            $geometry: { type: "Point", coordinates: [lng, lat] },
+          },
+        };
+      }
+      return Activity.find(mongoQuery).limit(limit).lean();
     },
     async findById(id) {
       if (mongoose.connection.readyState !== 1 || !id) return null;

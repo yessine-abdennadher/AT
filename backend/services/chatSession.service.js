@@ -60,10 +60,11 @@ export const createChatSessionStore = ({ ChatSessionModel = ChatSession } = {}) 
     return { session: publicSession(session), sessionToken };
   },
 
-  appendChatExchange: async ({ sessionId, sessionToken, userText, botMessage }) =>
+  appendChatExchange: async ({ sessionId, sessionToken, userText, botMessage, workflowState }) =>
     ChatSessionModel.findOneAndUpdate(
       buildSessionFilter(sessionId, sessionToken),
       {
+        ...(workflowState !== undefined ? { $set: { workflowState } } : {}),
         $push: {
           messages: {
             $each: [

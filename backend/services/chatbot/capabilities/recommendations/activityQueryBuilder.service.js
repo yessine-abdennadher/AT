@@ -18,7 +18,7 @@ function amenityClause(amenity) {
   switch (amenity) {
     case "wifi": return { $or: [{ wifiQuality: { $in: ["fair", "good", "excellent"] } }, { amenities: rx("wifi") }] };
     case "climatisation": return { $or: [{ hasAirConditioning: true }, { amenities: rx("clim") }] };
-    case "power_backup": return { $or: [{ hasPowerBackup: true }, { amenities: rx("backup|electrog|générateur") }] };
+    case "power_backup": return { $or: [{ powerBackupMode: true }, { hasPowerBackup: true }, { amenities: rx("backup|electrog|générateur") }] };
     case "parking": return { $or: [{ parkingAccess: { $in: ["easy", "limited"] } }, { amenities: rx("parking") }] };
     case "calme": return { $or: [{ noiseLevel: "low" }, { amenities: rx("calme") }] };
     case "music": return { $or: [{ liveMusic: true }, { amenities: rx("musi") }] };
@@ -50,14 +50,15 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
   const neighborhood = constraints.neighborhood || (constraints.neighborhoods?.[0]);
   if (neighborhood && !skip.includes("neighborhood")) {
     const neighRx = rx(neighborhood);
-    and.push({ $or: [{ address: neighRx }, { locationName: neighRx }, { name: neighRx }, { description: neighRx }] });
+    and.push({ $or: [{ district: neighRx }, { address: neighRx }, { locationName: neighRx }, { name: neighRx }, { description: neighRx }] });
   }
   if (!skip.includes("budget")) {
     // Un montant explicite ("moins de 20 dt") prime sur le palier générique "low".
-    if (Number.isFinite(constraints.maxBudget) && constraints.maxBudget > 0) {
-      and.push({ price: { $lte: constraints.maxBudget } });
-    } else if (constraints.budgetLevel === "low") {
-      and.push({ price: { $lte: 35 } });
+    const budgetCap = Number.isFinite(constraints.maxBudget) && constraints.maxBudget > 0
+      ? constraints.maxBudget
+      : (constraints.budgetLevel === "low" ? 35 : null);
+    if (budgetCap !== null) {
+      and.push({ $or: [{ price: { $lte: budgetCap } }, { priceMin: { $lte: budgetCap } }, { priceMax: { $lte: budgetCap } }] });
     }
   }
   if ((constraints.situation === "cold" || constraints.situation === "rain") && !skip.includes("situation")) {
@@ -86,7 +87,15 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
     });
   }
   if (constraints.hasEvent && !skip.includes("event")) {
-    and.push({ events: { $elemMatch: { isArchived: { $ne: true } } } });
+    const now = new Date();
+    and.push({
+      events: {
+        $elemMatch: {
+          isArchived: { $ne: true },
+          $or: [{ endDate: null }, { endDate: { $exists: false } }, { endDate: { $gte: now } }],
+        },
+      },
+    });
   }
   if (!skip.includes("amenities")) {
     for (const amenity of constraints.amenities || []) and.push(amenityClause(amenity));

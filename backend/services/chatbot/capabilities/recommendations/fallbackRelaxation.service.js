@@ -27,7 +27,10 @@ export async function findWithRelaxation({ repository, constraints, limit = 5, e
   const exclude = new Set(excludeIds.map(String));
   const excludedCats = constraints.excluded?.categories || [];
   const run = async (skip) => {
-    const rows = await repository.find(buildActivityQuery(constraints, { skip }), 40);
+    const rows = await repository.find(buildActivityQuery(constraints, { skip }), 40, {
+      userCoords,
+      nearMe: Boolean(constraints.nearMe),
+    });
     const filtered = rows.filter(
       (a) => !exclude.has(String(a._id ?? a.id)) && !isExcludedByCategory(a, excludedCats)
     );

@@ -14,9 +14,24 @@ export const createChatFeedbackController = ({ sessionStore, FeedbackModel = Cha
         });
       }
 
+      let matchedIntent = null;
+      let matchedSource = null;
       if (sessionStore) {
         const session = await sessionStore.getChatSession(sessionId, sessionToken);
         if (!session) return notFound(res);
+        if (Array.isArray(session.messages) && session.messages.length > 0) {
+          const matched = session.messages.find(
+            (m) => String(m?._id || "") === String(messageId) || String(m?.id || "") === String(messageId)
+          );
+          if (!matched) {
+            return res.status(404).json({
+              success: false,
+              message: "Message introuvable dans cette session.",
+            });
+          }
+          matchedIntent = matched.metadata?.intentKey || null;
+          matchedSource = matched.metadata?.source || null;
+        }
       }
 
       await FeedbackModel.findOneAndUpdate(
@@ -26,6 +41,8 @@ export const createChatFeedbackController = ({ sessionStore, FeedbackModel = Cha
             rating,
             reason: typeof reason === "string" ? reason.trim().slice(0, 300) : undefined,
             userId: req.user?.id || null,
+            intent: matchedIntent,
+            source: matchedSource,
           },
         },
         { upsert: true, new: true }

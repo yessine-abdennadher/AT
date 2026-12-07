@@ -357,6 +357,8 @@ activitySchema.pre("save", function syncGeoPoint(next) {
 
 activitySchema.index({ geoPoint: "2dsphere" });
 activitySchema.index({ isApproved: 1, city: 1, category: 1, rating: -1 });
+activitySchema.index({ isApproved: 1, district: 1, rating: -1 });
 activitySchema.index({ isApproved: 1, "promotion.isPromo": 1 });
+activitySchema.index({ isApproved: 1, wifiQuality: 1, parkingAccess: 1, noiseLevel: 1, liveMusic: 1 });
 
 export const Activity = mongoose.model("Activity", activitySchema);

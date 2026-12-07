@@ -2,7 +2,7 @@ import { resolveResponse } from "../resolution/responseResolver.service.js";
 import { buildQuickReplies } from "./quickRepliesBuilder.service.js";
 import { formatActivityCard } from "../../shared/chatCardFormatter.service.js";
 
-const cardOf = (a) => formatActivityCard(a);
+const cardOf = (a, lang = "fr") => formatActivityCard(a, lang);
 
 const lineOf = (a, i) => `${i + 1}. ${a.name}${a.city ? ` — ${a.city}` : ""}${a.rating ? ` (${a.rating}/5)` : ""}`;
 
@@ -41,13 +41,13 @@ export function composeResponse({
     activities.forEach((a, i) => lines.push(lineOf(a, i)));
   }
 
-  const cards = planSteps ? planSteps.filter((s) => s.activity).map((s) => cardOf(s.activity)) : activities.map(cardOf);
+  const cards = planSteps ? planSteps.filter((s) => s.activity).map((s) => cardOf(s.activity, lang)) : activities.map((a) => cardOf(a, lang));
   const serializedPlanSteps = planSteps
     ? planSteps.map((step, i) => ({
         stepIndex: step.stepIndex ?? i + 1,
         category: step.category,
         activityId: step.activityId || (step.activity ? String(step.activity._id ?? step.activity.id ?? "") : null),
-        activity: step.activity ? cardOf(step.activity) : null,
+        activity: step.activity ? cardOf(step.activity, lang) : null,
         status: step.status || (step.activity ? "done" : "empty"),
       }))
     : undefined;

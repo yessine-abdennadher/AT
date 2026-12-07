@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Calendar, Compass, MapPin, Navigation, Send, Star, Tag } from 'lucide-react';
+import { Calendar, Compass, MapPin, Navigation, Send, Star, Tag, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 
@@ -29,6 +29,7 @@ interface ChatActionButton {
 
 interface ChatMessage {
   id: string;
+  backendId?: string;
   text: string;
   role: 'user' | 'assistant';
   suggestions?: string[];
@@ -48,6 +49,8 @@ interface StoredChatSession extends ChatSession {
 }
 
 interface BackendChatMessage {
+  _id?: string;
+  id?: string;
   sender?: string;
   role?: string;
   text?: string;
@@ -86,7 +89,8 @@ function readActiveSession(): ChatSession | null {
 function mapMessages(items: BackendChatMessage[] = []): ChatMessage[] {
   return items
     .map((item, index) => ({
-      id: `${index}-${item.sender || item.role || 'bot'}`,
+      id: item._id || item.id || `${index}-${item.sender || item.role || 'bot'}`,
+      backendId: item._id || item.id,
       text: item.text || '',
       role: (item.sender === 'user' || item.role === 'user' ? 'user' : 'assistant') as ChatMessage['role'],
       suggestions: Array.isArray(item.suggestions) ? item.suggestions : undefined,
@@ -107,6 +111,26 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [feedbackByMessageId, setFeedbackByMessageId] = useState<Record<string, 'up' | 'down'>>({});
+
+  const submitFeedback = async (message: ChatMessage, rating: 'up' | 'down') => {
+    if (!session) return;
+    const messageId = message.backendId || message.id;
+    setFeedbackByMessageId((prev) => ({ ...prev, [message.id]: rating }));
+    try {
+      await apiRequest('/chat/feedback', {
+        method: 'POST',
+        headers: { 'X-Chat-Session-Token': session.sessionToken },
+        body: JSON.stringify({ sessionId: session.sessionId, messageId, rating }),
+      });
+    } catch {
+      setFeedbackByMessageId((prev) => {
+        const next = { ...prev };
+        delete next[message.id];
+        return next;
+      });
+    }
+  };
 
   const saveSessionToHistory = (nextSession: ChatSession, title?: string) => {
     setStoredSessions((current) => {
@@ -241,7 +265,7 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
         { id: `${Date.now()}-u`, text, role: 'user' },
         ...mapMessages([response.reply as BackendChatMessage]).map((message) => ({
           ...message,
-          id: `${Date.now()}-a`,
+          id: message.backendId || `${Date.now()}-a`,
         })),
       ]);
     } catch (cause) {
@@ -400,6 +424,34 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
                       <span>{btn.label}</span>
                     </button>
                   ))}
+                </div>
+              )}
+
+              {message.role === 'assistant' && session && (
+                <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                  {(['up', 'down'] as const).map((rating) => {
+                    const active = feedbackByMessageId[message.id] === rating;
+                    return (
+                      <button
+                        key={rating}
+                        type="button"
+                        aria-label={rating === 'up' ? 'Utile' : 'Pas utile'}
+                        aria-pressed={active}
+                        onClick={() => void submitFeedback(message, rating)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          padding: '3px 7px',
+                          borderRadius: 6,
+                          border: '1px solid rgba(148,163,184,0.35)',
+                          background: active ? 'rgba(59,130,246,0.16)' : 'transparent',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {rating === 'up' ? <ThumbsUp size={12} /> : <ThumbsDown size={12} />}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>

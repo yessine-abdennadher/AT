@@ -44,7 +44,11 @@ export function createChatMainGateway({
       });
     }
 
-    const state = normalizeState(await stateStore.get(sessionId)) || createInitialState();
+    const state = normalizeState(
+      userContext.sessionState !== undefined
+        ? userContext.sessionState
+        : await stateStore.get(sessionId)
+    ) || createInitialState();
     const memory = projectMemoryFrame(state);
 
     const normalized = normalizeChatText(text);
@@ -188,7 +192,9 @@ export function createChatMainGateway({
       source: understanding.source,
       status: next.status,
     });
-    await stateStore.set(sessionId, next);
+    if (!userContext.persistInline) {
+      await stateStore.set(sessionId, next);
+    }
 
     const trace = {
       understanding: {
@@ -249,7 +255,7 @@ export function createChatMainGateway({
         latencyMs: Number((performance.now() - turnStart).toFixed(1)),
       }));
     }
-    return dto;
+    return userContext.persistInline ? { ...dto, _workflowState: next } : dto;
   };
 
   return {

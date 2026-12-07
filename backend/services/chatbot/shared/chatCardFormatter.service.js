@@ -4,13 +4,14 @@
  * de recommandation riches pour le client (mobile & web).
  */
 
-export function formatActivityCard(activity = {}) {
+export function formatActivityCard(activity = {}, lang = "fr") {
   if (!activity) return null;
 
   const id = String(activity._id ?? activity.id ?? "");
-  const name = String(activity.name ?? "");
+  const suffix = lang === "ar" ? "Ar" : lang === "en" ? "En" : "Fr";
+  const name = String(activity[`name${suffix}`] || activity.name || "");
   const category = String(activity.category ?? "");
-  const city = String(activity.city ?? "");
+  const city = String(activity[`city${suffix}`] || activity.city || "");
 
   let imageUrl = "";
   if (Array.isArray(activity.photos) && activity.photos.length > 0 && typeof activity.photos[0] === "string") {
@@ -35,7 +36,9 @@ export function formatActivityCard(activity = {}) {
       ? Number(activity.rating)
       : null;
 
-  const address = typeof activity.address === "string" ? activity.address.trim() : "";
+  const address = typeof activity[`locationName${suffix}`] === "string" && activity[`locationName${suffix}`].trim()
+    ? activity[`locationName${suffix}`].trim()
+    : (typeof activity.address === "string" ? activity.address.trim() : "");
   const amenities = Array.isArray(activity.amenities)
     ? activity.amenities.map(String)
     : [];
@@ -68,16 +71,21 @@ export function formatActivityCard(activity = {}) {
     priceLevel,
     address,
     amenities,
+    powerBackupMode: Boolean(activity.powerBackupMode || activity.hasPowerBackup),
+    distanceKm: Number.isFinite(Number(activity.distanceKm)) ? Number(activity.distanceKm) : null,
+    phone: activity.phone || null,
+    whatsapp: activity.whatsapp ? String(activity.whatsapp).replace(/[^0-9]/g, "") : null,
+    coordinates: activity.coordinates || null,
     promotion,
     events,
     matchScore: activity.matchScore ?? 0,
   };
 }
 
-export function formatActivityCards(activities = []) {
+export function formatActivityCards(activities = [], lang = "fr") {
   if (!Array.isArray(activities)) return [];
   return activities
-    .map(formatActivityCard)
+    .map((a) => formatActivityCard(a, lang))
     .filter((card) => card && card.id && card.name);
 }
 
