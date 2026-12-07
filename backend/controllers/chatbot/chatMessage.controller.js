@@ -76,6 +76,9 @@ export const createChatMessageController = ({ sessionStore, replyProvider = crea
 
       const session = await sessionStore.getChatSession(sessionId, sessionToken);
       if (!session) return notFound(res);
+      if (session.userId && String(session.userId) !== String(req.user?.id || "")) {
+        return notFound(res);
+      }
 
       const userText = text.trim();
       const safeLang = ["fr", "derja", "ar", "en"].includes(lang) ? lang : "fr";
@@ -92,6 +95,7 @@ export const createChatMessageController = ({ sessionStore, replyProvider = crea
             coords: sanitizeCoords(coords),
             userCity: typeof userCity === "string" ? userCity.trim() : null,
             lang: safeLang,
+            role: req.user?.role || (session.roleContext === "partner" || session.roleContext === "admin" ? session.roleContext : "explorer"),
           },
         });
       } catch (providerErr) {

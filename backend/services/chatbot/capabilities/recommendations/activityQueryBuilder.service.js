@@ -34,10 +34,10 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
   if (constraints.categories?.length && !skip.includes("category")) {
     const catClauses = constraints.categories.map((c) => {
       if (c === "cafe") {
-        return { $or: [{ type: "cafe" }, { name: rx("café|cafe|coffee|lounge") }, { category: "food" }] };
+        return { $or: [{ type: "cafe" }, { name: rx("café|cafe|coffee|salon de thé|lounge") }, { category: "cafe" }] };
       }
       if (c === "restaurant") {
-        return { $or: [{ type: "restaurant" }, { name: rx("restaurant|resto|pizzeria") }, { category: "food" }] };
+        return { $or: [{ type: "restaurant" }, { name: rx("restaurant|resto|pizzeria|snack|grill") }, { category: "restaurant" }] };
       }
       return { category: categoryRegex(c) };
     });
@@ -74,10 +74,19 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
     });
   }
   if (constraints.hasPromo && !skip.includes("promo")) {
-    and.push({ "promotion.isPromo": true });
+    const now = new Date();
+    and.push({
+      "promotion.isPromo": true,
+      "promotion.isExpired": { $ne: true },
+      $or: [
+        { "promotion.validUntilDate": null },
+        { "promotion.validUntilDate": { $exists: false } },
+        { "promotion.validUntilDate": { $gte: now } },
+      ],
+    });
   }
   if (constraints.hasEvent && !skip.includes("event")) {
-    and.push({ "events.0": { $exists: true } });
+    and.push({ events: { $elemMatch: { isArchived: { $ne: true } } } });
   }
   if (!skip.includes("amenities")) {
     for (const amenity of constraints.amenities || []) and.push(amenityClause(amenity));

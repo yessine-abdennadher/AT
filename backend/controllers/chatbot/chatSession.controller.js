@@ -22,10 +22,16 @@ export const createChatSessionController = ({ sessionStore }) => ({
         });
       }
 
-      const roleContext = VALID_ROLE_CONTEXTS.has(body.roleContext) ? body.roleContext : "anonyme";
+      const userRole = req.user?.role;
+      const derivedRole =
+        userRole && VALID_ROLE_CONTEXTS.has(userRole)
+          ? userRole
+          : req.user?.id
+          ? "explorer"
+          : "anonyme";
       const language = ["fr", "ar", "en", "derja"].includes(body.language) ? body.language : "fr";
       const created = await sessionStore.createChatSession({
-        roleContext,
+        roleContext: derivedRole,
         userId: req.user?.id || null,
         language,
         hasGps: Boolean(body.hasGps),

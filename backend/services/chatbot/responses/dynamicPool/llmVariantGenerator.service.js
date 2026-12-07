@@ -23,7 +23,7 @@ function isValidVariant(text, required) {
 async function generateWithLlm({ intentKey, lang, existing, required, env, fetchImpl }) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
   if (!apiKey || !fetchImpl) return [];
-  const model = env.CHATBOT_VARIANT_MODEL || "gemini-2.0-flash";
+  const model = env.CHATBOT_VARIANT_MODEL || "gemini-2.5-flash";
   const prompt = [
     `Écris 2 nouvelles formulations en ${LANG_NAMES[lang] || "français"} pour l'intention "${intentKey}" d'un chatbot de sorties.`,
     `Mêmes variables obligatoires, recopiées à l'identique : ${required.map((p) => `{${p}}`).join(" ") || "(aucune)"}.`,

@@ -152,12 +152,12 @@ export function createChatMainGateway({
       };
     }
 
-    // Si la ville n'a pas été explicitement mentionnée mais que l'utilisateur a une contrainte (catégorie/quartier) ou une ville connue
+    // Si la ville n'a pas été explicitement mentionnée mais que l'utilisateur a une ville connue
     if (
       !understanding.constraints?.city &&
-      (userContext.userCity || understanding.constraints?.neighborhood || understanding.constraints?.categories?.length)
+      (userContext.userCity || state.activeConstraints?.city)
     ) {
-      const activeCity = userContext.userCity || state.activeConstraints?.city || (understanding.constraints?.neighborhood ? "Sfax" : null);
+      const activeCity = userContext.userCity || state.activeConstraints?.city || null;
       if (activeCity) {
         understanding = {
           ...understanding,

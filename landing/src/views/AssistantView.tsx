@@ -1,11 +1,15 @@
-import { useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { ChatConversation } from '../components/chat/ChatConversation';
 
 export function AssistantView() {
   const { t } = useLanguage();
-  const { openAssistant } = useOutletContext<{ openAssistant: () => void }>();
-  return <section className="public-page assistant-page"><h1>{t('nav.assistant')}</h1>
-    <p>{t('assistant.pageIntro')}</p>
-    <button type="button" className="btn btn-primary" onClick={openAssistant}>{t('assistant.open')}</button>
-  </section>;
+  return (
+    <section className="public-page assistant-page">
+      <h1>{t('nav.assistant')}</h1>
+      <p>{t('assistant.pageIntro')}</p>
+      <div className="assistant-fullscreen-shell" style={{ maxWidth: 820, margin: '16px auto' }}>
+        <ChatConversation inputId="assistant-page-input" autoFocus />
+      </div>
+    </section>
+  );
 }

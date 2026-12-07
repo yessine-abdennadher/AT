@@ -169,12 +169,22 @@ export const buildRecommendationQuery = (filters = {}) => {
   }
 
   if (filters.hasPromo) {
-    if (filters.strictMode) strictAnd.push({ "promotion.isPromo": true });
+    const now = new Date();
+    const promoClause = {
+      "promotion.isPromo": true,
+      "promotion.isExpired": { $ne: true },
+      $or: [
+        { "promotion.validUntilDate": null },
+        { "promotion.validUntilDate": { $exists: false } },
+        { "promotion.validUntilDate": { $gte: now } },
+      ],
+    };
+    if (filters.strictMode) strictAnd.push(promoClause);
     else possibleMatches.push({ "promotion.isPromo": true });
   }
 
   if (filters.hasEvent) {
-    if (filters.strictMode) strictAnd.push({ "events.0": { $exists: true } });
+    if (filters.strictMode) strictAnd.push({ events: { $elemMatch: { isArchived: { $ne: true } } } });
     else possibleMatches.push({ "events.0": { $exists: true } });
   }
 
