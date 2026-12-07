@@ -12,8 +12,12 @@ const FALLBACK_TEXT = {
 function truncateCleanly(text, maxLen) {
   if (text.length <= maxLen) return text;
   const slice = text.slice(0, maxLen);
-  const lastBreak = Math.max(slice.lastIndexOf("\n"), slice.lastIndexOf(". "), slice.lastIndexOf(" "));
-  return (lastBreak > maxLen * 0.6 ? slice.slice(0, lastBreak) : slice).trim();
+  const sentenceBreak = Math.max(slice.lastIndexOf("\n"), slice.lastIndexOf(". "));
+  if (sentenceBreak > maxLen * 0.6) {
+    return slice.slice(0, sentenceBreak + (slice[sentenceBreak] === "." ? 1 : 0)).trim();
+  }
+  const wordBreak = slice.lastIndexOf(" ");
+  return (wordBreak > maxLen * 0.6 ? slice.slice(0, wordBreak) : slice).trim();
 }
 
 export function validateChatResponseDto(message) {
