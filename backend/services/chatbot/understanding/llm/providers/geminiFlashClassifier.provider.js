@@ -1,3 +1,5 @@
+import { LLM_CLASSIFIER_CONFIG } from "../config/llmClassifier.config.js";
+
 /**
  * Adaptateur primaire : Google Gemini Flash (meilleure couverture de la Derja tunisienne).
  * Retourne l'objet JSON brut renvoyé par le modèle, ou null en cas d'échec.
@@ -13,6 +15,7 @@ export async function callGeminiClassifier({ prompt, apiKey, model, fetchImpl, s
       generationConfig: {
         responseMimeType: "application/json",
         temperature: 0,
+        maxOutputTokens: LLM_CLASSIFIER_CONFIG.MAX_OUTPUT_TOKENS,
         thinkingConfig: { thinkingBudget: 0 },
       },
     }),

@@ -73,6 +73,10 @@ export function buildCentralRecommendationFilters(constraints = {}) {
     filters.hasPromo = true;
   }
 
+  if (constraints.hasEvent) {
+    filters.hasEvent = true;
+  }
+
   if (constraints.isEvening || constraints.situation === "night") {
     filters.isEvening = true;
     filters.situation = "night";

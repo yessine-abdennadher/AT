@@ -98,6 +98,20 @@ export function normalizeChatText(rawText = "") {
       return replacement;
     }
 
+    // Réduction générique des lettres répétées ("9hwaa" -> "9hwa", "s7bii" -> "s7bi")
+    const collapsed = token.replace(/(.)\1+/gu, "$1");
+    if (collapsed !== token) {
+      if (catalogs.arabizi.dictionary[collapsed]) {
+        const replacement = catalogs.arabizi.dictionary[collapsed];
+        appliedCorrections.push({ from: token, to: replacement, type: "arabizi_elongated" });
+        return replacement;
+      }
+      if (catalogs.fr.whitelist.has(collapsed)) {
+        appliedCorrections.push({ from: token, to: collapsed, type: "elongated_whitelist" });
+        return collapsed;
+      }
+    }
+
     // Correction floue pondérée par l'adjacence du clavier (uniquement sur tokens latins)
     if (token.length >= 4 && !ARABIC_SCRIPT_REGEX.test(token) && !catalogs.fr.whitelist.has(token)) {
       for (const keyword of catalogs.fr.whitelist) {

@@ -316,7 +316,7 @@ const activitySchema = new mongoose.Schema(
       mapsClicks30d: { type: Number, default: 0 },
     },
   },
-  { timestamps: true, strict: false }
+  { timestamps: true }
 );
 
 // Indexations pour optimiser les performances des requêtes fréquentes et filtres

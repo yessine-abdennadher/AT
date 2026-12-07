@@ -133,6 +133,7 @@ export async function runComprehensiveScenariosBenchmark() {
     const situationOk = !item.expectedSituation || c.situation === item.expectedSituation;
     const eveningOk = !item.expectedEvening || c.isEvening === true || c.situation === "night";
     const promoOk = !item.expectedPromo || c.hasPromo === true;
+    const eventOk = !item.expectedEvent || c.hasEvent === true;
     const contradictionOk = !item.expectedContradiction || c.hasContradiction === true;
     const excludedCatOk = !item.expectedExcludedCategory || c.excluded.categories.includes(item.expectedExcludedCategory);
 
@@ -149,6 +150,7 @@ export async function runComprehensiveScenariosBenchmark() {
       situationOk &&
       eveningOk &&
       promoOk &&
+      eventOk &&
       contradictionOk &&
       excludedCatOk
     ) {

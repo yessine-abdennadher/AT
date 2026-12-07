@@ -420,7 +420,7 @@ export const getUserFavorites = async (userId) => {
 /**
  * Authentification avec Google OAuth
  */
-export const authenticateWithGoogle = async ({ idToken, profile }) => {
+export const authenticateWithGoogle = async ({ idToken }) => {
   const allowedClientIds = String(process.env.GOOGLE_CLIENT_IDS || "")
     .split(",")
     .map((clientId) => clientId.trim())
@@ -438,41 +438,54 @@ export const authenticateWithGoogle = async ({ idToken, profile }) => {
 
   let identity = null;
 
-  // 1. Tenter la vérification via tokeninfo (si idToken JWT standard)
+  // 1. Vérification stricte via tokeninfo (id_token JWT Google)
   try {
     const tokenInfoUrl = new URL("https://oauth2.googleapis.com/tokeninfo");
-    tokenInfoUrl.searchParams.set("id_token", idToken);
+    tokenInfoUrl.searchParams.set("id_token", idToken.trim());
     const verificationResponse = await fetch(tokenInfoUrl, { signal: AbortSignal.timeout(5000) });
     if (verificationResponse.ok) {
-      identity = await verificationResponse.json();
+      const data = await verificationResponse.json();
+      const audValid = allowedClientIds.includes(String(data.aud || "")) || allowedClientIds.includes(String(data.azp || ""));
+      const emailVerified = data.email_verified === true || data.email_verified === "true";
+      if (audValid && emailVerified && data.email && data.sub) {
+        identity = data;
+      }
     }
   } catch {
-    // Échec silencieux, tenter via userinfo
+    // Échec silencieux, tenter validation access_token
   }
 
-  // 2. Si non validé par tokeninfo, valider via userinfo (OAuth2 Access Token standard)
-  if (!identity || !identity.email) {
+  // 2. Validation stricte via tokeninfo?access_token + userinfo (OAuth2 Access Token)
+  if (!identity) {
     try {
-      const userInfoUrl = new URL("https://www.googleapis.com/oauth2/v3/userinfo");
-      const userRes = await fetch(userInfoUrl, {
-        headers: { Authorization: `Bearer ${idToken}` },
-        signal: AbortSignal.timeout(5000),
-      });
-      if (userRes.ok) {
-        identity = await userRes.json();
+      const accessInfoUrl = new URL("https://oauth2.googleapis.com/tokeninfo");
+      accessInfoUrl.searchParams.set("access_token", idToken.trim());
+      const accessInfoRes = await fetch(accessInfoUrl, { signal: AbortSignal.timeout(5000) });
+      if (accessInfoRes.ok) {
+        const tokenMeta = await accessInfoRes.json();
+        const audValid = allowedClientIds.includes(String(tokenMeta.aud || "")) || allowedClientIds.includes(String(tokenMeta.azp || ""));
+        if (audValid) {
+          const userInfoUrl = new URL("https://www.googleapis.com/oauth2/v3/userinfo");
+          const userRes = await fetch(userInfoUrl, {
+            headers: { Authorization: `Bearer ${idToken.trim()}` },
+            signal: AbortSignal.timeout(5000),
+          });
+          if (userRes.ok) {
+            const userInfo = await userRes.json();
+            const emailVerified = userInfo.email_verified === true || userInfo.email_verified === "true";
+            if (emailVerified && userInfo.email && userInfo.sub) {
+              identity = userInfo;
+            }
+          }
+        }
       }
     } catch {
       // Échec
     }
   }
 
-  // 3. Fallback profil fourni si validé côté frontend avec jeton vérifié
-  if (!identity && profile && profile.email && profile.sub) {
-    identity = profile;
-  }
-
   if (!identity || !identity.email) {
-    const error = new Error("Jeton Google invalide ou expiré.");
+    const error = new Error("Jeton Google invalide, expiré ou non autorisé pour cette application.");
     error.statusCode = 401;
     throw error;
   }
@@ -528,9 +541,35 @@ export const authenticateWithGoogle = async ({ idToken, profile }) => {
  * Authentification avec Facebook OAuth (Graph API)
  */
 export const authenticateWithFacebook = async ({ accessToken }) => {
+  const fbAppId = String(process.env.FACEBOOK_APP_ID || "").trim();
+  const fbAppSecret = String(process.env.FACEBOOK_APP_SECRET || "").trim();
+  if (!fbAppId || !fbAppSecret) {
+    const error = new Error("La connexion Facebook n'est pas configurée sur le serveur.");
+    error.statusCode = 503;
+    throw error;
+  }
   if (typeof accessToken !== "string" || !accessToken.trim()) {
     const error = new Error("Un jeton d'accès Facebook valide est obligatoire.");
     error.statusCode = 401;
+    throw error;
+  }
+
+  // Vérifier que le jeton a bien été émis pour cette application Facebook
+  try {
+    const debugUrl = new URL("https://graph.facebook.com/debug_token");
+    debugUrl.searchParams.set("input_token", accessToken.trim());
+    debugUrl.searchParams.set("access_token", `${fbAppId}|${fbAppSecret}`);
+    const debugRes = await fetch(debugUrl, { signal: AbortSignal.timeout(5000) });
+    const debugPayload = debugRes.ok ? await debugRes.json() : null;
+    if (!debugPayload?.data?.is_valid || String(debugPayload.data.app_id) !== fbAppId) {
+      const error = new Error("Jeton Facebook invalide pour cette application.");
+      error.statusCode = 401;
+      throw error;
+    }
+  } catch (err) {
+    if (err?.statusCode) throw err;
+    const error = new Error("La vérification Facebook est temporairement indisponible.");
+    error.statusCode = 503;
     throw error;
   }
 

@@ -40,5 +40,6 @@ const telemetrySchema = new mongoose.Schema(
 // Index composé pour requêtes d'agrégation d'activité temporelle
 telemetrySchema.index({ createdAt: -1, eventType: 1 });
 telemetrySchema.index({ screenName: 1, eventType: 1 });
+telemetrySchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
 export const Telemetry = mongoose.model("Telemetry", telemetrySchema);

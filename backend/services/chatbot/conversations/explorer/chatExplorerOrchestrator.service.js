@@ -24,6 +24,7 @@ import {
 import { transitionStatus } from "../../memory/conversation/chatWorkflowStateSchema.service.js";
 import { rememberShownActivities } from "../../memory/recommendations/chatShownActivitiesMemory.service.js";
 import { composeResponse } from "../../responses/composition/responseComposer.service.js";
+import { getExplorerMessage } from "../../responses/resolution/explorerMessageCatalog.service.js";
 import { stripDiacritics, includesAny } from "../../shared/textUtils.js";
 import { listHelpTopics } from "../../capabilities/appHelp/appNavigationGuide.service.js";
 import { isAlternativeRequest } from "../../understanding/classification/chatDialogueActClassifier.service.js";
@@ -31,20 +32,6 @@ import { STATIC_INTENT_KEYS, routeExplorerIntent } from "./chatExplorerIntentRou
 
 const idOf = (a) => String(a._id ?? a.id);
 const RELAX_LABELS = { neighborhood: "quartier", amenities: "équipements", budget: "budget", city: "ville" };
-
-const ZONE_ALT_MESSAGES = {
-  fr: (zone) => `Il n'y a pas encore d'adresse enregistrée directement à ${zone}, mais voici les meilleures sorties juste à côté à Sfax !`,
-  derja: (zone) => `Fammech blassa direct fi ${zone} tawa, ama chouf hedhom fi Sfax ba7dhek !`,
-  ar: (zone) => `لا توجد أماكن مسجلة في ${zone} حالياً، لكن هذه أفضل الخروجات القريبة في صفاقس !`,
-  en: (zone) => `No spots registered in ${zone} yet, but here are the best nearby outings in Sfax!`,
-};
-
-const CONTRADICTION_MESSAGES = {
-  fr: "Vos critères semblent contradictoires (par exemple : très calme pour discuter tranquillement tout en ayant de la musique forte, ou deux catégories opposées). Préférez-vous une ambiance musicale modérée ou un endroit vraiment calme ?",
-  derja: "Les critères mte3ek متناقضين شوية (مثلا بلاصة هادئة برشا وموسيقى قوية في نفس الوقت). تفضل بلاصة هادئة بالحق والا جو وموسيقى خفيفة ؟",
-  ar: "يبدو أن هناك تعارضاً في الاختيارات (مثل مكان هادئ جداً للحديث مع موسيقى قوية). هل تفضل أجواء موسيقية معتدلة أم مكاناً هادئاً تماماً؟",
-  en: "Your preferences seem contradictory (e.g., very quiet to chat peacefully while having loud music, or conflicting categories). Do you prefer a moderate musical vibe or a truly quiet place?",
-};
 
 async function handleStatic({ understanding, state, ctx }) {
   const nextState = understanding.intent === "RESET_SEARCH" ? resetSearchContext(state) : state;
@@ -55,17 +42,10 @@ async function handleStatic({ understanding, state, ctx }) {
         understanding.normalizedText.includes("منطق") ||
         understanding.normalizedText.includes("area")));
 
+  const isUnknown = understanding.intent === "UNKNOWN" && !isOtherZone;
   const intentKey = isOtherZone ? "ASK_MORE_CRITERIA" : (STATIC_INTENT_KEYS[understanding.intent] || "UNKNOWN");
   const extraLines = isOtherZone
-    ? [
-        understanding.language === "ar"
-          ? "أي منطقة تحب تكتشفها في صفاقس ؟"
-          : understanding.language === "derja"
-          ? "Ama zone t7eb tchoufha fi Sfax ?"
-          : understanding.language === "en"
-          ? "Which area in Sfax would you like to explore?"
-          : "Quelle zone souhaitez-vous explorer à Sfax ?",
-      ]
+    ? [getExplorerMessage("otherZonePrompt", understanding.language)]
     : [];
 
   const composed = composeResponse({
@@ -74,6 +54,7 @@ async function handleStatic({ understanding, state, ctx }) {
     status: nextState.status,
     recentVariantIds: state.responseUsage.recentVariantIds,
     hasGps: Boolean(ctx.hasGps),
+    pendingField: isUnknown && !state.pendingQuestion ? "category" : null,
     extraLines,
     constraints: nextState.activeConstraints,
     ...ctx.compose,
@@ -107,7 +88,7 @@ async function handleDiscover({ understanding, state, ctx }) {
 
   // 1. Détection de contradiction explicite (Scénario 8 & Test #38)
   if (c.hasContradiction || includesAny(normText, ["discuter tranquillement", "pas un endroit bonde"]) && c.amenities.includes("music") && c.amenities.includes("calme")) {
-    const msgText = CONTRADICTION_MESSAGES[lang] || CONTRADICTION_MESSAGES.fr;
+    const msgText = getExplorerMessage("contradictionClarification", lang);
     const composed = composeResponse({
       intentKey: "ASK_MORE_CRITERIA",
       lang,
@@ -133,12 +114,12 @@ async function handleDiscover({ understanding, state, ctx }) {
     const priceInfo = act?.price ? `${act.price} DT` : "tarif adapté";
     const cityInfo = act?.city || c.city || "Sfax";
     const amenitiesInfo = Array.isArray(act?.amenities) && act.amenities.length ? act.amenities.join(", ") : "cadre agréable";
-    const explanation =
-      lang === "ar"
-        ? `اخترت ${name} في ${cityInfo} استناداً إلى معطياتنا الفعلية: السعر (${priceInfo}) والتجهيزات المتوفرة (${amenitiesInfo})، دون الاعتماد على تقييمات غير موثقة.`
-        : lang === "en"
-        ? `I selected ${name} in ${cityInfo} based on verified data: price (${priceInfo}) and features (${amenitiesInfo}), without inventing customer reviews.`
-        : `J'ai sélectionné ${name} à ${cityInfo} sur la base des données vérifiées : prix (${priceInfo}) et équipements (${amenitiesInfo}), sans inventer d'avis clients.`;
+    const explanation = getExplorerMessage("selectionExplanation", lang, {
+      name,
+      city: cityInfo,
+      price: priceInfo,
+      amenities: amenitiesInfo,
+    });
     const composed = composeResponse({
       intentKey: "DISCOVER_SUCCESS",
       lang,
@@ -154,42 +135,71 @@ async function handleDiscover({ understanding, state, ctx }) {
     return { composed, state: next, grounding: act ? [act] : [] };
   }
 
-  if (
-    !c.city &&
-    !c.categories.length &&
-    !c.neighborhood &&
-    !c.nearMe &&
-    !c.budgetLevel &&
-    !Number.isFinite(c.maxBudget) &&
-    !c.group &&
-    !c.situation &&
-    !c.hasPromo &&
-    !c.amenities?.length &&
-    !c.excluded?.categories?.length
-  ) {
-    next = transitionStatus(next, "COLLECTING_CRITERIA");
-    next = setPendingQuestion(next, { field: "city", text: "Quelle ville cherchez-vous ?" });
-    return {
-      composed: composeResponse({
-        intentKey: "ASK_MORE_CRITERIA",
-        lang,
-        status: next.status,
-        recentVariantIds: recent,
-        pendingField: "city",
-        hasGps: Boolean(ctx.hasGps),
-        constraints: c,
-        ...ctx.compose,
-      }),
-      state: next,
-      grounding: [],
-    };
+  const wantsAlternatives =
+    understanding.intent === "CONFIRM_PENDING" || isAlternativeRequest(understanding.normalizedText);
+  const hadPendingQuestion = Boolean(state.pendingQuestion);
+
+  const hasAnyPreference =
+    c.categories.length > 0 ||
+    Boolean(c.budgetLevel) ||
+    Number.isFinite(c.maxBudget) ||
+    Boolean(c.group) ||
+    Boolean(c.situation) ||
+    Boolean(c.mood) ||
+    Boolean(c.hasPromo) ||
+    Boolean(c.hasEvent) ||
+    Boolean(c.nearMe) ||
+    Boolean(c.neighborhood) ||
+    (c.amenities?.length || 0) > 0 ||
+    (c.excluded?.categories?.length || 0) > 0;
+
+  if (!hadPendingQuestion && !wantsAlternatives) {
+    // Cas 1 & 3 : Aucune ville/zone/proximité/catégorie -> demander la ville/zone
+    if (!c.city && !c.neighborhood && !c.nearMe && !c.categories.length) {
+      next = transitionStatus(next, "COLLECTING_CRITERIA");
+      next = setPendingQuestion(next, { field: "city", text: "Quelle ville cherchez-vous ?" });
+      return {
+        composed: composeResponse({
+          intentKey: "ASK_MORE_CRITERIA",
+          lang,
+          status: next.status,
+          recentVariantIds: recent,
+          pendingField: "city",
+          hasGps: Boolean(ctx.hasGps),
+          constraints: c,
+          ...ctx.compose,
+        }),
+        state: next,
+        grounding: [],
+      };
+    }
+
+    // Cas 2 : Ville connue (ex: GPS) mais aucune envie/catégorie/critère -> demander la catégorie
+    if (c.city && !hasAnyPreference) {
+      const clarifText = getExplorerMessage("categoryClarification", lang);
+      next = transitionStatus(next, "COLLECTING_CRITERIA");
+      next = setPendingQuestion(next, { field: "category", text: clarifText });
+      return {
+        composed: composeResponse({
+          intentKey: "ASK_MORE_CRITERIA",
+          lang,
+          status: next.status,
+          recentVariantIds: recent,
+          pendingField: "category",
+          extraLines: [clarifText],
+          hasGps: Boolean(ctx.hasGps),
+          constraints: c,
+          ...ctx.compose,
+        }),
+        state: next,
+        grounding: [],
+      };
+    }
   }
 
   // Si aucune ville n'est définie mais que l'utilisateur a donné des critères (budget, proximité, groupe, exclusions...), utiliser Sfax par défaut
   const effectiveConstraints = c.city ? c : { ...c, city: "Sfax" };
 
-  const wantsAlternatives =
-    understanding.intent === "CONFIRM_PENDING" || isAlternativeRequest(understanding.normalizedText);
   const excludeIds = wantsAlternatives ? next.shownActivityIds : [];
 
   let { activities, relaxed, isZoneAlternative, requestedZone } = await findChatRecommendations({
@@ -228,8 +238,7 @@ async function handleDiscover({ understanding, state, ctx }) {
 
   const extraLines = [];
   if (isZoneAlternative && requestedZone) {
-    const altFn = ZONE_ALT_MESSAGES[lang] || ZONE_ALT_MESSAGES.fr;
-    extraLines.push(altFn(requestedZone));
+    extraLines.push(getExplorerMessage("zoneAlternative", lang, { zone: requestedZone }));
   }
 
   function pickContextualIntentKey() {

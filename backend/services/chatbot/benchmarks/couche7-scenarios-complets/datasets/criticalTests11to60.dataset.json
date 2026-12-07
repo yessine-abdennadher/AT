@@ -53,6 +53,18 @@
   { "id": 57, "section": "Intelligence commerciale", "input": "نحب بلاصة فيها événement ولا live music الليلة.", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedAmenity": "music", "expectedEvening": true },
   { "id": 58, "section": "Intelligence commerciale", "input": "شكون عندو أحسن promo بين البلايص هاذم؟", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedPromo": true },
   { "id": 59, "section": "Intelligence commerciale", "input": "نحب نشوف التصاور والموقع قبل ما نمشي.", "expectedIntent": "ASK_LOCATION_OR_MAPS" },
-  { "id": 60, "section": "Intelligence commerciale", "input": "هل المكان هذا عندو تقييمات باهية؟", "expectedIntent": "DISCOVER_ACTIVITIES" }
+  { "id": 60, "section": "Intelligence commerciale", "input": "هل المكان هذا عندو تقييمات باهية؟", "expectedIntent": "DISCOVER_ACTIVITIES" },
+  { "id": 61, "section": "Production Derja regressions", "input": "Eyy blyess 9riba meni ji3ann mn lyouma sbe7 klitch ya bot", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedCategory": "restaurant", "expectedNearMe": true },
+  { "id": 62, "section": "Production Derja regressions", "input": "Fdit w n7b nbdl jww", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedCategory": "fun" },
+  { "id": 63, "section": "Production Derja regressions", "input": "Eyy a3tini 9hwa mezyna w mouch 8laya 5arjj ena ws7bi n7bb nbdlo jww", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedCategory": "cafe", "expectedGroup": "friends", "expectedBudgetLevel": "low" },
+  { "id": 64, "section": "Production Derja regressions", "input": "Efhmni 5rrj m3a s7bi w n7b nbdlooo jww win njmo nmchiw w n97bb 9hwaa efhmm", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedCategory": "cafe", "expectedGroup": "friends" },
+  { "id": 65, "section": "Production Derja regressions", "input": "Bhi esm3ani njm n5rj ena w s7bti w 3andi ken 30 dt", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedGroup": "couple", "expectedMaxBudget": 30, "expectedBudgetLevel": "low" },
+  { "id": 66, "section": "Events & Promos & AppHelp", "input": "Fama evenement lyoum fi Sfax?", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedCity": "Sfax", "expectedEvent": true },
+  { "id": 67, "section": "Events & Promos & AppHelp", "input": "وين فما حفلة ولا فعاليات الليلة في صفاقس؟", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedCity": "Sfax", "expectedEvent": true },
+  { "id": 68, "section": "Events & Promos & AppHelp", "input": "Win fama sehra wala concert ce soir?", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedEvent": true, "expectedEvening": true },
+  { "id": 69, "section": "Events & Promos & AppHelp", "input": "Fama blassa fiha ta5fidh wala promo tawa?", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedPromo": true },
+  { "id": 70, "section": "Events & Promos & AppHelp", "input": "3andhom promo w 3ardh el lila?", "expectedIntent": "DISCOVER_ACTIVITIES", "expectedPromo": true, "expectedEvening": true },
+  { "id": 71, "section": "Events & Promos & AppHelp", "input": "Kifech n7ot blasa fi favoris?", "expectedIntent": "HELP_GENERAL" },
+  { "id": 72, "section": "Events & Promos & AppHelp", "input": "كيفاش نفتح الخريطة في التطبيق؟", "expectedIntent": "HELP_GENERAL" }
 ]
 

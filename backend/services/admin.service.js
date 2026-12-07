@@ -5,6 +5,7 @@ import { Review } from "../models/Review.js";
 import { createNotification } from "./notification.service.js";
 import { ActivityApprovalAudit } from "../models/ActivityApprovalAudit.js";
 import { AdminSecurityAudit } from "../models/AdminSecurityAudit.js";
+import { escapeRegex } from "./activity.utils.js";
 
 const writeSecurityAudit = async ({ actorId, targetId, targetType = "user", action, previousValue, newValue, request = {} }) => {
   if (!actorId) return null;
@@ -276,7 +277,7 @@ export const getAdminActivities = async ({
 
   if (status === "pending") query.isApproved = false;
   if (status === "approved") query.isApproved = true;
-  if (city) query.city = { $regex: new RegExp(`^${city}$`, "i") };
+  if (city) query.city = { $regex: new RegExp(`^${escapeRegex(city)}$`, "i") };
   if (category) query.category = category;
 
   const pageNum = Math.max(1, parseInt(page, 10) || 1);

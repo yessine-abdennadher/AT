@@ -55,6 +55,19 @@ function mergeRuleConstraints(base = {}, ruleConstraints = null) {
   return merged;
 }
 
+function enrichWithSemanticConstraints(constraints = {}, semantic = null) {
+  if (!semantic) return constraints;
+  const next = { ...constraints };
+  if ((!next.categories || next.categories.length === 0) && semantic.inferredCategory) {
+    next.category = semantic.inferredCategory;
+    next.categories = [semantic.inferredCategory];
+  }
+  if (!next.nearMe && semantic.inferredNearMe) {
+    next.nearMe = true;
+  }
+  return next;
+}
+
 /**
  * Arbitre final :
  * 1. FastPath (0 ms)
@@ -118,11 +131,24 @@ export function arbitrateUnderstanding({ normalized, fastPath, classification, s
     ruleSuggestsDiscovery
   ) {
     const refining = classification.dialogueAct === "REFINEMENT";
-    return createTurnUnderstanding({ ...base, intent: refining ? "REFINE_CRITERIA" : "DISCOVER_ACTIVITIES", confidence: 0.85, source: "classification" });
+    return createTurnUnderstanding({
+      ...base,
+      constraints: enrichWithSemanticConstraints(base.constraints, semantic),
+      intent: refining ? "REFINE_CRITERIA" : "DISCOVER_ACTIVITIES",
+      confidence: 0.85,
+      source: "classification",
+    });
   }
 
   if (semantic?.intent && semantic.confidence >= SEMANTIC_THRESHOLDS.MEDIUM_CONFIDENCE) {
-    return createTurnUnderstanding({ ...base, intent: semantic.intent, confidence: semantic.confidence, source: "semantic_minilm" });
+    const isDiscoveryIntent = semantic.intent === "DISCOVER_ACTIVITIES" || semantic.intent === "REFINE_CRITERIA";
+    return createTurnUnderstanding({
+      ...base,
+      constraints: isDiscoveryIntent ? enrichWithSemanticConstraints(base.constraints, semantic) : base.constraints,
+      intent: semantic.intent,
+      confidence: semantic.confidence,
+      source: "semantic_minilm",
+    });
   }
 
   if (llmClassification?.intent && llmClassification.intent !== "UNKNOWN") {
@@ -136,7 +162,7 @@ export function arbitrateUnderstanding({ normalized, fastPath, classification, s
     });
   }
 
-  if (semantic?.intent && semantic.confidence >= SEMANTIC_THRESHOLDS.FALLBACK_THRESHOLD) {
+  if (semantic?.intent && semantic.confidence >= SEMANTIC_THRESHOLDS.FALLBACK_THRESHOLD && semantic.intent !== "RESET_SEARCH") {
     return createTurnUnderstanding({ ...base, intent: semantic.intent, confidence: semantic.confidence, source: "semantic_minilm" });
   }
 

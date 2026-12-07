@@ -43,6 +43,14 @@ export const CATEGORY_KEYWORDS = Object.freeze({
     "ftour",
     "3cha",
     "cha",
+    "ji3an",
+    "ji3ann",
+    "ji3ana",
+    "jey3an",
+    "makla",
+    "mekla",
+    "klitch",
+    "nekel",
     "عشاء",
     "عشا",
     "غداء",
@@ -95,10 +103,8 @@ export const CATEGORY_KEYWORDS = Object.freeze({
   culture: ["musee", "culture", "cinema", "theatre", "exposition", "concert", "سينما", "مسرح"],
   "bien-etre": ["spa", "hammam", "massage", "yoga", "detente"],
   nightclub: ["nightclub", "discotheque", "boite de nuit", "club"],
-  couple: ["couple", "romantique", "romantic", "date", "en amoureux", "diner romantique", "كبل", "رومانسي", "رومانسيه", "ثنائي"],
   outdoor: ["outdoor", "plein air", "en exterieur", "exterieur", "hwe ndhif", "hwe", "هواء طلق", "الهواء الطلق", "لبرا", "البرّا", "برا", "nature", "طبيعة", "طبيعه", "plage", "b7ar", "بحر", "شاطئ"],
-  fun: ["fun", "divertissement", "loisirs & fun", "jaw & loisirs", "gaming & fun", "loisirs", "jaw", "faddit", "9la9t", "activite", "amusante", "adventure", "adventurous", "ترفيه", "تفرهيد", "نتفرهد", "نتفرهدو", "ألعاب وترفيه", "العاب وترفيه", "ألعاب", "العاب", "تشويق", "إثارة", "اثاره"],
-  friends: ["amis", "entre amis", "potes", "friends", "cousins", "lamma", "لمة", "لمه", "قهوة لمة", "9ahwa lamma", "café lamma", "cafe lamma", "صحابي", "صحاب", "اصدقائي", "الاصدقاء"],
+  fun: ["fun", "divertissement", "loisirs & fun", "jaw & loisirs", "gaming & fun", "loisirs", "jaw", "jww", "faddit", "fdit", "fadit", "9la9t", "changer air", "activite", "amusante", "adventure", "adventurous", "ترفيه", "تفرهيد", "نتفرهد", "نتفرهدو", "ألعاب وترفيه", "العاب وترفيه", "ألعاب", "العاب", "تشويق", "إثارة", "اثاره"],
 });
 
 export function classifyCategories(rawText = "") {

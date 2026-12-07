@@ -72,9 +72,19 @@ export const authenticateToken = protect;
 export const requireAdmin = authorize("admin");
 
 export const optionalAuth = async (req, res, next) => {
+  let token = null;
   if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+    token = req.headers.authorization.split(" ")[1];
+  } else if (req.headers.cookie) {
+    const cookies = Object.fromEntries(String(req.headers.cookie || "").split(";").map((part) => {
+      const separator = part.indexOf("=");
+      return separator < 0 ? ["", ""] : [part.slice(0, separator).trim(), part.slice(separator + 1).trim()];
+    }));
+    token = cookies.activitytn_access || null;
+  }
+
+  if (token) {
     try {
-      const token = req.headers.authorization.split(" ")[1];
       const decoded = jwt.verify(token, JWT_SECRET);
       if (decoded.sid) {
         const user = await User.findById(decoded.id).select("-password +activeAccessSessionIds");

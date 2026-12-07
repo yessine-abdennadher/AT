@@ -16,6 +16,7 @@ import {
   changeGlobalElectricityMode,
   getReviewsForAdmin,
   setReviewStatus,
+  getChatTrainingPhrases,
 } from "../controllers/admin.controller.js";
 import { protect, authorize } from "../middlewares/auth.middleware.js";
 
@@ -46,5 +47,6 @@ router.patch("/activities/:id/highlight", toggleHighlight);
 router.delete("/activities/:id", removeActivity);
 router.get("/reviews", getReviewsForAdmin);
 router.patch("/reviews/:id/status", setReviewStatus);
+router.get("/chat/training-phrases", getChatTrainingPhrases);
 
 export default router;

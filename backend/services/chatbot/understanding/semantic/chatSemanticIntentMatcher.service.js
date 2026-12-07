@@ -4,24 +4,89 @@ import { fileURLToPath } from "node:url";
 import { stripDiacritics } from "../../shared/textUtils.js";
 import { computeSubwordEmbedding, cosineDense } from "./chatMiniLmEmbedder.service.js";
 
-const CORPUS_PATH = join(dirname(fileURLToPath(import.meta.url)), "corpus", "semanticIntentCorpus.json");
-let index = null;
+const BASE_DIR = dirname(fileURLToPath(import.meta.url));
+const CORPUS_PATH = join(BASE_DIR, "corpus", "semanticIntentCorpus.json");
+const CATEGORY_CORPUS_PATH = join(BASE_DIR, "corpus", "semanticCategoryCorpus.json");
 
-const tokenize = (text) => stripDiacritics(text).split(/[^\p{L}\p{N}_]+/u).filter((t) => t.length > 1);
+const STOPWORDS = new Set([
+  "bot", "ya", "svp", "stp", "please", "pls", "de", "du", "des", "la", "le", "les",
+  "el", "al", "fi", "men", "min", "mn", "et", "and", "au", "aux", "un", "une",
+  "eyy", "ey", "pour", "the", "to", "in", "is", "are", "for", "of", "on", "at",
+]);
+
+let index = null;
+let categoryIndex = null;
+
+const rawTokenize = (text) => stripDiacritics(text).split(/[^\p{L}\p{N}_]+/u).filter((t) => t.length > 1);
+
+const tokenize = (text) => {
+  const tokens = rawTokenize(text);
+  const filtered = tokens.filter((t) => !STOPWORDS.has(t));
+  return filtered.length ? filtered : tokens;
+};
+
+function normalizeVector(vec) {
+  let norm = 0;
+  for (let i = 0; i < vec.length; i += 1) norm += vec[i] * vec[i];
+  norm = Math.sqrt(norm);
+  if (norm > 0) {
+    for (let i = 0; i < vec.length; i += 1) vec[i] /= norm;
+  }
+  return vec;
+}
+
+function buildCentroid(vectors) {
+  if (!vectors.length) return null;
+  const dim = vectors[0].length;
+  const sum = new Float32Array(dim);
+  for (const v of vectors) {
+    for (let i = 0; i < dim; i += 1) sum[i] += v[i];
+  }
+  return normalizeVector(sum);
+}
 
 function buildIndex() {
   const corpus = JSON.parse(readFileSync(CORPUS_PATH, "utf8"));
   const docs = [];
   const df = new Map();
+  const intentVecs = new Map();
+
   for (const [intent, phrases] of Object.entries(corpus)) {
+    const vecs = [];
     for (const phrase of phrases) {
       const tokens = tokenize(phrase);
       const denseVec = computeSubwordEmbedding(phrase);
       docs.push({ intent, phrase, tokens, denseVec });
+      vecs.push(denseVec);
       new Set(tokens).forEach((t) => df.set(t, (df.get(t) || 0) + 1));
     }
+    intentVecs.set(intent, buildCentroid(vecs));
   }
-  return { docs, df, total: docs.length };
+
+  return { docs, df, total: docs.length, intentCentroids: intentVecs };
+}
+
+function buildCategoryIndex() {
+  const corpus = JSON.parse(readFileSync(CATEGORY_CORPUS_PATH, "utf8"));
+  const categories = {};
+  for (const [cat, phrases] of Object.entries(corpus.categories || {})) {
+    const docs = phrases.map((phrase) => ({ phrase, denseVec: computeSubwordEmbedding(phrase) }));
+    categories[cat] = {
+      docs,
+      centroid: buildCentroid(docs.map((d) => d.denseVec)),
+    };
+  }
+  const nearMeDocs = (corpus.nearMe || []).map((phrase) => ({
+    phrase,
+    denseVec: computeSubwordEmbedding(phrase),
+  }));
+  return {
+    categories,
+    nearMe: {
+      docs: nearMeDocs,
+      centroid: buildCentroid(nearMeDocs.map((d) => d.denseVec)),
+    },
+  };
 }
 
 function vectorizeTfIdf(tokens, idx) {
@@ -46,8 +111,53 @@ function cosineSparse(a, b) {
 }
 
 /**
- * Couche Sémantique Hybride (MiniLM Subword Dense Embeddings + TF-IDF Cosine).
- * Retourne l'intention la plus proche dans le corpus multilingue (FR/EN/AR/Derja).
+ * Infère sémantiquement la catégorie d'activité et la contrainte de proximité
+ * à partir des prototypes MiniLM (subword + squelette phonétique Arabizi).
+ */
+export function matchSemanticConstraints(text = "") {
+  categoryIndex ||= buildCategoryIndex();
+  const queryDense = computeSubwordEmbedding(text);
+
+  const rankedCategories = [];
+  for (const [cat, entry] of Object.entries(categoryIndex.categories)) {
+    let maxDoc = 0;
+    for (const doc of entry.docs) {
+      const s = cosineDense(queryDense, doc.denseVec);
+      if (s > maxDoc) maxDoc = s;
+    }
+    const centroidScore = entry.centroid ? cosineDense(queryDense, entry.centroid) : 0;
+    const score = maxDoc * 0.7 + centroidScore * 0.3;
+    rankedCategories.push({ category: cat, score });
+  }
+  rankedCategories.sort((a, b) => b.score - a.score);
+
+  const topCat = rankedCategories[0];
+  const secondCat = rankedCategories[1];
+  const margin = topCat && secondCat ? topCat.score - secondCat.score : 0;
+  const inferredCategory =
+    topCat && topCat.score >= 0.54 && margin >= 0.05 ? topCat.category : null;
+
+  let maxNear = 0;
+  for (const doc of categoryIndex.nearMe.docs) {
+    const s = cosineDense(queryDense, doc.denseVec);
+    if (s > maxNear) maxNear = s;
+  }
+  const nearCentroid = categoryIndex.nearMe.centroid
+    ? cosineDense(queryDense, categoryIndex.nearMe.centroid)
+    : 0;
+  const nearMeScore = maxNear * 0.75 + nearCentroid * 0.25;
+
+  return {
+    inferredCategory,
+    inferredCategoryScore: topCat ? Number(topCat.score.toFixed(3)) : 0,
+    inferredNearMe: nearMeScore >= 0.45,
+    inferredNearMeScore: Number(nearMeScore.toFixed(3)),
+  };
+}
+
+/**
+ * Couche Sémantique Hybride (MiniLM Subword + Squelette Phonétique + Centroïde + TF-IDF).
+ * Retourne l'intention la plus proche ainsi que la catégorie/proximité inférées sémantiquement.
  */
 export function matchSemanticIntent(text = "") {
   index ||= buildIndex();
@@ -59,15 +169,21 @@ export function matchSemanticIntent(text = "") {
   for (const doc of index.docs) {
     const sparseScore = cosineSparse(querySparse, vectorizeTfIdf(doc.tokens, index));
     const denseScore = cosineDense(queryDense, doc.denseVec);
-    const hybridScore = sparseScore * 0.65 + denseScore * 0.35;
+    const centroidVec = index.intentCentroids.get(doc.intent);
+    const centroidScore = centroidVec ? cosineDense(queryDense, centroidVec) : 0;
+    const hybridScore = denseScore * 0.5 + centroidScore * 0.15 + sparseScore * 0.35;
     if (hybridScore > best.score) {
       best = { intent: doc.intent, score: hybridScore, matchedPhrase: doc.phrase };
     }
   }
+
+  const semanticConstraints = matchSemanticConstraints(text);
+
   return {
     intent: best.intent,
     confidence: Number(best.score.toFixed(3)),
     matchedPhrase: best.matchedPhrase,
     source: "semantic_minilm",
+    ...semanticConstraints,
   };
 }

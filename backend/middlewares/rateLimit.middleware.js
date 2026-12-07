@@ -74,3 +74,10 @@ export const chatLimiter = createRateLimiter({
   max: 20,
   message: "Veuillez ralentir l'envoi de messages au chatbot.",
 });
+
+export const telemetryLimiter = createRateLimiter({
+  scope: "telemetry",
+  windowMs: 60 * 1000,
+  max: 60,
+  message: "Trop d'événements télémétrie envoyés. Veuillez patienter.",
+});

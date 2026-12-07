@@ -1,0 +1,80 @@
+{
+  "categories": {
+    "restaurant": [
+      "je veux manger un bon repas",
+      "ou diner ce soir un restaurant",
+      "j ai faim je cherche a manger",
+      "looking for a good restaurant for lunch or dinner",
+      "i am hungry where can i eat",
+      "ji3an nheb nekel haja behia",
+      "win najem nekel mekla bnina",
+      "blassa mte3 mekla w ftour w 3cha",
+      "ma klitch mel sbe7 nheb resto",
+      "جيعان نحب ناكل ماكلة بنينة",
+      "وين نجم نتعشى ولا نفطر"
+    ],
+    "cafe": [
+      "boire un cafe tranquille avec wifi",
+      "salon de the patisserie et cafe",
+      "looking for a cozy coffee shop to work",
+      "nheb na3mel 9ahwa calme b terrasse",
+      "blassa mte3 9ahwa w the",
+      "قهوة هادية فيها ويفي وتراس",
+      "نحب نشرب قهوة ونتكيف"
+    ],
+    "fun": [
+      "je m ennuie je veux m amuser",
+      "activite fun escape game bowling billard",
+      "envie de changer d air et s amuser entre amis",
+      "i am bored want something fun to do",
+      "faddit w nheb nbadel el jaw",
+      "win netfarhed w na3mel jaw m3a s7abi",
+      "nheb la3b w tafarhid w jaw",
+      "فديت نحب نبدل الجو ونتفرهد",
+      "ألعاب وترفيه وجو مع الأصحاب"
+    ],
+    "sport": [
+      "faire du sport padel foot salle de sport",
+      "karting fitness natation activite sportive",
+      "looking for a padel court or gym",
+      "nheb nal3ab padel wala koura",
+      "blassa mte3 sport w entrainement",
+      "ملعب بادل ولا كرة ولا قاعة رياضة"
+    ],
+    "outdoor": [
+      "balade en plein air parc jardin nature",
+      "sortie au bord de la mer plage corniche",
+      "outdoor park walk near the sea",
+      "nheb no5rej fil hwe el ndhif w parc",
+      "blassa fiha b7ar w tbi3a w jarda",
+      "خرجة في الهواء الطلق ولا منتزه ولا بحر"
+    ],
+    "wellness": [
+      "spa hammam massage detente bien etre",
+      "relaxing spa and wellness center",
+      "nheb hammam w massage w ra7a",
+      "حمام وسبا ومساج للراحة"
+    ],
+    "culture": [
+      "musee exposition galerie art theatre cinema",
+      "visite culturelle medina patrimoine",
+      "museum art gallery or cinema",
+      "nheb nemchi l cinema wala mathaf wala masra7",
+      "متحف ولا سينما ولا عرض ثقافي"
+    ]
+  },
+  "nearMe": [
+    "pres de moi",
+    "proche de moi",
+    "pas loin d ici",
+    "a cote de moi",
+    "dans les environs autour de moi",
+    "near me right now",
+    "close to my location",
+    "9riba meni",
+    "9rib meni",
+    "ba7dheya w mouch b3id",
+    "قريبة مني وما نبعدش برشا",
+    "قريب ليا توّا"
+  ]
+}

@@ -72,6 +72,9 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
   if (constraints.hasPromo && !skip.includes("promo")) {
     and.push({ "promotion.isPromo": true });
   }
+  if (constraints.hasEvent && !skip.includes("event")) {
+    and.push({ "events.0": { $exists: true } });
+  }
   if (!skip.includes("amenities")) {
     for (const amenity of constraints.amenities || []) and.push(amenityClause(amenity));
   }

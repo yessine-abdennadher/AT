@@ -1,6 +1,7 @@
 import * as adminService from "../services/admin.service.js";
 import { getReviewsForModeration, moderateReview } from "../services/activity-review.service.js";
 import { updatePartnerSubscription } from "../services/partner-subscription.service.js";
+import { extractUserTrainingPhrases } from "../services/chatbot/analytics/phraseExtractor.service.js";
 
 export const getReviewsForAdmin = async (req, res, next) => {
   try {
@@ -222,6 +223,21 @@ export const changeGlobalElectricityMode = async (req, res, next) => {
         ? "Mode Alerte Électricité activé à l'échelle de la plateforme ⚡💡"
         : "Mode Alerte Électricité désactivé (Mode normal)",
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Extraire les phrases utilisateurs anonymisées pour améliorer KharjaBot (Admin)
+// @route   GET /api/admin/chat/training-phrases
+// @access  Private (Admin)
+export const getChatTrainingPhrases = async (req, res, next) => {
+  try {
+    const days = Number.parseInt(req.query.days, 10) || 30;
+    const limit = Number.parseInt(req.query.limit, 10) || 50;
+    const hardOnly = req.query.hardOnly === "true";
+    const result = await extractUserTrainingPhrases({ days, limit, hardOnly });
+    res.json({ success: true, ...result });
   } catch (error) {
     next(error);
   }

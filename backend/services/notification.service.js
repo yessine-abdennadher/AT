@@ -322,10 +322,30 @@ export async function markAllNotificationsAsRead(userId = null, role = "user") {
 }
 
 /**
- * Supprime une notification.
+ * Supprime une notification après vérification du propriétaire.
  */
-export async function deleteNotification(notificationId) {
-  await Notification.findByIdAndDelete(notificationId);
+export async function deleteNotification(notificationId, userId, role = "user") {
+  const notif = await Notification.findById(notificationId);
+  if (!notif) {
+    const error = new Error("Notification introuvable.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const isAdmin = role === "admin";
+  if (notif.recipient) {
+    if (!isAdmin && String(notif.recipient) !== String(userId)) {
+      const error = new Error("Action non autorisée sur cette notification.");
+      error.statusCode = 403;
+      throw error;
+    }
+  } else if (!isAdmin) {
+    const error = new Error("Seul un administrateur peut supprimer une notification globale.");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  await notif.deleteOne();
   return { success: true };
 }
 

@@ -76,7 +76,6 @@ export function AuthModal() {
           method: 'POST',
           body: JSON.stringify({
             idToken: tokenResponse.access_token,
-            profile: googleProfile,
           }),
         });
         setIsSuccess(true);

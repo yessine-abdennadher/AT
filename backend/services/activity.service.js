@@ -100,8 +100,27 @@ const buildActivityCreationData = (data, userId, userRole) => ({
   coordinatesVerified: false,
 });
 
-const buildActivityUpdateData = (data) => {
-  const { isApproved: _ignoredApproval, createdBy: _ignoredOwner, coordinatesVerified: _ignoredCoordinateVerification, ...safeData } = data;
+const ALLOWED_ACTIVITY_UPDATE_FIELDS = new Set([
+  "name", "nameAr", "nameFr", "nameEn",
+  "category", "type", "city", "cityFr", "cityAr", "cityEn", "district",
+  "locationName", "locationNameFr", "locationNameAr", "locationNameEn", "address",
+  "description", "descriptionFr", "descriptionAr", "descriptionEn",
+  "price", "priceMin", "priceMax", "priceUnit", "currency",
+  "imageUrl", "image", "photos",
+  "phone", "whatsapp", "instagram", "tiktok", "website", "mapsUrl", "coordinates",
+  "openingHours", "isOpenNow", "hasAirConditioning",
+  "parkingAccess", "wifiQuality", "powerOutlets", "noiseLevel",
+  "familyFriendly", "kidsArea", "smokeFree", "sportsBroadcast", "liveMusic", "sportTypes",
+  "tags", "suitableFor", "menu", "highlight", "badgeFr",
+]);
+
+const buildActivityUpdateData = (data = {}) => {
+  const safeData = {};
+  for (const key of Object.keys(data)) {
+    if (ALLOWED_ACTIVITY_UPDATE_FIELDS.has(key) && data[key] !== undefined) {
+      safeData[key] = data[key];
+    }
+  }
   if (!safeData.imageUrl && safeData.image) {
     safeData.imageUrl = safeData.image;
   }

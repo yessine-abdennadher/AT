@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { Activity } from "../models/Activity.js";
 import { LoyaltyCard } from "../models/LoyaltyCard.js";
 import { User } from "../models/User.js";
@@ -50,9 +51,18 @@ export function verifyLoyaltyPin(program, submittedPin) {
     err.statusCode = 400;
     throw err;
   }
-  const expectedPin = String(program.cashierPin || "1234").trim();
+  const expectedPin = String(program.cashierPin || "").trim();
+  if (!expectedPin) {
+    const err = new Error("Le code PIN caisse n'est pas configuré pour cet établissement.");
+    err.statusCode = 400;
+    throw err;
+  }
   const actualPin = String(submittedPin || "").trim();
-  if (!actualPin || actualPin !== expectedPin) {
+  const expectedBuf = Buffer.from(expectedPin, "utf8");
+  const actualBuf = Buffer.from(actualPin, "utf8");
+  const isMatch =
+    actualBuf.length === expectedBuf.length && timingSafeEqual(actualBuf, expectedBuf);
+  if (!actualPin || !isMatch) {
     const err = new Error("Code PIN caisse incorrect.");
     err.statusCode = 403;
     throw err;

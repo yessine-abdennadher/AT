@@ -1,3 +1,5 @@
+import { LLM_CLASSIFIER_CONFIG } from "../config/llmClassifier.config.js";
+
 /**
  * Adaptateur secondaire de secours : Groq (Llama 3.3).
  * Retourne l'objet JSON brut renvoyé par le modèle, ou null en cas d'échec.
@@ -13,6 +15,7 @@ export async function callGroqClassifier({ prompt, apiKey, model, fetchImpl, sig
     body: JSON.stringify({
       model,
       temperature: 0,
+      max_tokens: LLM_CLASSIFIER_CONFIG.MAX_OUTPUT_TOKENS,
       response_format: { type: "json_object" },
       messages: [{ role: "user", content: prompt }],
     }),

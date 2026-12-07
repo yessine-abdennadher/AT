@@ -25,23 +25,34 @@ export async function classifyIntentWithLlm({
   const { supportedIntents } = loadFastPathCatalogs();
   const prompt = buildClassifierPrompt(text, [...supportedIntents]);
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const runWithTimeout = async (fn) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fn(controller.signal);
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 
   try {
     let raw = null;
     if (geminiKey) {
       const model = env.CHATBOT_GEMINI_INTENT_MODEL || LLM_CLASSIFIER_CONFIG.DEFAULT_GEMINI_MODEL;
-      raw = await callGeminiClassifier({ prompt, apiKey: geminiKey, model, fetchImpl, signal: controller.signal }).catch(() => null);
+      raw = await runWithTimeout((signal) =>
+        callGeminiClassifier({ prompt, apiKey: geminiKey, model, fetchImpl, signal })
+      );
     }
     if (!raw && groqKey) {
       const model = env.CHATBOT_GROQ_INTENT_MODEL || LLM_CLASSIFIER_CONFIG.DEFAULT_GROQ_MODEL;
-      raw = await callGroqClassifier({ prompt, apiKey: groqKey, model, fetchImpl, signal: controller.signal }).catch(() => null);
+      raw = await runWithTimeout((signal) =>
+        callGroqClassifier({ prompt, apiKey: groqKey, model, fetchImpl, signal })
+      );
     }
     return sanitizeClassifiedPayload(raw, supportedIntents);
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }

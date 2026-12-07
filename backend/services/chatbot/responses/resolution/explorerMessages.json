@@ -1,0 +1,32 @@
+{
+  "zoneAlternative": {
+    "fr": "Il n'y a pas encore d'adresse enregistrée directement à {zone}, mais voici les meilleures sorties juste à côté à Sfax !",
+    "derja": "Fammech blassa direct fi {zone} tawa, ama chouf hedhom fi Sfax ba7dhek !",
+    "ar": "لا توجد أماكن مسجلة في {zone} حالياً، لكن هذه أفضل الخروجات القريبة في صفاقس !",
+    "en": "No spots registered in {zone} yet, but here are the best nearby outings in Sfax!"
+  },
+  "categoryClarification": {
+    "fr": "Avec plaisir ! Tu cherches plutôt un café, un restaurant, une sortie plein air ou des loisirs ?",
+    "derja": "Marhba ! T7eb 9ahwa, restaurant, hwe ndhif wala jaw & loisirs ?",
+    "ar": "مرحباً! تحب قهوة، مطعم، هواء طلق ولا ألعاب وترفيه؟",
+    "en": "Sure! Are you looking for a cafe, restaurant, outdoors, or fun & leisure?"
+  },
+  "contradictionClarification": {
+    "fr": "Vos critères semblent contradictoires (par exemple : très calme pour discuter tranquillement tout en ayant de la musique forte, ou deux catégories opposées). Préférez-vous une ambiance musicale modérée ou un endroit vraiment calme ?",
+    "derja": "Les critères mte3ek متناقضين شوية (مثلا بلاصة هادئة برشا وموسيقى قوية في نفس الوقت). تفضل بلاصة هادئة بالحق والا جو وموسيقى خفيفة ؟",
+    "ar": "يبدو أن هناك تعارضاً في الاختيارات (مثل مكان هادئ جداً للحديث مع موسيقى قوية). هل تفضل أجواء موسيقية معتدلة أم مكاناً هادئاً تماماً؟",
+    "en": "Your preferences seem contradictory (e.g., very quiet to chat peacefully while having loud music, or conflicting categories). Do you prefer a moderate musical vibe or a truly quiet place?"
+  },
+  "otherZonePrompt": {
+    "fr": "Quelle zone souhaitez-vous explorer à Sfax ?",
+    "derja": "Ama zone t7eb tchoufha fi Sfax ?",
+    "ar": "أي منطقة تحب تكتشفها في صفاقس ؟",
+    "en": "Which area in Sfax would you like to explore?"
+  },
+  "selectionExplanation": {
+    "fr": "J'ai sélectionné {name} à {city} sur la base des données vérifiées : prix ({price}) et équipements ({amenities}), sans inventer d'avis clients.",
+    "derja": "Khtart {name} fi {city} 7asb el ma3loumet el mawthou9a : soum ({price}) w tajhizet ({amenities}), men ghir ma n2allef t9yimet.",
+    "ar": "اخترت {name} في {city} استناداً إلى معطياتنا الفعلية: السعر ({price}) والتجهيزات المتوفرة ({amenities})، دون الاعتماد على تقييمات غير موثقة.",
+    "en": "I selected {name} in {city} based on verified data: price ({price}) and features ({amenities}), without inventing customer reviews."
+  }
+}

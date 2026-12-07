@@ -15,7 +15,7 @@ const AMENITY_KEYWORDS = Object.freeze({
   music: ["musique", "music", "live music", "موسيقى", "موسيقي"],
 });
 
-const NEGATION_REGEX = /(?:sans|pas de|pas d|pas un simple|ni|eviter|avoid|without|no|not a|i don t want|dont want|we don t want|je ne veux pas|on ne veux pas|on ne veut pas|blech|balach|men ghir|men 8ir|ma n7ebch|ma nhebch|ma n7ebouch|ma nhebouch|بدون|بلاش|من غير|ما نحبش|ما نحبوش|منحبش|ما تكونش|لا اريد|تجنب)\s+([\p{L}\p{N}_]+(?:\s+[\p{L}\p{N}_]+){0,3})/gui;
+const NEGATION_REGEX = /(?:(?<![\p{L}\p{N}_])(?:sans|pas de|pas d|pas un simple|ni|eviter|avoid|without|no|not a|i don t want|dont want|we don t want|je ne veux pas|on ne veux pas|on ne veut pas|blech|balach|men ghir|men 8ir|ma n7ebch|ma nhebch|ma n7ebouch|ma nhebouch)|(?<![\p{L}\p{N}_])و?(?:بدون|بلاش|من غير|ما نحبش|ما نحبوش|منحبش|ما تكونش|لا اريد|تجنب))\s+([\p{L}\p{N}_]+(?:\s+[\p{L}\p{N}_]+){0,3})/gui;
 
 const BUDGET_AMOUNT_REGEX = /(?:budget|moins de|under|max|maximum|seulement|only|عندي|عنا|ميزانيه|ميزانية|بأقل من|باقل من|اقل من|يفوتش)?\s*(\d{1,4})\s*(?:dt|tnd|dinars?|dinar|دنانير|دينار|دينارا)/i;
 
@@ -376,6 +376,52 @@ function detectPromo(text) {
     "اوفر",
     "3ardh",
     "3roudhat",
+    "ta5fidh",
+    "takhfidh",
+    "takhfidhat",
+    "ta5fidhat",
+    "takhfid",
+    "fama promo",
+    "3andhom promo",
+    "promo tawa",
+  ]);
+}
+
+function detectEvent(text) {
+  return includesAny(text, [
+    "evenement",
+    "evenements",
+    "event",
+    "events",
+    "concert",
+    "concerts",
+    "spectacle",
+    "spectacles",
+    "tournoi",
+    "festival",
+    "animation",
+    "soiree live",
+    "live music",
+    "حفلة",
+    "حفله",
+    "حفلات",
+    "فعاليات",
+    "فعالية",
+    "فعاليه",
+    "تظاهرة",
+    "تظاهره",
+    "سهرة",
+    "سهره",
+    "سهرات",
+    "مهرجان",
+    "sehra",
+    "sehret",
+    "7afla",
+    "hafla",
+    "fama event",
+    "fama soiree",
+    "fama 7aja lyoum",
+    "fama haja el lila",
   ]);
 }
 
@@ -511,12 +557,10 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
   const budgetLevel = detectBudget(text, maxBudget);
   const nearMe = detectNearMe(text);
   const hasPromo = detectPromo(text);
+  const hasEvent = detectEvent(text);
   const contradiction = detectConstraintContradictions(text);
 
   const categories = [...rawCategories];
-  if (group === "couple" && !categories.includes("couple")) {
-    if (!categories.length) categories.push("couple");
-  }
   if (mood === "boredom_relief" && !categories.length) {
     categories.push("fun");
   }
@@ -536,6 +580,7 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
     group,
     mood,
     hasPromo,
+    hasEvent,
     isEvening,
     amenities,
     excluded,
@@ -556,6 +601,7 @@ export function hasAnyConstraint(constraints = {}) {
     constraints.group ||
     constraints.mood ||
     constraints.hasPromo ||
+    constraints.hasEvent ||
     constraints.isEvening ||
     constraints.amenities?.length ||
     constraints.excluded?.amenities?.length ||

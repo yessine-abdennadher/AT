@@ -57,8 +57,10 @@ export const markAllRead = async (req, res, next) => {
 
 export const deleteNotif = async (req, res, next) => {
   try {
+    const userId = req.user?._id || req.user?.id || null;
+    const role = req.user?.role || "user";
     const { id } = req.params;
-    await deleteNotification(id);
+    await deleteNotification(id, userId, role);
 
     res.json({
       success: true,

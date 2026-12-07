@@ -19,6 +19,7 @@ import loyaltyRoutes from "./routes/loyalty.routes.js";
 import partnerRoutes from "./routes/partner.routes.js";
 import { parseAllowedOrigins, parseTrustProxyHops } from "./config/runtimeConfig.js";
 import { cookieCsrfGuard } from "./middlewares/cookieCsrf.middleware.js";
+import { noSqlSanitize } from "./middlewares/sanitize.middleware.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -40,6 +41,7 @@ export const createApp = ({ connectionState = mongoose.connection, env = process
   app.use(cookieCsrfGuard);
   app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+  app.use(noSqlSanitize);
   app.use("/uploads", express.static(path.join(__dirname, "uploads")));
   if (env.NODE_ENV !== "production") app.use(morgan("dev"));
 

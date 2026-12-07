@@ -76,3 +76,9 @@ powershell.bat
 graphify-out/
 .claude/
 .system_generated/
+
+# Google OAuth credentials (never commit)
+client_secret*.json
+
+# Chatbot benchmark generated reports
+backend/services/chatbot/benchmarks/reports/

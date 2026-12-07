@@ -1,7 +1,7 @@
 import { stripDiacritics } from "../../shared/textUtils.js";
 
 const DEFAULT_MODEL_ID = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
-const VECTOR_DIM = 128;
+const VECTOR_DIM = 192;
 
 let extractorPromise = null;
 let onnxUnavailable = false;
@@ -39,7 +39,18 @@ function fnv1aHash(str) {
 }
 
 /**
- * Embedder subword/char-ngram (architecture de hachage type FastText/MiniLM léger)
+ * Extrait un squelette consonantique / phonétique pour rapprocher les variantes Arabizi
+ * (ex: "faddit"/"fdit", "nbaddel"/"nbdl", "ji3ann"/"ji3an", "jaw"/"jww").
+ */
+function toConsonantSkeleton(word = "") {
+  const collapsed = word.replace(/(.)\1+/gu, "$1");
+  if (!/[a-z]/i.test(collapsed)) return collapsed;
+  if (collapsed.length <= 2) return collapsed;
+  return collapsed[0] + collapsed.slice(1).replace(/[aeiouy]/gi, "");
+}
+
+/**
+ * Embedder subword/char-ngram + squelette phonétique Arabizi
  * produisant un vecteur dense normalisé L2 de dimension fixe.
  */
 export function computeSubwordEmbedding(rawText = "") {
@@ -58,6 +69,20 @@ export function computeSubwordEmbedding(rawText = "") {
         const ngram = padded.slice(i, i + n);
         const idx = fnv1aHash(ngram) % VECTOR_DIM;
         vec[idx] += 0.75;
+      }
+    }
+
+    const skel = toConsonantSkeleton(word);
+    if (skel.length >= 2) {
+      const skelIdx = fnv1aHash(`s:${skel}`) % VECTOR_DIM;
+      vec[skelIdx] += 1.35;
+
+      const skelPadded = `<${skel}>`;
+      for (let n = 2; n <= 3; n += 1) {
+        for (let i = 0; i <= skelPadded.length - n; i += 1) {
+          const idx = fnv1aHash(`sn:${skelPadded.slice(i, i + n)}`) % VECTOR_DIM;
+          vec[idx] += 0.5;
+        }
       }
     }
   }
