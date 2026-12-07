@@ -175,7 +175,6 @@ export function createChatMainGateway({
         miniLmIntent: semantic?.intent || null,
         usedLlm: Boolean(needsLlmIntent && llmClassification?.intent),
         llmModel: llmClassification?.model || null,
-        llmModel: needsLlmIntent ? (process.env.GROQ_API_KEY ? "groq-llama-3.3" : "gemini-2.5-flash") : null,
         llmIntent: llmClassification?.intent || null,
         extractedConstraints: understanding.constraints,
       },
