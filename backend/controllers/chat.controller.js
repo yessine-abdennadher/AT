@@ -19,3 +19,4 @@ const chatController = createChatController();
 export const getOrCreateSession = chatController.getOrCreateSession;
 export const sendMessage = chatController.sendMessage;
 export const getHistory = chatController.getHistory;
+export const submitFeedback = chatController.submitFeedback;

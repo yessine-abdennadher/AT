@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Calendar, Compass, MapPin, Navigation, Send, Star, Tag } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ApiError, apiRequest } from '../../services/apiClient';

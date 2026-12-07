@@ -516,8 +516,8 @@ async function handleActivePlanFollowUp({ understanding, state, ctx }) {
   const norm = stripDiacritics(understanding.normalizedText || "");
   const steps = state.plan?.steps || [];
 
-  // 1. Remplacement de la première activité (Scénario 24 Tour 9)
-  if (includesAny(norm, ["remplace la premiere activite", "remplacer la premiere", "بدل النشاط الاول"])) {
+  // 1. Remplacement de la première activité (FR/Derja/AR)
+  if (includesAny(norm, ["remplace la premiere activite", "remplacer la premiere", "baddel el", "changer le", "بدل النشاط الاول", "بدل الخطوه"])) {
     const step0 = steps[0] || { category: "outdoor" };
     const { activities } = await findChatRecommendations({
       repository: ctx.repository,
@@ -600,15 +600,21 @@ export async function runExplorerTurn({ understanding, state, repository, compos
   const ctx = { repository, compose, hasGps: Boolean(hasGps), userCoords };
   const norm = stripDiacritics(understanding.normalizedText || "");
 
-  // Gestion des opérations directes sur un plan actif (Scénario 24 Tours 9 à 12)
+  // Gestion des opérations directes sur un plan actif (FR/Derja/AR/EN)
   if (
     state.plan?.status === "in_progress" &&
     includesAny(norm, [
       "remplace la premiere activite",
+      "remplacer la premiere",
+      "baddel el",
+      "changer le",
       "garde les autres activites",
       "respecte toujours notre budget",
       "resume moi le programme final",
       "resume-moi le programme final",
+      "programme final",
+      "budget total",
+      "ملخص البرنامج",
     ])
   ) {
     return handleActivePlanFollowUp({ understanding, state, ctx });

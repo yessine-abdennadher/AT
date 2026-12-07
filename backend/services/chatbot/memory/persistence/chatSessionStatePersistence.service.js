@@ -117,7 +117,9 @@ export function createInMemoryStateStore({ maxSessions = 5000, ttlMs = 6 * 60 * 
  * Store persistant MongoDB (sur `ChatSession.workflowState`) avec repli automatique en mémoire
  * lorsque Mongoose n'est pas connecté (tests unitaires / mode hors-ligne).
  */
-export function createMongoStateStore({ fallbackStore = createInMemoryStateStore() } = {}) {
+export function createMongoStateStore({
+  fallbackStore = createInMemoryStateStore({ maxSessions: 500, ttlMs: 15 * 60 * 1000 }),
+} = {}) {
   return {
     get: async (sessionId) => {
       if (mongoose.connection?.readyState === 1 && sessionId) {

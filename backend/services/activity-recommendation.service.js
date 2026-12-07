@@ -197,11 +197,11 @@ export const buildRecommendationQuery = (filters = {}) => {
 
   if (filters.strictMode && Array.isArray(filters.amenities) && filters.amenities.length) {
     for (const am of filters.amenities) {
-      if (am === "wifi") strictAnd.push({ $or: [{ wifiQuality: { $in: ["basic", "fast"] } }, { amenities: /wifi/i }] });
+      if (am === "wifi") strictAnd.push({ $or: [{ wifiQuality: { $in: ["fair", "good", "excellent"] } }, { amenities: /wifi/i }] });
       else if (am === "climatisation") strictAnd.push({ $or: [{ hasAirConditioning: true }, { amenities: /clim/i }] });
       else if (am === "power_backup") strictAnd.push({ $or: [{ hasPowerBackup: true }, { amenities: /backup|electrog/i }] });
-      else if (am === "parking") strictAnd.push({ $or: [{ parkingAccess: { $in: ["street", "private"] } }, { amenities: /parking/i }] });
-      else if (am === "calme") strictAnd.push({ $or: [{ noiseLevel: "quiet" }, { amenities: /calme/i }] });
+      else if (am === "parking") strictAnd.push({ $or: [{ parkingAccess: { $in: ["easy", "limited"] } }, { amenities: /parking/i }] });
+      else if (am === "calme") strictAnd.push({ $or: [{ noiseLevel: "low" }, { amenities: /calme/i }] });
       else if (am === "music") strictAnd.push({ $or: [{ liveMusic: true }, { amenities: /musi/i }] });
       else strictAnd.push({ amenities: new RegExp(escapeRegex(String(am).replace(/_/g, " ")), "i") });
     }

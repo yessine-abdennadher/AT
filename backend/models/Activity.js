@@ -119,6 +119,10 @@ const activitySchema = new mongoose.Schema(
     liveMusic: { type: Boolean },
     sportTypes: { type: [String] },
     tiktok: { type: String, trim: true },
+    geoPoint: {
+      type: { type: String, enum: ["Point"], default: "Point" },
+      coordinates: { type: [Number], default: undefined },
+    },
     currency: {
       type: String,
       default: "TND",
@@ -341,5 +345,18 @@ activitySchema.index({
   locationName: "text",
   tags: "text",
 });
+
+activitySchema.pre("save", function syncGeoPoint(next) {
+  const lat = Number(this.coordinates?.latitude);
+  const lng = Number(this.coordinates?.longitude);
+  if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+    this.geoPoint = { type: "Point", coordinates: [lng, lat] };
+  }
+  next();
+});
+
+activitySchema.index({ geoPoint: "2dsphere" });
+activitySchema.index({ isApproved: 1, city: 1, category: 1, rating: -1 });
+activitySchema.index({ isApproved: 1, "promotion.isPromo": 1 });
 
 export const Activity = mongoose.model("Activity", activitySchema);

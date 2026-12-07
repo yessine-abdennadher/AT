@@ -78,7 +78,7 @@ export function createChatMainGateway({
       llmClassification,
       memory,
     });
-    if (PARTNER_INTENTS.has(understanding.intent)) {
+    if (PARTNER_INTENTS.has(understanding.intent) && userContext.role !== "partner" && userContext.role !== "admin") {
       understanding = { ...understanding, intent: "HELP_GENERAL" };
     }
 
