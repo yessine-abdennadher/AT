@@ -60,7 +60,13 @@ export function createChatMainGateway({
       (!semantic.intent || semantic.confidence < SEMANTIC_THRESHOLDS.MEDIUM_CONFIDENCE);
 
     const llmClassification = needsLlmIntent
-      ? await llmIntentClassifier({ text: normalized.originalText || text })
+      ? await llmIntentClassifier({
+          text: normalized.originalText || text,
+          context: {
+            activeCity: memory.constraints?.city || null,
+            pendingField: memory.pendingQuestion?.field || null,
+          },
+        })
       : null;
 
     let understanding = arbitrateUnderstanding({
@@ -164,10 +170,11 @@ export function createChatMainGateway({
         confidence: understanding.confidence,
         language: understanding.language,
         isAradarja: Boolean(normalized.isAradarja),
-        usedMiniLm: Boolean(semantic?.intent && semantic.confidence >= SEMANTIC_THRESHOLDS.LOW_CONFIDENCE),
+        usedMiniLm: Boolean(semantic?.intent && semantic.confidence >= SEMANTIC_THRESHOLDS.FALLBACK_THRESHOLD),
         miniLmScore: semantic?.confidence ? Number(semantic.confidence.toFixed(3)) : 0,
         miniLmIntent: semantic?.intent || null,
         usedLlm: Boolean(needsLlmIntent && llmClassification?.intent),
+        llmModel: llmClassification?.model || null,
         llmModel: needsLlmIntent ? (process.env.GROQ_API_KEY ? "groq-llama-3.3" : "gemini-2.5-flash") : null,
         llmIntent: llmClassification?.intent || null,
         extractedConstraints: understanding.constraints,

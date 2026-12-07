@@ -1,7 +1,7 @@
 import { stripDiacritics } from "../../shared/textUtils.js";
 
 const DEFAULT_MODEL_ID = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
-const VECTOR_DIM = 192;
+const VECTOR_DIM = 512;
 
 let extractorPromise = null;
 let onnxUnavailable = false;
@@ -19,7 +19,7 @@ async function loadMiniLmPipeline(env = process.env) {
     try {
       const transformers = await import("@huggingface/transformers");
       const modelId = env.CHATBOT_MINILM_MODEL || DEFAULT_MODEL_ID;
-      return await transformers.pipeline("feature-extraction", modelId, { quantized: true });
+      return await transformers.pipeline("feature-extraction", modelId, { dtype: "q8" });
     } catch {
       onnxUnavailable = true;
       return null;
@@ -49,9 +49,15 @@ function toConsonantSkeleton(word = "") {
   return collapsed[0] + collapsed.slice(1).replace(/[aeiouy]/gi, "");
 }
 
+function addSignedFeature(vec, key, weight) {
+  const idx = fnv1aHash(key) % VECTOR_DIM;
+  const sign = fnv1aHash(`s:${key}`) & 1 ? 1 : -1;
+  vec[idx] += sign * weight;
+}
+
 /**
  * Embedder subword/char-ngram + squelette phonétique Arabizi
- * produisant un vecteur dense normalisé L2 de dimension fixe.
+ * produisant un vecteur dense normalisé L2 de dimension fixe (hachage signé ±1).
  */
 export function computeSubwordEmbedding(rawText = "") {
   const vec = new Float32Array(VECTOR_DIM);
@@ -60,28 +66,23 @@ export function computeSubwordEmbedding(rawText = "") {
 
   const words = cleaned.split(/[^\p{L}\p{N}_]+/u).filter(Boolean);
   for (const word of words) {
-    const wordIdx = fnv1aHash(`w:${word}`) % VECTOR_DIM;
-    vec[wordIdx] += 2.0;
+    addSignedFeature(vec, `w:${word}`, 2.0);
 
     const padded = `<${word}>`;
     for (let n = 3; n <= 4; n += 1) {
       for (let i = 0; i <= padded.length - n; i += 1) {
-        const ngram = padded.slice(i, i + n);
-        const idx = fnv1aHash(ngram) % VECTOR_DIM;
-        vec[idx] += 0.75;
+        addSignedFeature(vec, padded.slice(i, i + n), 0.75);
       }
     }
 
     const skel = toConsonantSkeleton(word);
     if (skel.length >= 2) {
-      const skelIdx = fnv1aHash(`s:${skel}`) % VECTOR_DIM;
-      vec[skelIdx] += 1.35;
+      addSignedFeature(vec, `sk:${skel}`, 1.35);
 
       const skelPadded = `<${skel}>`;
       for (let n = 2; n <= 3; n += 1) {
         for (let i = 0; i <= skelPadded.length - n; i += 1) {
-          const idx = fnv1aHash(`sn:${skelPadded.slice(i, i + n)}`) % VECTOR_DIM;
-          vec[idx] += 0.5;
+          addSignedFeature(vec, `sn:${skelPadded.slice(i, i + n)}`, 0.5);
         }
       }
     }
