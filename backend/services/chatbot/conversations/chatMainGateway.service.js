@@ -197,7 +197,7 @@ export function createChatMainGateway({
     ]);
 
     const result = await runExplorerTurn({
-      understanding,
+      understanding: { ...understanding, originalText: text },
       state,
       repository,
       compose: { ...compose, electricityAlertActive },
