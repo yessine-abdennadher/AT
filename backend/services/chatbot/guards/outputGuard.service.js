@@ -39,7 +39,7 @@ export function outputGuard(message, { activities = [], role = "explorer" } = {}
 
   return {
     ...message,
-    text: halluc.text.trim(),
+    text: halluc.text.trim().slice(0, 3500),
     metadata: {
       ...message.metadata,
       guardFlags: flags,

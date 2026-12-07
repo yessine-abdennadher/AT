@@ -14,6 +14,9 @@ export const createChatSessionController = ({ sessionStore }) => ({
         if (!hasValidCapability(body.sessionId, sessionToken)) return notFound(res);
         const session = await sessionStore.getChatSession(body.sessionId, sessionToken);
         if (!session) return notFound(res);
+        if (session.userId && String(session.userId) !== String(req.user?.id || "")) {
+          return notFound(res);
+        }
         const latestMsg = session.messages?.[session.messages.length - 1];
         return res.json({
           success: true,

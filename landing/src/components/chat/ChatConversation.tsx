@@ -252,20 +252,28 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
     try {
       const current = await ensureSession(Boolean(activeCoords));
       const idemKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      const response = await apiRequest<{ reply?: BackendChatMessage }>('/chat/send', {
-        method: 'POST',
-        headers: {
-          'X-Chat-Session-Token': current.sessionToken,
-          'Idempotency-Key': idemKey,
-        },
-        body: JSON.stringify({
-          sessionId: current.sessionId,
-          text,
-          lang: language,
-          hasGps: Boolean(activeCoords),
-          coords: activeCoords,
-        }),
-      });
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 18000);
+      let response: { reply?: BackendChatMessage };
+      try {
+        response = await apiRequest<{ reply?: BackendChatMessage }>('/chat/send', {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'X-Chat-Session-Token': current.sessionToken,
+            'Idempotency-Key': idemKey,
+          },
+          body: JSON.stringify({
+            sessionId: current.sessionId,
+            text,
+            lang: language,
+            hasGps: Boolean(activeCoords),
+            coords: activeCoords,
+          }),
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
       if (!response.reply?.text) throw new Error(t('assistant.error'));
       saveSessionToHistory(current, text.slice(0, 64));
       setMessages((items) => [

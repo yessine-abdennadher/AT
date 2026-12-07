@@ -19,6 +19,9 @@ export const createChatFeedbackController = ({ sessionStore, FeedbackModel } = {
       if (sessionStore) {
         const session = await sessionStore.getChatSession(sessionId, sessionToken);
         if (!session) return notFound(res);
+        if (session.userId && String(session.userId) !== String(req.user?.id || "")) {
+          return notFound(res);
+        }
         if (Array.isArray(session.messages) && session.messages.length > 0) {
           const matched = session.messages.find(
             (m) => String(m?._id || "") === String(messageId) || String(m?.id || "") === String(messageId)

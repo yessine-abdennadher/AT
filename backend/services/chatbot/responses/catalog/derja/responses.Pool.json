@@ -52,7 +52,7 @@
   "DISCOVER_COUPLE": [
     { "id": "couple_dj_1", "text": "Kharja romantique en couple ? Chouf hedhom a7la blayes calme w cadre romantique :" },
     { "id": "couple_dj_2", "text": "En couple ? Haw a7la blayes cozy w calme pour un bon moment à deux :" },
-    { "id": "couple_dj_3", "text": "Sortie romantique en amoureux ? Haw a7la adresses fi Sfax :" }
+    { "id": "couple_dj_3", "text": "Sortie romantique en amoureux ? Haw a7la adresses :" }
   ],
   "DISCOVER_COLD_WEATHER": [
     { "id": "cold_dj_1", "text": "El ta9s berd el youm ? Haw a7la blayes cozy, defyin w jawhom behi :" },

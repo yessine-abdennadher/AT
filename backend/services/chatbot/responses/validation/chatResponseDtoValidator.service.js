@@ -1,4 +1,4 @@
-const TEXT_LIMIT = 1000;
+const TEXT_LIMIT = 3500;
 const SUGGESTION_LIMIT = 6;
 const SUGGESTION_LENGTH = 40;
 
