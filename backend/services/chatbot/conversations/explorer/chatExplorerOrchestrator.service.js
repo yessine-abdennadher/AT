@@ -377,10 +377,9 @@ async function handleDiscover({ understanding, state, ctx }) {
   }
 
   next = clearPendingQuestion(next);
-  next = rememberShownActivities(next, activities.map(idOf));
+  next = rememberShownActivities(next, activities);
   next = {
     ...next,
-    lastResults: activities.map((a) => ({ id: idOf(a), name: a.name || a.title })),
     focusedActivityId: idOf(activities[0]),
   };
   next = transitionStatus(next, understanding.intent === "REFINE_CRITERIA" ? "REFINING" : "RECOMMENDING");
@@ -1154,10 +1153,9 @@ async function handleSurpriseMe({ understanding, state, ctx }) {
     return handleDiscover({ understanding, state, ctx });
   }
 
-  next = rememberShownActivities(next, [idOf(gem)]);
+  next = rememberShownActivities(next, [gem]);
   next = {
     ...next,
-    lastResults: [{ id: idOf(gem), name: gem.name || gem.title }],
     focusedActivityId: idOf(gem),
   };
 

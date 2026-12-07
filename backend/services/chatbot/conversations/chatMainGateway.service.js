@@ -87,7 +87,7 @@ export function createChatMainGateway({
       ? await llmIntentClassifier({
           text: normalized.originalText || text,
           context: {
-            activeCity: memory.constraints?.city || null,
+            activeCity: memory.activeConstraints?.city || null,
             pendingField: memory.pendingQuestion?.field || null,
           },
         })
@@ -180,7 +180,7 @@ export function createChatMainGateway({
       !understanding.constraints?.city &&
       (userContext.userCity || state.activeConstraints?.city)
     ) {
-      const activeCity = userContext.userCity || state.activeConstraints?.city || null;
+      const activeCity = state.activeConstraints?.city || userContext.userCity || null;
       if (activeCity) {
         understanding = {
           ...understanding,

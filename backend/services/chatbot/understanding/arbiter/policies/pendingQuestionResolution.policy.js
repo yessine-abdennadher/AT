@@ -1,6 +1,6 @@
 /**
  * Politique de résolution prioritaire d'une question de clarification (pendingQuestion).
- * Si le bot attendait une ville / catégorie / budget et que l'utilisateur y répond,
+ * Si le bot attendait une ville / zone / catégorie / budget et que l'utilisateur y répond,
  * on renvoie un patch d'arbitrage `REFINE_CRITERIA` ; sinon `null`.
  */
 export function resolvePendingQuestion({ memory = {}, classification, normalized }) {
@@ -13,9 +13,24 @@ export function resolvePendingQuestion({ memory = {}, classification, normalized
     const city = classification.constraints.city || normalized.detectedCities[0];
     return { ...base, constraints: { ...classification.constraints, city, cities: [city] } };
   }
+  if (field === "zone" && (classification.constraints.neighborhood || normalized.detectedNeighborhoods?.length)) {
+    const neighborhood = classification.constraints.neighborhood || normalized.detectedNeighborhoods[0];
+    return {
+      ...base,
+      constraints: {
+        ...classification.constraints,
+        neighborhood,
+        neighborhoods: [neighborhood],
+      },
+    };
+  }
   if (field === "category" && classification.constraints.category) return base;
-  if (field === "budgetLevel" && classification.constraints.budgetLevel) return base;
+  if (
+    field === "budgetLevel" &&
+    (classification.constraints.budgetLevel || Number.isFinite(classification.constraints.maxBudget))
+  ) {
+    return base;
+  }
 
   return null;
 }
-

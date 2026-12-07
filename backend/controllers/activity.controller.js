@@ -1,4 +1,5 @@
 import * as activityService from "../services/activity.service.js";
+import { invalidateUserPreferenceProfile } from "../services/chatbot/capabilities/personalization/userPreferenceProfile.service.js";
 
 // @desc    Obtenir la liste de toutes les activités
 // @route   GET /api/activities
@@ -128,6 +129,7 @@ export const getRecommendations = async (req, res, next) => {
 export const toggleFavorite = async (req, res, next) => {
   try {
     const result = await activityService.toggleActivityFavorite(req.params.id, req.user.id);
+    invalidateUserPreferenceProfile(req.user.id);
     res.json({
       success: true,
       isFavorite: result.isFavorite,

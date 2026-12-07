@@ -1,22 +1,92 @@
 [
   {
+    "name": "01 - Ajout d'equipement en gardant ville et categorie",
     "turn1": { "city": "La Marsa", "categories": ["cafe"], "amenities": ["wifi"] },
     "turn2": { "amenities": ["climatisation"] },
-    "expectedAfterTurn2": {
-      "city": "La Marsa",
-      "category": "cafe",
-      "amenities": ["wifi", "climatisation"]
-    }
+    "expectedAfterTurn2": { "city": "La Marsa", "category": "cafe", "amenities": ["wifi", "climatisation"] }
   },
   {
+    "name": "02 - Changement de ville + exclusion annule equipement precedent",
     "turn1": { "city": "La Marsa", "categories": ["cafe"], "amenities": ["wifi"] },
     "turn2": { "city": "Sousse", "amenities": ["terrasse"], "excluded": { "amenities": ["wifi"] } },
-    "expectedAfterTurn2": {
-      "city": "Sousse",
-      "category": "cafe",
-      "amenities": ["terrasse"],
-      "excludedAmenities": ["wifi"]
-    }
+    "expectedAfterTurn2": { "city": "Sousse", "category": "cafe", "amenities": ["terrasse"], "excludedAmenities": ["wifi"] }
+  },
+  {
+    "name": "03 - Conservation sportType",
+    "turn1": { "city": "Sfax", "categories": ["sport"], "sportType": "padel" },
+    "turn2": { "amenities": ["parking"] },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "sport", "sportType": "padel", "amenities": ["parking"] }
+  },
+  {
+    "name": "04 - Conservation dishQuery",
+    "turn1": { "city": "Tunis", "categories": ["restaurant"], "dishQuery": "couscous" },
+    "turn2": { "maxBudget": 30 },
+    "expectedAfterTurn2": { "city": "Tunis", "category": "restaurant", "dishQuery": "couscous", "maxBudget": 30, "budgetLevel": "low" }
+  },
+  {
+    "name": "05 - Conservation hasLoyalty",
+    "turn1": { "city": "Sfax", "categories": ["cafe"], "hasLoyalty": true },
+    "turn2": { "amenities": ["wifi"] },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "cafe", "hasLoyalty": true, "amenities": ["wifi"] }
+  },
+  {
+    "name": "06 - Conservation districtSlug",
+    "turn1": { "city": "Sfax", "neighborhood": "Gremda", "neighborhoods": ["Gremda"], "districtSlug": "gremda", "categories": ["cafe"] },
+    "turn2": { "amenities": ["calme"] },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "cafe", "neighborhood": "Gremda", "districtSlug": "gremda", "amenities": ["calme"] }
+  },
+  {
+    "name": "07 - Conservation maxDurationMinutes",
+    "turn1": { "city": "Tunis", "categories": ["fun"], "maxDurationMinutes": 45 },
+    "turn2": { "amenities": ["climatisation"] },
+    "expectedAfterTurn2": { "city": "Tunis", "category": "fun", "maxDurationMinutes": 45, "amenities": ["climatisation"] }
+  },
+  {
+    "name": "08 - Topic shift restaurant promo -> cafe calme reset hasPromo",
+    "turn1": { "city": "Sfax", "categories": ["restaurant"], "hasPromo": true },
+    "turn2": { "categories": ["cafe"], "amenities": ["calme", "wifi"] },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "cafe", "hasPromo": false, "amenities": ["calme", "wifi"] }
+  },
+  {
+    "name": "09 - Topic shift event today -> sport reset hasEvent et eventDateScope",
+    "turn1": { "city": "Tunis", "hasEvent": true, "eventDateScope": "today" },
+    "turn2": { "categories": ["sport"], "sportType": "padel" },
+    "expectedAfterTurn2": { "city": "Tunis", "category": "sport", "sportType": "padel", "hasEvent": false, "eventDateScope": null }
+  },
+  {
+    "name": "10 - Passage petit budget (20 DT) vers budgetLevel high efface maxBudget",
+    "turn1": { "city": "Tunis", "categories": ["restaurant"], "maxBudget": 20 },
+    "turn2": { "budgetLevel": "high" },
+    "expectedAfterTurn2": { "city": "Tunis", "category": "restaurant", "maxBudget": null, "budgetLevel": "high", "amenities": [] }
+  },
+  {
+    "name": "11 - Seuil budget low coherent a 35 DT",
+    "turn1": { "city": "Sfax", "categories": ["restaurant"] },
+    "turn2": { "budgetLevel": "low" },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "restaurant", "budgetLevel": "low", "budgetMax": 35, "amenities": [] }
+  },
+  {
+    "name": "12 - Changement de ville Tunis (La Marsa) vers Sfax reinitialise le quartier",
+    "turn1": { "city": "Tunis", "neighborhood": "La Marsa", "neighborhoods": ["La Marsa"], "districtSlug": "la-marsa", "categories": ["cafe"] },
+    "turn2": { "city": "Sfax" },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "cafe", "neighborhood": null, "districtSlug": null, "amenities": [] }
+  },
+  {
+    "name": "13 - Changement de quartier Gremda vers Chihia remplace sans cumuler",
+    "turn1": { "city": "Sfax", "neighborhood": "Gremda", "neighborhoods": ["Gremda"], "categories": ["cafe"] },
+    "turn2": { "neighborhood": "Chihia", "neighborhoods": ["Chihia"] },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "cafe", "neighborhood": "Chihia", "neighborhoods": ["Chihia"], "amenities": [] }
+  },
+  {
+    "name": "14 - Reinitialisation explicite via _resetFields",
+    "turn1": { "city": "Sfax", "categories": ["cafe"], "hasPromo": true, "amenities": ["wifi"] },
+    "turn2": { "_resetFields": ["hasPromo", "amenities"] },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "cafe", "hasPromo": false, "amenities": [] }
+  },
+  {
+    "name": "15 - Transition couple remplace friends",
+    "turn1": { "city": "Tunis", "categories": ["friends", "restaurant"], "group": "friends" },
+    "turn2": { "group": "couple" },
+    "expectedAfterTurn2": { "city": "Tunis", "category": "restaurant", "group": "couple", "amenities": [] }
   }
 ]
-

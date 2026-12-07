@@ -3,6 +3,24 @@ import { isOpenNow } from "../recommendations/activityRanker.service.js";
 
 const profileCache = new Map();
 const PROFILE_TTL_MS = 60_000;
+const MAX_PROFILE_CACHE = 1000;
+
+function pruneProfileCache() {
+  const now = Date.now();
+  for (const [k, entry] of profileCache) {
+    if (now >= entry.expiresAt) profileCache.delete(k);
+  }
+  while (profileCache.size >= MAX_PROFILE_CACHE) {
+    const oldestKey = profileCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    profileCache.delete(oldestKey);
+  }
+}
+
+export function invalidateUserPreferenceProfile(userId) {
+  if (!userId) return;
+  profileCache.delete(String(userId));
+}
 
 export async function loadUserPreferenceProfile(userId, { repository = createMongoUserPreferenceRepository() } = {}) {
   if (!userId || !repository.isConnected?.()) return null;
@@ -29,6 +47,7 @@ export async function loadUserPreferenceProfile(userId, { repository = createMon
     if (!preferredCities.length && user.city) preferredCities.push(user.city);
 
     const value = { favoriteIds, preferredCategories, preferredCities };
+    pruneProfileCache();
     profileCache.set(key, { value, expiresAt: Date.now() + PROFILE_TTL_MS });
     return value;
   } catch {
