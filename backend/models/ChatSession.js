@@ -44,8 +44,12 @@ const chatSessionSchema = new mongoose.Schema(
     },
     roleContext: {
       type: String,
-      enum: ["rh", "manager", "collaborateur", "anonyme"],
+      enum: ["explorer", "partner", "admin", "anonyme"],
       default: "anonyme",
+    },
+    workflowState: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
     },
     messages: [messageSchema],
     isArchived: {
@@ -59,5 +63,8 @@ const chatSessionSchema = new mongoose.Schema(
     toObject: { transform: (_doc, ret) => { delete ret.sessionTokenHash; return ret; } },
   }
 );
+
+chatSessionSchema.index({ userId: 1 });
+chatSessionSchema.index({ updatedAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 60 });
 
 export const ChatSession = mongoose.model("ChatSession", chatSessionSchema);

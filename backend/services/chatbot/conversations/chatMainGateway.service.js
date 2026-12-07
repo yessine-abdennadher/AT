@@ -9,7 +9,7 @@ import { createInitialState, normalizeState } from "../memory/conversation/chatW
 import { projectMemoryFrame } from "../memory/conversation/chatMemoryFrameProjector.service.js";
 import { appendTurn } from "../memory/conversation/chatConversationHistory.service.js";
 import { recordResponseUsage } from "../memory/recommendations/chatResponseUsageMemory.service.js";
-import { createInMemoryStateStore } from "../memory/persistence/chatSessionStatePersistence.service.js";
+import { createMongoStateStore } from "../memory/persistence/chatSessionStatePersistence.service.js";
 import { withTurnLock } from "../memory/persistence/chatSessionTurnLock.service.js";
 import { createMongoActivityRepository } from "../capabilities/recommendations/activityRepository.mongo.js";
 import { evaluateChatSafety } from "../capabilities/safety/chatSafety.service.js";
@@ -27,7 +27,7 @@ const PARTNER_INTENTS = new Set(["PARTNER_MANAGE_ACTIVITY", "PARTNER_HOURS_HELP"
  */
 export function createChatMainGateway({
   repository = createMongoActivityRepository(),
-  stateStore = createInMemoryStateStore(),
+  stateStore = createMongoStateStore(),
   llmIntentClassifier = classifyIntentWithLlm,
   compose = {},
 } = {}) {
