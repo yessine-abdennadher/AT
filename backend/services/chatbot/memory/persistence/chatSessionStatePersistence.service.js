@@ -14,7 +14,14 @@ export function deepMergeConstraints(previous, incoming = {}) {
   }
 
   const inc = incoming || {};
-  const cityChanged = Boolean(inc.city && prev.city && inc.city.toLowerCase() !== prev.city.toLowerCase());
+  const hasIncomingNeighborhood = Boolean(inc.neighborhood || inc.neighborhoods?.length);
+  const cityChanged = Boolean(
+    !hasIncomingNeighborhood &&
+    inc.city &&
+    prev.city &&
+    inc.city.toLowerCase() !== prev.city.toLowerCase() &&
+    inc.city.toLowerCase() !== "sfax"
+  );
   const excludedAmenities = union(prev.excluded?.amenities, inc.excluded?.amenities);
   const excludedCategories = union(prev.excluded?.categories, inc.excluded?.categories)
     .filter((c) => !(inc.categories || []).includes(c));
