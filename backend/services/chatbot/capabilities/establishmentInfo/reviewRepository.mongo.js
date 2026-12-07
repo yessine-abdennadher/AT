@@ -6,8 +6,8 @@ export function createMongoReviewRepository() {
     isConnected: () => mongoose.connection?.readyState === 1,
     async findRecentApprovedReviews(activityId, limit = 8) {
       if (!activityId || mongoose.connection?.readyState !== 1) return [];
-      return Review.find({ activity: activityId, status: { $ne: "rejected" } })
-        .select("rating comment createdAt -_id")
+      return Review.find({ activity: activityId, status: "approved" })
+        .select("rating comment userName createdAt -_id")
         .sort({ createdAt: -1 })
         .limit(limit)
         .lean();

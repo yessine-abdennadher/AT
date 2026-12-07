@@ -502,6 +502,17 @@ function detectEvent(text) {
   ]);
 }
 
+function detectEventDateScope(text, hasEvent) {
+  if (!hasEvent) return null;
+  if (includesAny(text, ["aujourd'hui", "aujourd hui", "aujourdhui", "ce soir", "today", "tonight", "lyoum", "el youm", "el lila", "اليوم", "الليلة", "الليله"])) {
+    return "today";
+  }
+  if (includesAny(text, ["week end", "weekend", "week-end", "samedi", "dimanche", "saturday", "sunday", "الويكاند"])) {
+    return "weekend";
+  }
+  return "upcoming";
+}
+
 function detectEvening(text) {
   return includesAny(text, [
     "soiree",
@@ -638,6 +649,7 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
   const nearMe = detectNearMe(text);
   const hasPromo = detectPromo(text);
   const hasEvent = detectEvent(text);
+  const eventDateScope = detectEventDateScope(text, hasEvent);
   const hasLoyalty = detectLoyalty(text);
   const dishQuery = detectDishQuery(positiveText);
   const sportType = detectSportType(positiveText);
@@ -680,6 +692,7 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
     mood: finalMood,
     hasPromo,
     hasEvent,
+    eventDateScope,
     isEvening: finalIsEvening,
     amenities,
     excluded,

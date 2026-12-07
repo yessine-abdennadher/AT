@@ -49,6 +49,16 @@
     { "id": "promo_en_2", "text": "Looking for special offers? Discover these top venues offering promotions right now:" },
     { "id": "promo_en_3", "text": "Great deals on Tfarhida! Here are places with active discounts:" }
   ],
+  "DISCOVER_EVENT_TODAY": [
+    { "id": "ev_today_en_1", "text": "Here are the events and live nights happening today:" },
+    { "id": "ev_today_en_2", "text": "Today's agenda: check out venues hosting an event today:" },
+    { "id": "ev_today_en_3", "text": "Happening today: discover these spots with live events:" }
+  ],
+  "DISCOVER_EVENT": [
+    { "id": "ev_en_1", "text": "Here are the upcoming events, concerts, and live nights:" },
+    { "id": "ev_en_2", "text": "Events calendar: discover venues with scheduled activities:" },
+    { "id": "ev_en_3", "text": "Looking for live entertainment? Here are places hosting upcoming events:" }
+  ],
   "DISCOVER_EVENING_PROMO": [
     { "id": "eve_promo_en_1", "text": "Evening deals & night promotions! Here are the best special offers and happy hours for tonight:" },
     { "id": "eve_promo_en_2", "text": "Night out with great deals: check out these evening promotions and formulas:" },

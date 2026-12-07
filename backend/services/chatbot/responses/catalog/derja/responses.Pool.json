@@ -69,6 +69,16 @@
     { "id": "promo_dj_2", "text": "T7eb profiter men offres spéciales ? Haw a7la promos fel blayes hedhom :" },
     { "id": "promo_dj_3", "text": "Bons plans w promos Tfarhida ! Chouf hedhom 3amlin des remises tawa :" }
   ],
+  "DISCOVER_EVENT_TODAY": [
+    { "id": "ev_today_dj_1", "text": "Haw les événements w el sahret elli fama lyoum :" },
+    { "id": "ev_today_dj_2", "text": "Programme el youm : chouf el blayes elli 3andhom événement lyoum :" },
+    { "id": "ev_today_dj_3", "text": "Lyoum fama jaw ! Chouf el adresses elli 3amlin soirée walla événement el youm :" }
+  ],
+  "DISCOVER_EVENT": [
+    { "id": "ev_dj_1", "text": "Haw les événements, concerts w el sahret elli jeyin :" },
+    { "id": "ev_dj_2", "text": "Agenda el kharjet : chouf el blayes elli 3andhom des événements :" },
+    { "id": "ev_dj_3", "text": "Tlawwej 3la jaw w animation ? Haw el blayes elli fihom événements :" }
+  ],
   "DISCOVER_EVENING_PROMO": [
     { "id": "eve_promo_dj_1", "text": "Jaw sehra w promos el lila ! Chouf a7la offres spéciales w happy hours :" },
     { "id": "eve_promo_dj_2", "text": "Sehra mezyena b soum tayara ! Haw a7sen les promos mte3 el lila :" },

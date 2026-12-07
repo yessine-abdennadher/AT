@@ -26,7 +26,7 @@ export function hallucinationGuard(text, activities = [], lang = "fr") {
   );
   const mask = PHONE_MASK[lang] || PHONE_MASK.fr;
   let flagged = false;
-  const cleaned = text.replace(/\+?\d[\d\s.-]{6,}\d/g, (match) => {
+  const cleaned = text.replace(/\+?\d[\d \t.-]{6,}\d/g, (match) => {
     const digits = match.replace(/[^0-9]/g, "");
     const local = normalizePhoneDigits(digits);
     if (digits.length >= 8 && !allowed.has(digits) && !allowed.has(local)) {

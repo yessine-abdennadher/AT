@@ -34,6 +34,16 @@
     { "id": "promo_fr_2", "text": "Envie de profiter d'offres spéciales ? Découvrez ces promotions exclusives :" },
     { "id": "promo_fr_3", "text": "Top promos Tfarhida ! Voici les adresses proposant des remises en ce moment :" }
   ],
+  "DISCOVER_EVENT_TODAY": [
+    { "id": "ev_today_fr_1", "text": "Voici les événements et soirées prévus aujourd'hui :" },
+    { "id": "ev_today_fr_2", "text": "Sorties du jour : découvrez les événements organisés aujourd'hui :" },
+    { "id": "ev_today_fr_3", "text": "Au programme aujourd'hui : voici les lieux avec un événement en cours ou ce soir :" }
+  ],
+  "DISCOVER_EVENT": [
+    { "id": "ev_fr_1", "text": "Voici les prochains événements, concerts et soirées à ne pas manquer :" },
+    { "id": "ev_fr_2", "text": "Agenda sorties : découvrez les lieux qui organisent des événements :" },
+    { "id": "ev_fr_3", "text": "Envie d'animation ? Voici les adresses avec des événements programmés :" }
+  ],
   "DISCOVER_EVENING_PROMO": [
     { "id": "eve_promo_fr_1", "text": "Envie d'une super soirée à prix doux ? Voici les meilleures promotions et happy hours de ce soir :" },
     { "id": "eve_promo_fr_2", "text": "Bons plans pour votre soirée : profitez de ces offres exclusives et formules nocturnes :" },

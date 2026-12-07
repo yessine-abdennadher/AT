@@ -71,6 +71,7 @@ export function deepMergeConstraints(previous, incoming = {}) {
     mood: inc.mood || prev.mood || null,
     hasPromo: Boolean(inc.hasPromo || prev.hasPromo),
     hasEvent: Boolean(inc.hasEvent || prev.hasEvent),
+    eventDateScope: inc.eventDateScope || prev.eventDateScope || null,
     isEvening: Boolean(inc.isEvening || prev.isEvening),
     amenities,
     vibes,

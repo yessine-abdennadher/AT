@@ -220,8 +220,8 @@ async function handleDiscover({ understanding, state, ctx }) {
     (c.excluded?.categories?.length || 0) > 0;
 
   if (!hadPendingQuestion && !wantsAlternatives) {
-    // Cas 1 & 3 : Aucune ville/zone/proximité/catégorie -> demander la ville/zone
-    if (!c.city && !c.neighborhood && !c.nearMe && !c.categories.length) {
+    // Cas 1 & 3 : Aucune ville/zone/proximité/catégorie (hors promo/événement) -> demander la ville/zone
+    if (!c.city && !c.neighborhood && !c.nearMe && !c.categories.length && !c.hasPromo && !c.hasEvent) {
       next = transitionStatus(next, "COLLECTING_CRITERIA");
       next = setPendingQuestion(next, { field: "city", text: "Quelle ville cherchez-vous ?" });
       return {
@@ -263,8 +263,9 @@ async function handleDiscover({ understanding, state, ctx }) {
     }
   }
 
-  // Si aucune ville n'est définie mais que l'utilisateur a donné des critères (budget, proximité, groupe, exclusions...), utiliser Sfax par défaut
-  const effectiveConstraints = c.city ? c : { ...c, city: "Sfax" };
+  // Pour promos/événements sans ville ni GPS, ne pas forcer silencieusement Sfax ; sinon Sfax par défaut
+  const skipDefaultSfax = (c.hasPromo || c.hasEvent) && !c.city && !ctx.userContext?.userCity && !ctx.userCoords;
+  const effectiveConstraints = c.city || skipDefaultSfax ? c : { ...c, city: "Sfax" };
 
   const excludeIds = wantsAlternatives ? next.shownActivityIds : [];
 
@@ -274,6 +275,23 @@ async function handleDiscover({ understanding, state, ctx }) {
     excludeIds,
     userCoords: ctx.userCoords,
   });
+
+  let eventTodayFallbackUsed = false;
+  if (!activities.length && c.hasEvent && c.eventDateScope === "today") {
+    const upcomingRes = await findChatRecommendations({
+      repository: ctx.repository,
+      constraints: { ...effectiveConstraints, eventDateScope: "upcoming" },
+      excludeIds,
+      userCoords: ctx.userCoords,
+    });
+    if (upcomingRes.activities?.length) {
+      activities = upcomingRes.activities;
+      relaxed = upcomingRes.relaxed || [];
+      isZoneAlternative = upcomingRes.isZoneAlternative;
+      requestedZone = upcomingRes.requestedZone;
+      eventTodayFallbackUsed = true;
+    }
+  }
 
   if (!activities.length) {
     next = transitionStatus(next, "COLLECTING_CRITERIA");
@@ -303,6 +321,17 @@ async function handleDiscover({ understanding, state, ctx }) {
   if (next.status === "REFINING") next = transitionStatus(next, "RECOMMENDING");
 
   const extraLines = [];
+  if (eventTodayFallbackUsed) {
+    extraLines.push(
+      lang === "ar"
+        ? "لا توجد فعاليات مبرمجة اليوم، لكن إليك أقرب الفعاليات القادمة:"
+        : lang === "en"
+        ? "No events are scheduled for today, but here are the next upcoming events:"
+        : lang === "derja"
+        ? "Ma famech événement lyoum, ama haw les prochains événements elli jeyin :"
+        : "Aucun événement prévu aujourd'hui, mais voici les prochains événements à venir :"
+    );
+  }
   if (isZoneAlternative && requestedZone) {
     const altCity = effectiveConstraints.city || ctx.userContext?.userCity || (lang === "ar" ? "مدينتك" : lang === "en" ? "your city" : "votre ville");
     extraLines.push(getExplorerMessage("zoneAlternative", lang, { zone: requestedZone, city: altCity }));
@@ -312,6 +341,8 @@ async function handleDiscover({ understanding, state, ctx }) {
     if (relaxed.length && !isZoneAlternative) return "DISCOVER_RELAXED";
     if (c.hasPromo && (c.isEvening || c.situation === "night")) return "DISCOVER_EVENING_PROMO";
     if (c.hasPromo) return "DISCOVER_PROMO";
+    if (c.hasEvent && c.eventDateScope === "today" && !eventTodayFallbackUsed) return "DISCOVER_EVENT_TODAY";
+    if (c.hasEvent) return "DISCOVER_EVENT";
     if (c.isEvening || c.situation === "night") return "DISCOVER_EVENING";
     if (c.mood === "boredom_relief") return "DISCOVER_BOREDOM_RELIEF";
     if (c.group === "couple" || c.category === "couple") return "DISCOVER_COUPLE";
@@ -397,11 +428,32 @@ function pickTargetId(state, text) {
   return state.focusedActivityId || results[0]?.id || null;
 }
 
+async function resolveTargetActivity(state, text, repository) {
+  const results = state.lastResults || [];
+  const normalized = stripDiacritics(text);
+  const byNameInMemory = results.find((r) => normalized.includes(stripDiacritics(r.name || "§")));
+  if (byNameInMemory?.id && repository.findById) {
+    const found = await repository.findById(byNameInMemory.id);
+    if (found) return found;
+  }
+
+  if (repository.findByName) {
+    const foundByName = await repository.findByName(text);
+    if (foundByName) return foundByName;
+  }
+
+  const targetId = pickTargetId(state, text);
+  if (targetId && repository.findById) {
+    return repository.findById(targetId);
+  }
+  return null;
+}
+
 async function handleDetail({ understanding, state, ctx }) {
   const lang = understanding.language;
   const recent = state.responseUsage.recentVariantIds;
-  const targetId = pickTargetId(state, understanding.normalizedText);
-  const activity = targetId && ctx.repository.findById ? await ctx.repository.findById(targetId) : null;
+  const activity = await resolveTargetActivity(state, understanding.originalText || understanding.normalizedText, ctx.repository);
+  const targetId = activity ? idOf(activity) : null;
 
   if (!activity) {
     if (understanding.intent === "ASK_MENU_OR_PRICE" && understanding.constraints?.categories?.length) {
@@ -508,11 +560,34 @@ async function handleDetail({ understanding, state, ctx }) {
     intentKey,
     lang,
     vars,
+    activities: [activity],
     extraLines,
     status: next.status,
     recentVariantIds: recent,
     ...ctx.compose,
   });
+
+  if (understanding.intent === "ASK_MENU_OR_PRICE" && (values.menuUrl || values.menuImageUrl || values.menuItems?.length)) {
+    const menuLabel =
+      lang === "ar"
+        ? "عرض المنيو"
+        : lang === "en"
+        ? "View full menu"
+        : lang === "derja"
+        ? "Chouf el menu"
+        : "Voir le menu";
+    composed.message.metadata = {
+      ...composed.message.metadata,
+      actionButtons: [
+        ...(composed.message.metadata?.actionButtons || []),
+        {
+          label: menuLabel,
+          actionType: "OPEN_ACTIVITY_DETAIL",
+          params: { activityId: targetId },
+        },
+      ],
+    };
+  }
 
   // Si le plan de sortie est en pause, proposer les boutons de reprise du programme
   if (next.plan && next.plan.status === "paused") {
@@ -822,8 +897,8 @@ async function handleFavorites({ understanding, state, ctx }) {
 async function handleReviewsSummary({ understanding, state, ctx }) {
   const lang = understanding.language;
   const recent = state.responseUsage.recentVariantIds;
-  const targetId = pickTargetId(state, understanding.normalizedText);
-  const activity = targetId && ctx.repository.findById ? await ctx.repository.findById(targetId) : null;
+  const activity = await resolveTargetActivity(state, understanding.originalText || understanding.normalizedText, ctx.repository);
+  const targetId = activity ? idOf(activity) : null;
   if (!activity) {
     return {
       composed: composeResponse({ intentKey: "NO_FOCUS", lang, status: state.status, recentVariantIds: recent, ...ctx.compose }),
@@ -834,14 +909,35 @@ async function handleReviewsSummary({ understanding, state, ctx }) {
 
   const reviewRepo = ctx.reviewRepository || createMongoReviewRepository();
   const reviews = await reviewRepo.findRecentApprovedReviews(targetId, 8);
-  const ratingText = activity.rating ? `${Number(activity.rating).toFixed(1)}/5` : "—";
   const countText = Number(activity.reviewsCount) || reviews.length || 0;
-  const fallbackLine =
-    lang === "ar"
-      ? `${activity.name}: تقييم ${ratingText} بناءً على ${countText} رأي.`
-      : lang === "en"
-      ? `${activity.name}: rated ${ratingText} across ${countText} reviews.`
-      : `${activity.name} : noté ${ratingText} sur ${countText} avis.`;
+  let fallbackLine;
+
+  if (!countText && !reviews.length) {
+    fallbackLine =
+      lang === "ar"
+        ? `لا توجد تقييمات منشورة حالياً حول ${activity.name}، لكن إليك بطاقته الكاملة:`
+        : lang === "en"
+        ? `No published reviews yet for ${activity.name}, here is its full card:`
+        : lang === "derja"
+        ? `Mezel ma famech t9yimet manchoura 3la ${activity.name}, ama haw el fiche mte3ou :`
+        : `Aucun avis publié pour le moment sur ${activity.name}, mais voici sa fiche complète :`;
+  } else {
+    const ratingText = activity.rating ? `${Number(activity.rating).toFixed(1)}/5` : "—";
+    const excerpts = reviews
+      .filter((r) => r.comment)
+      .slice(0, 2)
+      .map((r) => `"${String(r.comment).trim().slice(0, 90)}"`)
+      .join(" · ");
+    const base =
+      lang === "ar"
+        ? `${activity.name}: تقييم ${ratingText} بناءً على ${countText} رأي.`
+        : lang === "en"
+        ? `${activity.name}: rated ${ratingText} across ${countText} reviews.`
+        : lang === "derja"
+        ? `${activity.name} : note ${ratingText} 3la ${countText} avis.`
+        : `${activity.name} : noté ${ratingText} sur ${countText} avis.`;
+    fallbackLine = excerpts ? `${base} ${excerpts}` : base;
+  }
 
   const composed = composeResponse({
     intentKey: "DISCOVER_SUCCESS",

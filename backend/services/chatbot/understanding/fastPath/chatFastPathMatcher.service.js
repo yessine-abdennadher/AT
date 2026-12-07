@@ -87,7 +87,7 @@ function matchPersonalIntent(candidates = []) {
   if (/(?:mes favoris|المفضلة متاعي|my favorites)/i.test(joined)) {
     return { matched: true, intent: "MY_FAVORITES", confidence: 0.97, source: "fastPath", matchedPhrase: joined };
   }
-  if (/(?:avis des clients|les avis sur|resumer les avis|t9yimet el|ray ennes|آراء الناس|ملخص التقييمات|customer reviews)/i.test(joined)) {
+  if (/(?:donne ton avis|ton avis sur|qu est ce que tu penses de|chrayek fi|chnowa rayek fi|شنوة رايك في|ما رايك في|avis des clients|les avis sur|resumer les avis|t9yimet el|ray ennes|آراء الناس|ملخص التقييمات|customer reviews)/i.test(joined)) {
     return { matched: true, intent: "ASK_REVIEWS_SUMMARY", confidence: 0.96, source: "fastPath", matchedPhrase: joined };
   }
   return null;

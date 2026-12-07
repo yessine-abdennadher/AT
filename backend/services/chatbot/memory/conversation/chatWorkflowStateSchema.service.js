@@ -24,6 +24,7 @@ export const emptyConstraints = () => ({
   mood: null,
   hasPromo: false,
   hasEvent: false,
+  eventDateScope: null,
   isEvening: false,
   amenities: [],
   vibes: [],

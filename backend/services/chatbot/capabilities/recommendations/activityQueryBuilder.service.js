@@ -137,14 +137,43 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
   }
   if (constraints.hasEvent && !skip.includes("event")) {
     const now = new Date();
-    and.push({
-      events: {
-        $elemMatch: {
-          isArchived: { $ne: true },
-          $or: [{ endDate: null }, { endDate: { $exists: false } }, { endDate: { $gte: now } }],
+    if (constraints.eventDateScope === "today") {
+      const tunisParts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Tunis",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(now);
+      const y = tunisParts.find((p) => p.type === "year")?.value;
+      const m = tunisParts.find((p) => p.type === "month")?.value;
+      const d = tunisParts.find((p) => p.type === "day")?.value;
+      const dateStr = `${y}-${m}-${d}`;
+      const startOfToday = new Date(`${dateStr}T00:00:00.000+01:00`);
+      const endOfToday = new Date(`${dateStr}T23:59:59.999+01:00`);
+      and.push({
+        events: {
+          $elemMatch: {
+            isArchived: { $ne: true },
+            $or: [
+              { date: dateStr },
+              {
+                startDate: { $lte: endOfToday },
+                $or: [{ endDate: { $gte: startOfToday } }, { endDate: null }, { endDate: { $exists: false } }],
+              },
+            ],
+          },
         },
-      },
-    });
+      });
+    } else {
+      and.push({
+        events: {
+          $elemMatch: {
+            isArchived: { $ne: true },
+            $or: [{ endDate: null }, { endDate: { $exists: false } }, { endDate: { $gte: now } }],
+          },
+        },
+      });
+    }
   }
   if (!skip.includes("amenities")) {
     for (const amenity of constraints.amenities || []) and.push(amenityClause(amenity));

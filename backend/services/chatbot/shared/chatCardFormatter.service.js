@@ -43,23 +43,52 @@ export function formatActivityCard(activity = {}, lang = "fr") {
     ? activity.amenities.map(String)
     : [];
 
-  const promotion = activity.promotion?.isPromo
+  const nowMs = Date.now();
+  const promo = activity.promotion;
+  const isPromoActive = Boolean(
+    promo?.isPromo &&
+    promo.isExpired !== true &&
+    (!promo.validUntilDate || new Date(promo.validUntilDate).getTime() >= nowMs)
+  );
+  const promotion = isPromoActive
     ? {
         isPromo: true,
-        promoLabel: activity.promotion.promoLabel || "",
-        discountPercent: activity.promotion.discountPercent || 0,
-        targetItem: activity.promotion.targetItem || "",
+        promoLabel: promo.promoLabel || "",
+        discountPercent: promo.discountPercent || 0,
+        targetItem: promo.targetItem || "",
+        promoPrice: promo.promoPrice ?? null,
+        originalPrice: promo.originalPrice ?? null,
+        validUntil: promo.validUntil || null,
       }
     : null;
 
   const events = Array.isArray(activity.events) && activity.events.length > 0
-    ? activity.events.map((e) => ({
-        title: e.title || "",
-        date: e.date || "",
-        time: e.time || "",
-        category: e.category || "music",
-      }))
+    ? activity.events
+        .filter((e) => e && e.isArchived !== true && (!e.endDate || new Date(e.endDate).getTime() >= nowMs))
+        .sort((a, b) => new Date(a.startDate || a.date || 0).getTime() - new Date(b.startDate || b.date || 0).getTime())
+        .map((e) => ({
+          title: e.title || "",
+          date: e.date || "",
+          time: e.time || "",
+          category: e.category || "music",
+        }))
     : [];
+
+  const allMenuItems = Array.isArray(activity.menu?.sections)
+    ? activity.menu.sections.flatMap((s) => (Array.isArray(s.items) ? s.items : []))
+    : [];
+  const topMenuItems = [...allMenuItems]
+    .sort((a, b) => ((b.isSignature ? 3 : 0) + (b.isPopular ? 2 : 0)) - ((a.isSignature ? 3 : 0) + (a.isPopular ? 2 : 0)))
+    .slice(0, 3)
+    .map((item) => ({
+      name: lang === "ar" ? item.nameAr || item.name : item.name,
+      price: item.price,
+    }));
+  const hasMenu = Boolean(
+    activity.menu?.pdfUrl ||
+    (Array.isArray(activity.menu?.images) && activity.menu.images.length > 0) ||
+    allMenuItems.length > 0
+  );
 
   const loyaltyProgram = activity.loyaltyProgram?.isActive
     ? {
@@ -87,6 +116,9 @@ export function formatActivityCard(activity = {}, lang = "fr") {
     reviewsCount: Number(activity.reviewsCount) || 0,
     priceMin: Number.isFinite(Number(activity.priceMin)) ? Number(activity.priceMin) : null,
     priceMax: Number.isFinite(Number(activity.priceMax)) ? Number(activity.priceMax) : null,
+    hasMenu,
+    menuPdfUrl: activity.menu?.pdfUrl || null,
+    topMenuItems,
     loyaltyProgram,
     distanceKm: Number.isFinite(Number(activity.distanceKm)) ? Number(activity.distanceKm) : null,
     phone: activity.phone || null,
