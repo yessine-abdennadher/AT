@@ -2,13 +2,13 @@
  * Expressions ou données réservées exclusivement aux rôles Partenaire et Administrateur.
  */
 const RESTRICTED_PARTNER_PATTERNS = [
-  /\bcommission_rate\b/i,
-  /\bpartner_margin\b/i,
-  /\bsubscription_tier\b/i,
-  /\badmin_dashboard\b/i,
-  /\bpartner_internal_id\b/i,
-  /\bca_chiffre_affaires\b/i,
-  /\brevenu_net\b/i,
+  /\bcommission_rate\b/gi,
+  /\bpartner_margin\b/gi,
+  /\bsubscription_tier\b/gi,
+  /\badmin_dashboard\b/gi,
+  /\bpartner_internal_id\b/gi,
+  /\bca_chiffre_affaires\b/gi,
+  /\brevenu_net\b/gi,
 ];
 
 /**

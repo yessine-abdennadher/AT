@@ -63,7 +63,11 @@ function buildIndex() {
     intentVecs.set(intent, buildCentroid(vecs));
   }
 
-  return { docs, df, total: docs.length, intentCentroids: intentVecs };
+  const idx = { docs, df, total: docs.length, intentCentroids: intentVecs };
+  for (const doc of docs) {
+    doc.tfidfVec = vectorizeTfIdf(doc.tokens, idx);
+  }
+  return idx;
 }
 
 function buildCategoryIndex() {
@@ -167,7 +171,7 @@ export function matchSemanticIntent(text = "") {
 
   let best = { intent: null, score: 0, matchedPhrase: null };
   for (const doc of index.docs) {
-    const sparseScore = cosineSparse(querySparse, vectorizeTfIdf(doc.tokens, index));
+    const sparseScore = cosineSparse(querySparse, doc.tfidfVec);
     const denseScore = cosineDense(queryDense, doc.denseVec);
     const centroidVec = index.intentCentroids.get(doc.intent);
     const centroidScore = centroidVec ? cosineDense(queryDense, centroidVec) : 0;

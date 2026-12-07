@@ -81,16 +81,21 @@ function parseIcuPluralBranches(branchesStr) {
   return branches;
 }
 
-function formatIcuPlural(varName, rawValue, branchesStr) {
+function formatIcuPlural(varName, rawValue, branchesStr, lang = "fr") {
   const num = Number(rawValue);
   if (!Number.isFinite(num)) return `{${varName}}`;
 
   const branches = parseIcuPluralBranches(branchesStr);
   let template = branches.other || "";
-  if (num === 0 && branches["=0"] !== undefined) {
-    template = branches["=0"];
-  } else if (num === 1 && (branches.one !== undefined || branches["=1"] !== undefined)) {
-    template = branches.one !== undefined ? branches.one : branches["=1"];
+  if (branches[`=${num}`] !== undefined) {
+    template = branches[`=${num}`];
+  } else {
+    try {
+      const category = new Intl.PluralRules(lang === "derja" ? "fr" : lang).select(num);
+      if (branches[category] !== undefined) template = branches[category];
+    } catch {
+      if (num === 1 && branches.one !== undefined) template = branches.one;
+    }
   }
 
   return template.replace(/#/g, String(num));

@@ -35,23 +35,49 @@ async function generateWithLlm({ intentKey, lang, existing, required, env, fetch
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
     const response = await fetchImpl(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.9 } }) }
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        signal: controller.signal,
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.9 } }),
+      }
     );
     if (!response.ok) return [];
     const data = await response.json();
     const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]");
     return Array.isArray(parsed) ? parsed : [];
-  } catch {
+  } catch (err) {
+    console.warn("[llmVariantGenerator] generation error:", err?.message || err);
     return [];
   } finally {
     clearTimeout(timer);
   }
 }
 
+const POSITIVE_LEAD_INTENTS = new Set([
+  "DISCOVER_SUCCESS",
+  "DISCOVER_BOREDOM_RELIEF",
+  "DISCOVER_FRIENDS",
+  "DISCOVER_COUPLE",
+  "DISCOVER_COLD_WEATHER",
+  "DISCOVER_BUDGET_FOOD",
+  "DISCOVER_PROMO",
+  "DISCOVER_EVENING_PROMO",
+  "DISCOVER_EVENING",
+  "PLAN_SUCCESS",
+  "DETAIL_HOURS",
+  "DETAIL_MENU",
+  "DETAIL_PRICE",
+  "DETAIL_LOCATION",
+  "DETAIL_CONTACT",
+]);
+
+const inFlightExpansions = new Set();
+
 function generateCombinatorial({ intentKey, lang, existing }) {
   const table = MORPH[lang] || MORPH.fr;
-  const useLead = /^(DISCOVER_|PLAN_|DETAIL_)/.test(intentKey);
+  const useLead = POSITIVE_LEAD_INTENTS.has(intentKey);
   return existing.flatMap((text) => (useLead ? table.leads.map((l) => `${l} ${text}`) : table.closers.map((c) => `${text} ${c}`)));
 }
 
@@ -60,6 +86,9 @@ function generateCombinatorial({ intentKey, lang, existing }) {
  * Ne bloque jamais le tour (appelé en tâche de fond) et ne lève jamais d'erreur.
  */
 export async function expandResponsePool({ intentKey, lang, staticVariants, env = process.env, fetchImpl = globalThis.fetch, store = dynamicResponseStore }) {
+  const lockKey = `${intentKey}:${lang}`;
+  if (inFlightExpansions.has(lockKey)) return [];
+  inFlightExpansions.add(lockKey);
   try {
     const existing = [...staticVariants, ...store.get(intentKey, lang)].map((v) => v.text);
     if (!existing.length) return [];
@@ -73,6 +102,8 @@ export async function expandResponsePool({ intentKey, lang, staticVariants, env 
     return store.add(intentKey, lang, picked);
   } catch {
     return [];
+  } finally {
+    inFlightExpansions.delete(lockKey);
   }
 }
 

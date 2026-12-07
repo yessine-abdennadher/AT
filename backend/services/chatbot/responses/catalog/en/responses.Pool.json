@@ -68,6 +68,47 @@
     { "id": "unk_en_1", "text": "I didn't quite get that. Could you mention a city or a type of place?" },
     { "id": "unk_en_2", "text": "Could you rephrase? For example: \"a restaurant in Sousse\"." },
     { "id": "unk_en_3", "text": "Not sure I follow. Are you looking for a coffee shop, a restaurant or an activity?" }
+  ],
+  "DISCOVER_RELAXED": [
+    { "id": "relax_en_1", "text": "I couldn't find an exact match, so I widened ({relaxed}) and found {count} place(s):" },
+    { "id": "relax_en_2", "text": "No exact match, but after loosening ({relaxed}), here are {count} great options:" }
+  ],
+  "DETAIL_HOURS": [
+    { "id": "hours_en_1", "text": "{name} opening hours: {hours}." },
+    { "id": "hours_en_2", "text": "Here are the hours for {name}: {hours}." }
+  ],
+  "DETAIL_MENU": [
+    { "id": "menu_en_1", "text": "Here is the menu for {name}: {link}." }
+  ],
+  "DETAIL_PRICE": [
+    { "id": "price_en_1", "text": "Average budget at {name} is around {price} DT." }
+  ],
+  "DETAIL_LOCATION": [
+    { "id": "loc_en_1", "text": "{name} is located at: {address}." }
+  ],
+  "DETAIL_CONTACT": [
+    { "id": "contact_en_1", "text": "Contact for {name}: {contact}." }
+  ],
+  "DETAIL_UNAVAILABLE": [
+    { "id": "unavail_en_1", "text": "Sorry, that specific detail is not listed yet for {name}." }
+  ],
+  "NO_FOCUS": [
+    { "id": "nofocus_en_1", "text": "Which place are you referring to? Ask me for recommendations first." }
+  ],
+  "PLAN_SUCCESS": [
+    { "id": "plan_en_1", "text": "Here is your {count}-step outing plan:" }
+  ],
+  "PLAN_PARTIAL": [
+    { "id": "plan_part_en_1", "text": "I built a partial {count}-step outing plan with available venues:" }
+  ],
+  "HELP_GENERAL": [
+    { "id": "help_en_1", "text": "I can help you discover cafes, restaurants, fun spots, check hours/prices, or plan a multi-step outing!" }
+  ],
+  "GOODBYE": [
+    { "id": "bye_en_1", "text": "See you soon! Enjoy your outing." }
+  ],
+  "RESET_DONE": [
+    { "id": "reset_en_1", "text": "Search reset! Tell me what kind of outing you're looking for now." }
   ]
 }
 

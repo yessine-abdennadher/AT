@@ -1,0 +1,12 @@
+{
+  "lac": { "canonical": "Les Berges du Lac", "city": "Tunis", "aliases": ["lac", "lac 1", "lac 2", "berges du lac", "les berges du lac", "البحيرة"] },
+  "marsa": { "canonical": "La Marsa", "city": "Tunis", "aliases": ["marsa", "la marsa", "المرسى"] },
+  "gammarth": { "canonical": "Gammarth", "city": "Tunis", "aliases": ["gammarth", "قمرت"] },
+  "ennasr": { "canonical": "Ennasr", "city": "Tunis", "aliases": ["ennasr", "el nasr", "النصر"] },
+  "menzah": { "canonical": "El Menzah", "city": "Tunis", "aliases": ["menzah", "el menzah", "المنزه"] },
+  "kantaoui": { "canonical": "El Kantaoui", "city": "Sousse", "aliases": ["kantaoui", "el kantaoui", "port el kantaoui", "القنطاوي"] },
+  "sahloul": { "canonical": "Sahloul", "city": "Sousse", "aliases": ["sahloul", "سهلول"] },
+  "yasmine_hammamet": { "canonical": "Yasmine Hammamet", "city": "Hammamet", "aliases": ["yasmine hammamet", "ياسمين الحمامات"] },
+  "houmt_souk": { "canonical": "Houmt Souk", "city": "Djerba", "aliases": ["houmt souk", "حومة السوق"] },
+  "midoun": { "canonical": "Midoun", "city": "Djerba", "aliases": ["midoun", "ميدون"] }
+}

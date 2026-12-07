@@ -10,7 +10,7 @@ export const LLM_CLASSIFIER_CONFIG = Object.freeze({
   DEFAULT_GROQ_MODEL: "llama-3.3-70b-versatile",
   MAX_INPUT_CHARS: 300,
   MAX_OUTPUT_TOKENS: 160,
-  VALID_AMENITIES: Object.freeze(["wifi", "climatisation", "terrasse", "power_backup", "vue_mer", "parking"]),
+  VALID_AMENITIES: Object.freeze(["wifi", "climatisation", "terrasse", "power_backup", "vue_mer", "parking", "calme", "chicha", "fumeur", "chic", "music"]),
   VALID_BUDGETS: Object.freeze(["low", "high"]),
 });
 

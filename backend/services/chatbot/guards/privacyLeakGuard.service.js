@@ -1,5 +1,6 @@
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const SECRET = /\b(?:sessionTokenHash|password|passwordHash|apiKey|api_key|secret|bearer|authorization|token)\b\s*[:=]\s*\S+/gi;
+const RAW_API_KEY = /\b(?:gsk_[A-Za-z0-9]{12,}|AIza[0-9A-Za-z_-]{16,}|sk-[A-Za-z0-9_-]{16,})\b/g;
 const JWT = /\beyJ[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+\.[A-Za-z0-9-_.+/=]+/g;
 const MONGO_URI = /mongodb(?:\+srv)?:\/\/[^\s]+/gi;
 
@@ -29,6 +30,10 @@ export function privacyLeakGuard(text) {
     .replace(SECRET, () => {
       flagged = true;
       return "[donnée masquée]";
+    })
+    .replace(RAW_API_KEY, () => {
+      flagged = true;
+      return "[clé masquée]";
     });
 
   return { text: cleaned, flagged };

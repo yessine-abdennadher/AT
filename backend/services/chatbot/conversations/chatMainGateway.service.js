@@ -32,6 +32,7 @@ export function createChatMainGateway({
   compose = {},
 } = {}) {
   const processTurn = async ({ sessionId, text, userContext = {} }) => {
+    const turnStart = performance.now();
     // 0. Filtrage de sécurité en amont (0 LLM)
     const safety = evaluateChatSafety(text, userContext.lang || "fr");
     if (!safety.isSafe) {
@@ -235,7 +236,20 @@ export function createChatMainGateway({
       activities: result.grounding,
       role: userContext.role || "explorer",
     });
-    return validateChatResponseDto(guarded);
+    const dto = validateChatResponseDto(guarded);
+    if (process.env.CHATBOT_TELEMETRY === "1") {
+      console.info("[KharjaBot:Turn]", JSON.stringify({
+        intent: understanding.intent,
+        source: understanding.source,
+        confidence: understanding.confidence,
+        lang: understanding.language,
+        usedLlm: Boolean(needsLlmIntent && llmClassification?.intent),
+        resultCount: dto.metadata?.cards?.length || 0,
+        guardFlags: dto.metadata?.guardFlags || [],
+        latencyMs: Number((performance.now() - turnStart).toFixed(1)),
+      }));
+    }
+    return dto;
   };
 
   return {

@@ -4,8 +4,8 @@ const ARABIC_DIACRITICS_PATTERN = /[\u064B-\u065F\u0670\u06D6-\u06ED]/gu;
 // Mots et prépositions protégés (ne jamais tronquer la racine)
 const ARABIC_PROTECTED_TOKENS = new Set([
   "لا", "لم", "لن", "ما", "ليس", "غير", "بدون", "في", "من", "عن", "مع", "علي", "الي", "هو", "هي", "انا", "انت",
-  "فريق", "فكرة", "فرصة", "فهم", "فترة", "فحص", "فرد", "فورا",
-  "وظيفة", "وجبة", "وقت", "وضع", "وزن", "وعي", "وفاء", "وطن", "وحدة", "وجود", "وصول", "ولاية",
+  "فريق", "فكره", "فرصه", "فهم", "فتره", "فحص", "فرد", "فورا",
+  "وظيفه", "وجبه", "وقت", "وضع", "وزن", "وعي", "وفاء", "وطن", "وحده", "وجود", "وصول", "ولايه",
   "لبنان", "لندن", "لطيف", "لذيذ", "لذيذه", "لازم", "لعبه", "لعب"
 ]);
 
@@ -83,7 +83,7 @@ export function stripArabicProclitics(word = "") {
   // 3. Dépouillement de l'article 'ال'
   if (token.startsWith("ال") && token.length >= 5) {
     const candidate = token.slice(2);
-    if (candidate.length >= 3 && !ARABIC_PROTECTED_TOKENS.has(token)) {
+    if (candidate.length >= 3 && !ARABIC_PROTECTED_TOKENS.has(candidate)) {
       return candidate;
     }
   }

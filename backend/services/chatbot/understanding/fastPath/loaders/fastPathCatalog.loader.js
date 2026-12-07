@@ -31,7 +31,7 @@ export const RULE_CANONICAL_MAP = Object.freeze({
   "PLACE_DISCOVERY:restaurants": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: { category: "restaurant" } },
   "PLACE_DISCOVERY:lounges": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: { category: "cafe" } },
   "OUTING_PLANNING:with_friends": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: { group: "friends" } },
-  "BUDGET_AND_DEALS:maximum_budget": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: { budgetLevel: "low" }, extractor: "maxBudget" },
+  "BUDGET_AND_DEALS:maximum_budget": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: {}, extractor: "maxBudget" },
   "LOCATION_AND_NAVIGATION:near_current_location": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: { nearMe: true } },
   "ATMOSPHERE_AND_PREFERENCES:quiet": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: { amenities: ["calme"] } },
   "AVAILABILITY_AND_HOURS:open_now": { canonicalIntent: "DISCOVER_ACTIVITIES", constraints: { situation: "open_now" } },

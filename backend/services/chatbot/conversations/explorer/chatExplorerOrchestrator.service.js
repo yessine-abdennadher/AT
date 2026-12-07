@@ -281,10 +281,30 @@ async function handleDiscover({ understanding, state, ctx }) {
   return { composed, state: next, grounding: activities };
 }
 
+const ORDINAL_PATTERNS = [
+  { rx: /\b(?:premier|premiere|1er|1ere|first|louel|el louel|الأول|الاول)\b/i, idx: 0 },
+  { rx: /\b(?:deuxieme|2eme|2e|second|theni|el theni|الثاني|التاني)\b/i, idx: 1 },
+  { rx: /\b(?:troisieme|3eme|3e|third|theleth|el theleth|الثالث)\b/i, idx: 2 },
+  { rx: /\b(?:quatrieme|4eme|4e|fourth|rabe3|الرابع)\b/i, idx: 3 },
+  { rx: /\b(?:cinquieme|5eme|5e|fifth|khames|الخامس)\b/i, idx: 4 },
+];
+
 function pickTargetId(state, text) {
+  const results = state.lastResults || [];
   const normalized = stripDiacritics(text);
-  const byName = (state.lastResults || []).find((r) => normalized.includes(stripDiacritics(r.name || "§")));
-  return byName?.id || state.focusedActivityId || state.lastResults?.[0]?.id || null;
+  const byName = results.find((r) => normalized.includes(stripDiacritics(r.name || "§")));
+  if (byName?.id) return byName.id;
+
+  for (const { rx, idx } of ORDINAL_PATTERNS) {
+    if (rx.test(normalized) && results[idx]?.id) {
+      return results[idx].id;
+    }
+  }
+  if (/\b(?:dernier|derniere|last|ekher|الأخير)\b/i.test(normalized) && results.length) {
+    return results[results.length - 1].id;
+  }
+
+  return state.focusedActivityId || results[0]?.id || null;
 }
 
 async function handleDetail({ understanding, state, ctx }) {

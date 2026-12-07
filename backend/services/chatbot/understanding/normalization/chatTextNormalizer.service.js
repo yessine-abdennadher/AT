@@ -178,6 +178,27 @@ export function normalizeChatText(rawText = "") {
       }
     }
   }
+  if (catalogs.geo.tunisiaNeighborhoods) {
+    for (const entry of Object.values(catalogs.geo.tunisiaNeighborhoods)) {
+      let bestPos = -1;
+      for (const alias of entry.aliases || []) {
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, "i");
+        const m1 = regex.exec(normalizedText);
+        const m2 = regex.exec(cleanOriginal);
+        const pos = m1 ? m1.index : (m2 ? m2.index : -1);
+        if (pos !== -1 && (bestPos === -1 || pos < bestPos)) {
+          bestPos = pos;
+        }
+      }
+      if (bestPos !== -1) {
+        neighborhoodMatches.push({ canonical: entry.canonical, pos: bestPos });
+        if (entry.city && !detectedCities.includes(entry.city)) {
+          detectedCities.push(entry.city);
+        }
+      }
+    }
+  }
   const detectedNeighborhoods = neighborhoodMatches
     .sort((a, b) => a.pos - b.pos)
     .map((m) => m.canonical);
