@@ -13,8 +13,9 @@ function mergeConstraints(primary = {}, secondary = {}) {
   const excludedAmenities = [...new Set([...(primary.excluded?.amenities || []), ...(secondary.excluded?.amenities || [])])];
   const excludedCategories = [...new Set([...(primary.excluded?.categories || []), ...(secondary.excluded?.categories || [])])];
   return {
+    ...primary,
     city,
-    cities: city ? [city] : [],
+    cities: city ? [city] : (primary.cities || []),
     neighborhood: primary.neighborhood || secondary.neighborhood || null,
     neighborhoods: primary.neighborhoods?.length ? primary.neighborhoods : (secondary.neighborhoods || []),
     category: categories[0] || null,
@@ -33,13 +34,19 @@ function mergeConstraints(primary = {}, secondary = {}) {
 
 /**
  * Fusionne les contraintes issues des règles déclaratives fastPath (Schema 1.0.0)
- * dans celles de la classification. La classification reste prioritaire en cas de conflit.
+ * dans celles de la classification. La classification et les exclusions restent prioritaires.
  */
 function mergeRuleConstraints(base = {}, ruleConstraints = null) {
   if (!ruleConstraints) return base;
   const merged = { ...base };
+  const excludedCats = new Set((merged.excluded?.categories || []).map((c) => String(c).toLowerCase()));
+  const excludedAmenities = new Set((merged.excluded?.amenities || []).map((a) => String(a).toLowerCase()));
 
-  if (ruleConstraints.category && !merged.category) {
+  if (
+    ruleConstraints.category &&
+    !merged.category &&
+    !excludedCats.has(String(ruleConstraints.category).toLowerCase())
+  ) {
     merged.category = ruleConstraints.category;
     merged.categories = [ruleConstraints.category];
   }
@@ -47,7 +54,8 @@ function mergeRuleConstraints(base = {}, ruleConstraints = null) {
   if (ruleConstraints.budgetLevel && !merged.budgetLevel) merged.budgetLevel = ruleConstraints.budgetLevel;
   if (ruleConstraints.situation && !merged.situation) merged.situation = ruleConstraints.situation;
   if (ruleConstraints.amenities?.length) {
-    merged.amenities = [...new Set([...(merged.amenities || []), ...ruleConstraints.amenities])];
+    const allowed = ruleConstraints.amenities.filter((a) => !excludedAmenities.has(String(a).toLowerCase()));
+    merged.amenities = [...new Set([...(merged.amenities || []), ...allowed])];
   }
   if (Number.isFinite(ruleConstraints.maxBudget)) merged.maxBudget = ruleConstraints.maxBudget;
   if (ruleConstraints.nearMe) merged.nearMe = true;
@@ -120,7 +128,10 @@ export function arbitrateUnderstanding({ normalized, fastPath, classification, s
   // Résolution ciblée si le bot avait posé une question de clarification (pendingQuestion)
   const pendingResolution = resolvePendingQuestion({ memory, classification, normalized });
   if (pendingResolution) {
-    return createTurnUnderstanding({ ...base, ...pendingResolution });
+    const mergedPendingConstraints = pendingResolution.constraints
+      ? mergeConstraints(base.constraints, pendingResolution.constraints)
+      : base.constraints;
+    return createTurnUnderstanding({ ...base, ...pendingResolution, constraints: mergedPendingConstraints });
   }
 
   const ruleSuggestsDiscovery = fastPath?.ruleMatched && fastPath.ruleIntent === "DISCOVER_ACTIVITIES";
@@ -152,7 +163,7 @@ export function arbitrateUnderstanding({ normalized, fastPath, classification, s
   }
 
   if (llmClassification?.intent && llmClassification.intent !== "UNKNOWN") {
-    const mergedConstraints = mergeConstraints(classification.constraints, llmClassification.constraints);
+    const mergedConstraints = mergeConstraints(base.constraints, llmClassification.constraints);
     return createTurnUnderstanding({
       ...base,
       constraints: mergedConstraints,

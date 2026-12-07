@@ -31,7 +31,16 @@ import { isAlternativeRequest } from "../../understanding/classification/chatDia
 import { STATIC_INTENT_KEYS, routeExplorerIntent } from "./chatExplorerIntentRouter.service.js";
 
 const idOf = (a) => String(a._id ?? a.id);
-const RELAX_LABELS = { neighborhood: "quartier", amenities: "équipements", budget: "budget", city: "ville" };
+const RELAX_LABELS = {
+  neighborhood: "quartier",
+  amenities: "équipements",
+  promo: "promotions",
+  event: "événements",
+  situation: "situation",
+  budget: "budget",
+  city: "ville",
+  category: "catégorie",
+};
 
 async function handleStatic({ understanding, state, ctx }) {
   const nextState = understanding.intent === "RESET_SEARCH" ? resetSearchContext(state) : state;

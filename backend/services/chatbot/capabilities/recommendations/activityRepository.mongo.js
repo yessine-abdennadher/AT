@@ -10,13 +10,13 @@ export function createMongoActivityRepository() {
       if (mongoose.connection.readyState !== 1) return [];
       const actModule = await import("../../../../models/Activity.js");
       const Activity = actModule.Activity || actModule.default;
-      return Activity.find(query).limit(limit).lean();
+      return Activity.find({ isApproved: true, ...query }).limit(limit).lean();
     },
     async findById(id) {
       if (mongoose.connection.readyState !== 1 || !id) return null;
       const actModule = await import("../../../../models/Activity.js");
       const Activity = actModule.Activity || actModule.default;
-      return Activity.findById(id).lean().catch(() => null);
+      return Activity.findOne({ _id: id, isApproved: true }).lean().catch(() => null);
     },
   };
 }

@@ -33,7 +33,7 @@ export function formatActivityCard(activity = {}) {
   const rating =
     activity.rating !== undefined && activity.rating !== null && Number.isFinite(Number(activity.rating))
       ? Number(activity.rating)
-      : 4.5;
+      : null;
 
   const address = typeof activity.address === "string" ? activity.address.trim() : "";
   const amenities = Array.isArray(activity.amenities)

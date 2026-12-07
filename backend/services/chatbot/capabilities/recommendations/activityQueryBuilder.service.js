@@ -16,8 +16,12 @@ const categoryRegex = (category) => new RegExp((CATEGORY_ALIASES[category] || [c
 
 function amenityClause(amenity) {
   switch (amenity) {
+    case "wifi": return { $or: [{ wifiQuality: { $in: ["basic", "fast"] } }, { amenities: rx("wifi") }] };
     case "climatisation": return { $or: [{ hasAirConditioning: true }, { amenities: rx("clim") }] };
     case "power_backup": return { $or: [{ hasPowerBackup: true }, { amenities: rx("backup|electrog|générateur") }] };
+    case "parking": return { $or: [{ parkingAccess: { $in: ["street", "private"] } }, { amenities: rx("parking") }] };
+    case "calme": return { $or: [{ noiseLevel: "quiet" }, { amenities: rx("calme") }] };
+    case "music": return { $or: [{ liveMusic: true }, { amenities: rx("musi") }] };
     default: return { amenities: rx(amenity.replace("_", " ")) };
   }
 }

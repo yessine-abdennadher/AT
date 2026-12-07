@@ -5,6 +5,29 @@ import { callGeminiClassifier } from "./providers/geminiFlashClassifier.provider
 import { callGroqClassifier } from "./providers/groqLlamaClassifier.provider.js";
 import { sanitizeClassifiedPayload } from "./validators/llmIntentOutput.validator.js";
 
+const circuitState = {
+  gemini: { failures: 0, openUntil: 0 },
+  groq: { failures: 0, openUntil: 0 },
+};
+
+function isCircuitOpen(provider) {
+  return Date.now() < circuitState[provider].openUntil;
+}
+
+function recordSuccess(provider) {
+  circuitState[provider].failures = 0;
+  circuitState[provider].openUntil = 0;
+}
+
+function recordFailure(provider, err) {
+  const s = circuitState[provider];
+  s.failures += 1;
+  if (s.failures >= 3) {
+    s.openUntil = Date.now() + 60_000;
+  }
+  console.warn(`[chatLlmIntentClassifier] ${provider} failed (${s.failures}):`, err?.message || err);
+}
+
 /**
  * Classifieur d'intention LLM (Étape 4 — dernier recours isolé).
  * Gemini Flash en priorité pour la Derja tunisienne, Groq Llama en secours.
@@ -12,6 +35,7 @@ import { sanitizeClassifiedPayload } from "./validators/llmIntentOutput.validato
  */
 export async function classifyIntentWithLlm({
   text = "",
+  context = {},
   env = process.env,
   fetchImpl = globalThis.fetch,
   timeoutMs = LLM_CLASSIFIER_CONFIG.DEFAULT_TIMEOUT_MS,
@@ -23,14 +47,18 @@ export async function classifyIntentWithLlm({
   }
 
   const { supportedIntents } = loadFastPathCatalogs();
-  const prompt = buildClassifierPrompt(text, [...supportedIntents]);
+  const prompt = buildClassifierPrompt(text, [...supportedIntents], context);
 
-  const runWithTimeout = async (fn) => {
+  const runWithTimeout = async (provider, fn) => {
+    if (isCircuitOpen(provider)) return null;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      return await fn(controller.signal);
-    } catch {
+      const result = await fn(controller.signal);
+      if (result) recordSuccess(provider);
+      return result;
+    } catch (err) {
+      recordFailure(provider, err);
       return null;
     } finally {
       clearTimeout(timer);
@@ -39,20 +67,25 @@ export async function classifyIntentWithLlm({
 
   try {
     let raw = null;
+    let usedModel = null;
     if (geminiKey) {
       const model = env.CHATBOT_GEMINI_INTENT_MODEL || LLM_CLASSIFIER_CONFIG.DEFAULT_GEMINI_MODEL;
-      raw = await runWithTimeout((signal) =>
+      raw = await runWithTimeout("gemini", (signal) =>
         callGeminiClassifier({ prompt, apiKey: geminiKey, model, fetchImpl, signal })
       );
+      if (raw) usedModel = model;
     }
     if (!raw && groqKey) {
       const model = env.CHATBOT_GROQ_INTENT_MODEL || LLM_CLASSIFIER_CONFIG.DEFAULT_GROQ_MODEL;
-      raw = await runWithTimeout((signal) =>
+      raw = await runWithTimeout("groq", (signal) =>
         callGroqClassifier({ prompt, apiKey: groqKey, model, fetchImpl, signal })
       );
+      if (raw) usedModel = model;
     }
-    return sanitizeClassifiedPayload(raw, supportedIntents);
-  } catch {
+    const sanitized = sanitizeClassifiedPayload(raw, supportedIntents);
+    return sanitized ? { ...sanitized, model: usedModel } : null;
+  } catch (err) {
+    console.warn("[chatLlmIntentClassifier] unexpected error:", err?.message || err);
     return null;
   }
 }

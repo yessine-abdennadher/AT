@@ -49,7 +49,7 @@ export function distanceFromUserKm(activity, userCoords) {
  */
 export function scoreActivity(activity, constraints = {}, { now = new Date(), userCoords = null } = {}) {
   let score = Number(activity.rating) || 0;
-  if (activity.promotion) score += 0.6;
+  if (activity.promotion?.isPromo) score += 0.6;
   const amenities = (activity.amenities || []).map((a) => String(a).toLowerCase());
   for (const wanted of constraints.amenities || []) {
     if (amenities.some((a) => a.includes(wanted.replace("_", " ")))) score += 0.5;

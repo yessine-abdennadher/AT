@@ -11,11 +11,30 @@ export function extractActivityFacts(intent, activity) {
     case "ASK_OPENING_HOURS":
       return pick({ openingTime: activity.openingTime, closingTime: activity.closingTime, openDays: activity.openDays });
     case "ASK_MENU_OR_PRICE":
-      return pick({ menuUrl: activity.menuUrl, menuImageUrl: activity.menuImageUrl, price: activity.price });
-    case "ASK_LOCATION_OR_MAPS":
-      return pick({ address: activity.address, city: activity.city, mapsUrl: activity.mapsUrl, locationName: activity.locationName });
+      return pick({
+        menuUrl: activity.menu?.pdfUrl || activity.menuUrl,
+        menuImageUrl: activity.menu?.images?.[0] || activity.menuImageUrl,
+        price: activity.price,
+      });
+    case "ASK_LOCATION_OR_MAPS": {
+      const coords = activity.coordinates;
+      const derivedMapsUrl =
+        coords?.latitude && coords?.longitude
+          ? `https://www.google.com/maps?q=${coords.latitude},${coords.longitude}`
+          : undefined;
+      return pick({
+        address: activity.address,
+        city: activity.city,
+        mapsUrl: activity.mapsUrl || derivedMapsUrl,
+        locationName: activity.locationName,
+      });
+    }
     case "ASK_CONTACT_OR_SOCIAL":
-      return pick({ phone: activity.phone, whatsapp: activity.whatsapp ? String(activity.whatsapp).replace(/[^0-9]/g, "") : undefined, instagram: activity.instagram });
+      return pick({
+        phone: activity.phone,
+        whatsapp: activity.whatsapp ? String(activity.whatsapp).replace(/[^0-9]/g, "") : undefined,
+        instagram: activity.instagram || activity.tiktok,
+      });
     default:
       return { available: false, values: {} };
   }

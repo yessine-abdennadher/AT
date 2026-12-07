@@ -95,7 +95,9 @@ export const buildRecommendationQuery = (filters = {}) => {
     const resolvedGeo = resolveGeoLocation(rawCity);
     const escaped = escapeRegex(rawCity);
     const cityRegex = new RegExp(escaped, "i");
-    query.city = { $regex: escaped, $options: "i" };
+    if (!filters.strictMode) {
+      query.city = { $regex: escaped, $options: "i" };
+    }
 
     const cityFields = [
       "city",
@@ -128,9 +130,16 @@ export const buildRecommendationQuery = (filters = {}) => {
     query.price = { $lte: Number(filters.budgetMax) };
   }
 
+  const strictAnd = [];
   const possibleMatches = [];
-  if (filters.category) possibleMatches.push({ category: filters.category });
-  if (filters.type) possibleMatches.push({ type: filters.type });
+  if (filters.category) {
+    if (filters.strictMode) strictAnd.push({ category: filters.category });
+    else possibleMatches.push({ category: filters.category });
+  }
+  if (filters.type) {
+    if (filters.strictMode) strictAnd.push({ type: filters.type });
+    else possibleMatches.push({ type: filters.type });
+  }
 
   // Si le budget est flexible
   if (!isBudgetStrict && filters.budgetMax !== undefined && Number.isFinite(Number(filters.budgetMax))) {
@@ -159,7 +168,34 @@ export const buildRecommendationQuery = (filters = {}) => {
     possibleMatches.push({ isOpenNow: true });
   }
 
-  if (filters.hasPromo) possibleMatches.push({ "promotion.isPromo": true });
+  if (filters.hasPromo) {
+    if (filters.strictMode) strictAnd.push({ "promotion.isPromo": true });
+    else possibleMatches.push({ "promotion.isPromo": true });
+  }
+
+  if (filters.hasEvent) {
+    if (filters.strictMode) strictAnd.push({ "events.0": { $exists: true } });
+    else possibleMatches.push({ "events.0": { $exists: true } });
+  }
+
+  if (filters.strictMode && Array.isArray(filters.excluded?.categories) && filters.excluded.categories.length) {
+    for (const exCat of filters.excluded.categories) {
+      const rxEx = new RegExp(escapeRegex(exCat), "i");
+      strictAnd.push({ category: { $not: rxEx }, type: { $not: rxEx } });
+    }
+  }
+
+  if (filters.strictMode && Array.isArray(filters.amenities) && filters.amenities.length) {
+    for (const am of filters.amenities) {
+      if (am === "wifi") strictAnd.push({ $or: [{ wifiQuality: { $in: ["basic", "fast"] } }, { amenities: /wifi/i }] });
+      else if (am === "climatisation") strictAnd.push({ $or: [{ hasAirConditioning: true }, { amenities: /clim/i }] });
+      else if (am === "power_backup") strictAnd.push({ $or: [{ hasPowerBackup: true }, { amenities: /backup|electrog/i }] });
+      else if (am === "parking") strictAnd.push({ $or: [{ parkingAccess: { $in: ["street", "private"] } }, { amenities: /parking/i }] });
+      else if (am === "calme") strictAnd.push({ $or: [{ noiseLevel: "quiet" }, { amenities: /calme/i }] });
+      else if (am === "music") strictAnd.push({ $or: [{ liveMusic: true }, { amenities: /musi/i }] });
+      else strictAnd.push({ amenities: new RegExp(escapeRegex(String(am).replace(/_/g, " ")), "i") });
+    }
+  }
 
   // Sortie ce soir
   if (filters.situation === "night" || filters.when === "tonight") {
@@ -181,6 +217,10 @@ export const buildRecommendationQuery = (filters = {}) => {
         { openDays: { $in: ["Samedi", "Dimanche", "Tous les jours", "Week-end"] } },
       ],
     });
+  }
+
+  if (strictAnd.length) {
+    query.$and = [...(query.$and || []), ...strictAnd];
   }
 
   if (possibleMatches.length) {

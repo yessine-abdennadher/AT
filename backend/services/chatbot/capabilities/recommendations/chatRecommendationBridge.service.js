@@ -27,7 +27,7 @@ const CATEGORY_CANONICAL_MAP = {
  * Traduit les contraintes NLU en filtres pour le moteur centralisé de recommandation.
  */
 export function buildCentralRecommendationFilters(constraints = {}) {
-  const filters = {};
+  const filters = { strictMode: true };
 
   if (typeof constraints.city === "string" && constraints.city.trim()) {
     filters.city = constraints.city.trim();
@@ -77,6 +77,18 @@ export function buildCentralRecommendationFilters(constraints = {}) {
     filters.hasEvent = true;
   }
 
+  if (Array.isArray(constraints.amenities) && constraints.amenities.length) {
+    filters.amenities = constraints.amenities;
+  }
+
+  if (constraints.excluded && (constraints.excluded.categories?.length || constraints.excluded.amenities?.length)) {
+    filters.excluded = constraints.excluded;
+  }
+
+  if (Array.isArray(constraints.vibes) && constraints.vibes.length) {
+    filters.vibes = constraints.vibes;
+  }
+
   if (constraints.isEvening || constraints.situation === "night") {
     filters.isEvening = true;
     filters.situation = "night";
@@ -110,7 +122,12 @@ export async function findChatRecommendations({
     try {
       const { getRecommendations } = await import("../../../activity-recommendation.service.js");
       const filters = buildCentralRecommendationFilters(constraints);
+      if (userCoords && Number.isFinite(Number(userCoords.latitude ?? userCoords.lat))) {
+        filters.userLatitude = Number(userCoords.latitude ?? userCoords.lat);
+        filters.userLongitude = Number(userCoords.longitude ?? userCoords.lng ?? userCoords.lon);
+      }
 
+      const fetchLimit = limit + exclude.size;
       let activities = [];
       let relaxed = [];
 
@@ -162,8 +179,20 @@ export async function findChatRecommendations({
         activities = (result.activities || []).filter((a) => !exclude.has(String(a._id ?? a.id)));
 
         // Si 0 résultat avec filtres stricts, tenter un relâchement progressif en cascade
-        if (!activities.length && (filters.situation || filters.budgetMax || filters.category || filters.city)) {
+        if (!activities.length && (filters.amenities?.length || filters.hasPromo || filters.hasEvent || filters.situation || filters.budgetMax || filters.city || filters.category)) {
           const relaxedFilters = { ...filters };
+          if (relaxedFilters.amenities?.length) {
+            delete relaxedFilters.amenities;
+            relaxed.push("amenities");
+          }
+          if (relaxedFilters.hasPromo) {
+            delete relaxedFilters.hasPromo;
+            relaxed.push("promo");
+          }
+          if (relaxedFilters.hasEvent) {
+            delete relaxedFilters.hasEvent;
+            relaxed.push("event");
+          }
           if (relaxedFilters.situation) {
             delete relaxedFilters.situation;
             relaxed.push("situation");
@@ -172,22 +201,23 @@ export async function findChatRecommendations({
             relaxedFilters.budgetMax = relaxedFilters.budgetMax * 1.4;
             relaxed.push("budget");
           }
-          let relaxedResult = await getRecommendations(relaxedFilters, "rating", { page: 1, limit });
+          let relaxedResult = await getRecommendations(relaxedFilters, "rating", { page: 1, limit: fetchLimit });
           activities = (relaxedResult.activities || []).filter((a) => !exclude.has(String(a._id ?? a.id)));
 
-          // Relâcher la catégorie dans la ville si toujours vide
-          if (!activities.length && relaxedFilters.category) {
-            delete relaxedFilters.category;
-            relaxed.push("catégorie");
-            relaxedResult = await getRecommendations(relaxedFilters, "rating", { page: 1, limit });
+          // Relâcher la ville avant la catégorie
+          if (!activities.length && relaxedFilters.city) {
+            delete relaxedFilters.city;
+            relaxed.push("city");
+            relaxedResult = await getRecommendations(relaxedFilters, "rating", { page: 1, limit: fetchLimit });
             activities = (relaxedResult.activities || []).filter((a) => !exclude.has(String(a._id ?? a.id)));
           }
 
-          // Relâcher la ville si toujours vide
-          if (!activities.length && relaxedFilters.city) {
-            delete relaxedFilters.city;
-            relaxed.push("ville");
-            relaxedResult = await getRecommendations(relaxedFilters, "rating", { page: 1, limit });
+          // Relâcher la catégorie (+ type) en dernier recours
+          if (!activities.length && (relaxedFilters.category || relaxedFilters.type)) {
+            delete relaxedFilters.category;
+            delete relaxedFilters.type;
+            relaxed.push("category");
+            relaxedResult = await getRecommendations(relaxedFilters, "rating", { page: 1, limit: fetchLimit });
             activities = (relaxedResult.activities || []).filter((a) => !exclude.has(String(a._id ?? a.id)));
           }
         }
@@ -207,8 +237,8 @@ export async function findChatRecommendations({
         isZoneAlternative,
         requestedZone,
       };
-    } catch {
-      // Repli sur le fallback repository en cas d'erreur de moteur
+    } catch (err) {
+      console.error("[chatRecommendationBridge] fallback:", err?.message || err);
     }
   }
 
