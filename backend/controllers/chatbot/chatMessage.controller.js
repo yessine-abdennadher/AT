@@ -22,7 +22,7 @@ function sanitizeCoords(raw) {
   return { latitude: lat, longitude: lng };
 }
 
-function stripPublicTrace(botMessage, allowDebug = false) {
+export function stripPublicTrace(botMessage, allowDebug = false) {
   if (!botMessage || allowDebug || !botMessage.metadata?.trace) return botMessage;
   const { trace: _removed, ...restMeta } = botMessage.metadata;
   return { ...botMessage, metadata: restMeta };

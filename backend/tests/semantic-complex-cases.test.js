@@ -129,7 +129,7 @@ describe("Semantic Understanding - Complex Cases", () => {
       });
 
       assert.equal(understanding.intent, "DISCOVER_ACTIVITIES");
-      assert.equal(understanding.constraints.category, "cafe");
+      assert.ok(understanding.constraints.categories.includes("cafe"), `Doit inclure cafe: ${understanding.constraints.categories}`);
       assert.equal(understanding.constraints.budgetLevel, "low");
       assert.ok(understanding.constraints.amenities.includes("wifi"), "Doit inclure wifi");
       assert.ok(understanding.constraints.amenities.includes("terrasse"), "Doit inclure terrasse");

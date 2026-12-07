@@ -39,8 +39,8 @@ test("Prod P2 - Guards localises (FR / EN / AR / Derja)", () => {
 });
 
 test("Prod P0 - Ownership session.userId applique sur session, history et feedback", async () => {
-  const sessionId = "sess_12345678";
-  const token = "a".repeat(32);
+  const sessionId = "44444444-4444-4444-8444-444444444444";
+  const token = "a".repeat(43);
   const ownedSession = { sessionId, userId: "owner-1", messages: [{ _id: "m1", text: "hi" }] };
   const sessionStore = { getChatSession: async () => ownedSession };
 

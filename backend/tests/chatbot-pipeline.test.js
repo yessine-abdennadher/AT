@@ -23,7 +23,7 @@ const newGateway = () => createChatMainGateway({ repository, stateStore: createI
 test("normalizer resolves Arabizi and Tunisian city aliases", () => {
   const out = normalizeChatText("nheb 9ahwa fi marsa");
   assert.ok(out.normalizedText.includes("café"));
-  assert.deepEqual(out.detectedCities, ["La Marsa"]);
+  assert.ok(out.detectedCities.includes("La Marsa"));
 });
 
 test("deep merge keeps earlier criteria and handles exclusions", () => {

@@ -109,4 +109,5 @@ export async function runArchitectureCheck() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const res = await runArchitectureCheck();
   console.log(JSON.stringify(res, null, 2));
+  if (!res.passed) process.exitCode = 1;
 }

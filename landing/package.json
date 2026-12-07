@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node --test src/components/chat/ChatConversation.test.mjs src/routes/adminAccess.test.mjs src/services/adminMfa.test.mjs",
     "preview": "vite preview",
     "generate-pwa-assets": "node ./node_modules/@vite-pwa/assets-generator/bin/pwa-assets-generator.mjs --config pwa-assets.config.ts"
   },

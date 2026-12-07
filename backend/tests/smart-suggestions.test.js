@@ -26,14 +26,14 @@ test("neighborhood normalization resolves Sfax delegations and auto-infers city 
 test("smart suggestions engine generates progressive step-by-step chips", () => {
   // Étape 1 : IDLE sans GPS (FR & Derja)
   const step1NoGpsFr = getSmartSuggestions({ status: "IDLE", lang: "fr", hasGps: false });
-  assert.deepEqual(step1NoGpsFr, ["Activer position 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"]);
+  assert.deepEqual(step1NoGpsFr, ["Activer position", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"]);
 
   const step1NoGpsDerja = getSmartSuggestions({ status: "IDLE", lang: "derja", hasGps: false });
-  assert.deepEqual(step1NoGpsDerja, ["Khaddem GPS 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"]);
+  assert.deepEqual(step1NoGpsDerja, ["Khaddem GPS", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"]);
 
   // Étape 1 : IDLE avec GPS actif
   const step1WithGps = getSmartSuggestions({ status: "IDLE", lang: "fr", hasGps: true });
-  assert.deepEqual(step1WithGps, ["Autour de moi 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"]);
+  assert.deepEqual(step1WithGps, ["Autour de moi", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"]);
 
   // Étape 2 : Zone sélectionnée (ex: Gremda), proposition de catégories pures
   const step2 = getSmartSuggestions({
