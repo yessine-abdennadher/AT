@@ -42,6 +42,16 @@ export function composeResponse({
   }
 
   const cards = planSteps ? planSteps.filter((s) => s.activity).map((s) => cardOf(s.activity)) : activities.map(cardOf);
+  const serializedPlanSteps = planSteps
+    ? planSteps.map((step, i) => ({
+        stepIndex: step.stepIndex ?? i + 1,
+        category: step.category,
+        activityId: step.activityId || (step.activity ? String(step.activity._id ?? step.activity.id ?? "") : null),
+        activity: step.activity ? cardOf(step.activity) : null,
+        status: step.status || (step.activity ? "done" : "empty"),
+      }))
+    : undefined;
+
   return {
     resolution,
     message: {
@@ -57,7 +67,14 @@ export function composeResponse({
         isZoneAlternative,
         constraints,
       }),
-      metadata: { intentKey, variantId: resolution.variantId, lang: resolution.lang, cards, isZoneAlternative },
+      metadata: {
+        intentKey,
+        variantId: resolution.variantId,
+        lang: resolution.lang,
+        cards,
+        ...(serializedPlanSteps ? { planSteps: serializedPlanSteps } : {}),
+        isZoneAlternative,
+      },
     },
   };
 }

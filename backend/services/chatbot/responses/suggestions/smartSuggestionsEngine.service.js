@@ -10,20 +10,20 @@
 
 const STEP1_ZONES = {
   fr: {
-    noGps: ["Activer position 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
-    withGps: ["Autour de moi 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
+    noGps: ["Activer position", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
+    withGps: ["Autour de moi", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
   },
   derja: {
-    noGps: ["Khaddem GPS 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
-    withGps: ["Ba7dheya 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
+    noGps: ["Khaddem GPS", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
+    withGps: ["Ba7dheya", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"],
   },
   ar: {
-    noGps: ["تفعيل الموقع 📍", "قرمدة", "الشيحية", "ساقية الزيت", "وسط المدينة"],
-    withGps: ["قريب مني 📍", "قرمدة", "الشيحية", "ساقية الزيت", "وسط المدينة"],
+    noGps: ["تفعيل الموقع", "قرمدة", "الشيحية", "ساقية الزيت", "وسط المدينة"],
+    withGps: ["قريب مني", "قرمدة", "الشيحية", "ساقية الزيت", "وسط المدينة"],
   },
   en: {
-    noGps: ["Enable GPS 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Downtown"],
-    withGps: ["Near me 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Downtown"],
+    noGps: ["Enable GPS", "Gremda", "Chihia", "Sakiet Ezzit", "Downtown"],
+    withGps: ["Near me", "Gremda", "Chihia", "Sakiet Ezzit", "Downtown"],
   },
 };
 

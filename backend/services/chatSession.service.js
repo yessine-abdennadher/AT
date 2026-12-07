@@ -34,7 +34,7 @@ export const createChatSessionStore = ({ ChatSessionModel = ChatSession } = {}) 
     const lang = ["fr", "ar", "en", "derja"].includes(language) ? language : "fr";
 
     let welcomeText = "Bonjour ! Je suis KharjaBot, votre assistant de sorties. Que cherchez-vous ?";
-    let initialSuggestions = ["Activer position 📍", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"];
+    let initialSuggestions = ["Activer position", "Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"];
     try {
       const resolved = resolveResponse({ intentKey: "GREETING", lang });
       if (resolved && resolved.text) welcomeText = resolved.text;
