@@ -13,7 +13,7 @@ const RESUME_KEYWORDS = [
   "kamel el kharja",
   "واصل",
   "كمل البرنامج",
-  "البرنامج",
+  "واصل البرنامج",
 ];
 
 const CANCEL_PLAN_KEYWORDS = [

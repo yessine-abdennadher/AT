@@ -65,7 +65,7 @@ export function replaceOutingPlanStep(state, stepIndex, newActivity) {
 
 export function pauseOutingPlan(state, { reason = "incidental_question" } = {}) {
   const plan = state?.plan;
-  if (!isOutingPlanActive(plan)) return state;
+  if (!isOutingPlanActive(plan) || plan.status === "paused") return state;
 
   const now = new Date().toISOString();
   const stack = Array.isArray(plan.interruptStack) ? [...plan.interruptStack] : [];

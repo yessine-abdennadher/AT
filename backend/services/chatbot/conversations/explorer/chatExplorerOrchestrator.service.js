@@ -350,7 +350,9 @@ async function handleDetail({ understanding, state, ctx }) {
         break;
       default:
     }
-    if (intentKey !== "DETAIL_UNAVAILABLE" && !Object.values(vars).every(Boolean)) intentKey = "DETAIL_UNAVAILABLE";
+    if (intentKey !== "DETAIL_UNAVAILABLE" && !Object.values(vars).every((v) => v !== undefined && v !== null && v !== "")) {
+      intentKey = "DETAIL_UNAVAILABLE";
+    }
   }
 
   const composed = composeResponse({
@@ -457,7 +459,8 @@ async function handleActivePlanFollowUp({ understanding, state, ctx }) {
   // 2. Vérification du budget ou résumé du programme (Scénario 24 Tours 10-12)
   const totalBudget = steps.reduce((sum, s) => sum + (Number.isFinite(s.activityPrice) ? s.activityPrice : 20), 0);
   const maxB = state.activeConstraints?.maxBudget || 100;
-  const summaryLine = `Programme final (${steps.map((s) => s.activityName || s.category).join(" -> ")}) — Total estimé : ${totalBudget} DT (Budget max : ${maxB} DT respecté).`;
+  const budgetNote = totalBudget <= maxB ? `Budget max : ${maxB} DT respecté` : `Budget max : ${maxB} DT dépassé de ${totalBudget - maxB} DT`;
+  const summaryLine = `Programme final (${steps.map((s) => s.activityName || s.category).join(" -> ")}) — Total estimé : ${totalBudget} DT (${budgetNote}).`;
   const composed = composeResponse({
     intentKey: "PLAN_SUCCESS",
     lang,
@@ -532,6 +535,10 @@ export async function runExplorerTurn({ understanding, state, repository, compos
 
   if (eligibility.decision === "RESUME_PLAN") {
     return handleResumePlan({ understanding, state, ctx });
+  }
+
+  if (eligibility.decision === "NEXT_STEP" || eligibility.decision === "CHANGE_STEP") {
+    return handleActivePlanFollowUp({ understanding, state, ctx });
   }
 
   if (eligibility.decision === "CANCEL_PLAN") {

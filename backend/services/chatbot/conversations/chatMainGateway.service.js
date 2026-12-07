@@ -111,6 +111,19 @@ export function createChatMainGateway({
           mood: null,
           neighborhood: null,
           neighborhoods: [],
+          _resetFields: [
+            "category",
+            "categories",
+            "budgetLevel",
+            "maxBudget",
+            "situation",
+            "group",
+            "mood",
+            "neighborhood",
+            "neighborhoods",
+            "hasPromo",
+            "hasEvent",
+          ],
         },
       };
     } else if (isOtherZoneChip) {
@@ -121,6 +134,19 @@ export function createChatMainGateway({
           ...understanding.constraints,
           neighborhood: null,
           neighborhoods: [],
+          _resetFields: [
+            "category",
+            "categories",
+            "budgetLevel",
+            "maxBudget",
+            "situation",
+            "group",
+            "mood",
+            "neighborhood",
+            "neighborhoods",
+            "hasPromo",
+            "hasEvent",
+          ],
         },
       };
     }

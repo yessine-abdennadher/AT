@@ -5,8 +5,16 @@ const union = (a = [], b = []) => [...new Set([...a, ...b])];
  * une exclusion retire l'élément correspondant des critères positifs (et inversement).
  */
 export function deepMergeConstraints(previous, incoming = {}) {
-  const prev = previous || {};
+  const resetSet = new Set(Array.isArray(incoming?._resetFields) ? incoming._resetFields : []);
+  const prev = { ...(previous || {}) };
+  for (const field of resetSet) {
+    if (Array.isArray(prev[field])) prev[field] = [];
+    else if (typeof prev[field] === "boolean") prev[field] = false;
+    else prev[field] = null;
+  }
+
   const inc = incoming || {};
+  const cityChanged = Boolean(inc.city && prev.city && inc.city.toLowerCase() !== prev.city.toLowerCase());
   const excludedAmenities = union(prev.excluded?.amenities, inc.excluded?.amenities);
   const excludedCategories = union(prev.excluded?.categories, inc.excluded?.categories)
     .filter((c) => !(inc.categories || []).includes(c));
@@ -22,12 +30,11 @@ export function deepMergeConstraints(previous, incoming = {}) {
   const group = inc.group || prev.group || null;
   if (inc.group === "couple" && prev.group === "friends") {
     categories = categories.filter((c) => c !== "friends");
-    if (!categories.length) categories = ["couple"];
   }
 
   const neighborhoods = inc.neighborhoods?.length
-    ? union(inc.neighborhoods, prev.neighborhoods)
-    : (prev.neighborhoods || []);
+    ? union(inc.neighborhoods, cityChanged ? [] : prev.neighborhoods)
+    : (cityChanged ? [] : (prev.neighborhoods || []));
 
   const maxBudget = Number.isFinite(inc.maxBudget)
     ? inc.maxBudget
@@ -35,14 +42,16 @@ export function deepMergeConstraints(previous, incoming = {}) {
     ? prev.maxBudget
     : null;
 
-  const budgetLevel = inc.budgetLevel || prev.budgetLevel || (Number.isFinite(maxBudget) && maxBudget <= 35 ? "low" : null);
+  const budgetLevel = Number.isFinite(inc.maxBudget)
+    ? (inc.maxBudget <= 35 ? "low" : inc.maxBudget >= 100 ? "high" : null)
+    : (inc.budgetLevel || prev.budgetLevel || (Number.isFinite(maxBudget) && maxBudget <= 35 ? "low" : null));
 
   const vibes = union(prev.vibes, inc.vibes);
   const hasVibeConflict = VibesConflict(amenities, vibes);
 
   return {
     city: inc.city || prev.city || null,
-    neighborhood: inc.neighborhood || prev.neighborhood || neighborhoods[0] || null,
+    neighborhood: inc.neighborhood || (cityChanged ? null : prev.neighborhood) || neighborhoods[0] || null,
     neighborhoods,
     category: categories[0] || null,
     categories,
@@ -54,13 +63,14 @@ export function deepMergeConstraints(previous, incoming = {}) {
     group,
     mood: inc.mood || prev.mood || null,
     hasPromo: Boolean(inc.hasPromo || prev.hasPromo),
+    hasEvent: Boolean(inc.hasEvent || prev.hasEvent),
     isEvening: Boolean(inc.isEvening || prev.isEvening),
     amenities,
     vibes,
     urgency: inc.urgency || prev.urgency || null,
     excluded: { amenities: cleanedExcludedAmenities, categories: excludedCategories },
-    hasContradiction: Boolean(inc.hasContradiction || prev.hasContradiction || hasVibeConflict),
-    contradictionType: inc.contradictionType || prev.contradictionType || (hasVibeConflict ? "vibe_quiet_vs_loud" : null),
+    hasContradiction: Boolean(inc.hasContradiction || hasVibeConflict),
+    contradictionType: inc.contradictionType || (hasVibeConflict ? "vibe_quiet_vs_loud" : null),
   };
 }
 

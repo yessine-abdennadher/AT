@@ -12,6 +12,7 @@ export function resetSearchContext(state) {
     status: "IDLE",
     activeConstraints: emptyConstraints(),
     lastResultIds: [],
+    lastResults: [],
     shownActivityIds: [],
     focusedActivityId: null,
     pendingQuestion: null,
