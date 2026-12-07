@@ -1,8 +1,8 @@
 {
   "DISCOVER_SUCCESS": [
-    { "id": "disc_fr_1", "text": "J'ai trouvé {count} lieu(x) qui correspondent à votre recherche :" },
-    { "id": "disc_fr_2", "text": "Voici {count} suggestion(s) pour vous :" },
-    { "id": "disc_fr_3", "text": "{count} option(s) semblent parfaites pour votre sortie :" }
+    { "id": "disc_fr_1", "text": "J'ai trouvé {count, plural, one {1 lieu} other {# lieux}} qui correspondent à votre recherche :" },
+    { "id": "disc_fr_2", "text": "Voici {count, plural, one {1 suggestion} other {# suggestions}} pour vous :" },
+    { "id": "disc_fr_3", "text": "{count, plural, one {1 option} other {# options}} semblent parfaites pour votre sortie :" }
   ],
   "DISCOVER_BOREDOM_RELIEF": [
     { "id": "bored_fr_1", "text": "Marre de la routine et envie de changer d'air ? Voici de superbes sorties pour vous changer les idées :" },
@@ -45,9 +45,9 @@
     { "id": "eve_fr_3", "text": "Ambiance nocturne garantie : découvrez ces lieux parfaits pour passer la soirée :" }
   ],
   "DISCOVER_RELAXED": [
-    { "id": "relax_fr_1", "text": "Rien d'exactement conforme, mais j'ai élargi la recherche ({relaxed}). Voici {count} option(s) :" },
-    { "id": "relax_fr_2", "text": "Pas de correspondance stricte. En assouplissant ({relaxed}), je trouve {count} lieu(x) :" },
-    { "id": "relax_fr_3", "text": "J'ai relâché un critère ({relaxed}) pour vous proposer {count} lieu(x) :" }
+    { "id": "relax_fr_1", "text": "Rien d'exactement conforme, mais j'ai élargi la recherche ({relaxed}). Voici {count, plural, one {1 option} other {# options}} :" },
+    { "id": "relax_fr_2", "text": "Pas de correspondance stricte. En assouplissant ({relaxed}), je trouve {count, plural, one {1 lieu} other {# lieux}} :" },
+    { "id": "relax_fr_3", "text": "J'ai relâché un critère ({relaxed}) pour vous proposer {count, plural, one {1 lieu} other {# lieux}} :" }
   ],
   "DISCOVER_EMPTY": [
     { "id": "empty_fr_1", "text": "Je n'ai trouvé aucun lieu pour ces critères. Essayez une autre ville ou une autre catégorie." },

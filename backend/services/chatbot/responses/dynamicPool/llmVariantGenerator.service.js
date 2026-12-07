@@ -9,7 +9,7 @@ const MORPH = {
   fr: { leads: ["Bonne nouvelle :", "Voilà pour vous :", "Alors :"], closers: ["N'hésitez pas à préciser.", "Dites-moi si vous voulez affiner."] },
   en: { leads: ["Good news:", "Here you go:", "So:"], closers: ["Feel free to refine.", "Tell me if you want to narrow it down."] },
   ar: { leads: ["خبر باهي:", "هاك:", "إذن:"], closers: ["قلي كان تحب تدقق.", "نجم نحسن البحث كان تحب."] },
-  derja: { leads: ["Khabar behi:", "Haw:", "Donc:"], closers: ["9olli kan t7eb tdha99a9.", "Nejjem n7asen el be7th kan t7eb."] },
+  derja: { leads: ["Khabar behi:", "Haw:", "Donc:"], closers: ["9olli ken t7eb tbadel 7aja.", "Ken t7eb nlawejlek 3la 7aja o5ra, 9olli."] },
 };
 
 const stableId = (text) => `dyn_${createHash("sha1").update(text).digest("hex").slice(0, 10)}`;
@@ -78,7 +78,13 @@ const inFlightExpansions = new Set();
 function generateCombinatorial({ intentKey, lang, existing }) {
   const table = MORPH[lang] || MORPH.fr;
   const useLead = POSITIVE_LEAD_INTENTS.has(intentKey);
-  return existing.flatMap((text) => (useLead ? table.leads.map((l) => `${l} ${text}`) : table.closers.map((c) => `${text} ${c}`)));
+  return existing.flatMap((text) => {
+    const trimmed = String(text || "").trim();
+    if (!useLead) return table.closers.map((c) => `${trimmed} ${c}`);
+    return table.leads
+      .filter((lead) => !trimmed.toLowerCase().startsWith(lead.replace(":", "").trim().toLowerCase()))
+      .map((lead) => `${lead} ${trimmed}`);
+  });
 }
 
 /**

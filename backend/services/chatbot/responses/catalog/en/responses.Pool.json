@@ -9,10 +9,15 @@
     { "id": "thanks_en_2", "text": "Happy to help! Want more outing ideas?" },
     { "id": "thanks_en_3", "text": "Glad I could help. Enjoy your outing!" }
   ],
+  "OUT_OF_SCOPE": [
+    { "id": "oos_en_1", "text": "I only specialize in outings and great places across Tunisia! I can't help with that topic, but tell me if you're looking for a cafe, restaurant, or an idea for tonight." },
+    { "id": "oos_en_2", "text": "My focus is outings and venues on Tfarhida. I can't answer that, though I'd love to help you pick a great spot today." },
+    { "id": "oos_en_3", "text": "I'm dedicated to outings in Tunisia! I can't assist with this subject, but let me know if you want coffee, food, or fun ideas." }
+  ],
   "DISCOVER_SUCCESS": [
-    { "id": "disc_en_1", "text": "I found {count} place(s) matching your search:" },
-    { "id": "disc_en_2", "text": "Here are {count} suggestion(s) for you:" },
-    { "id": "disc_en_3", "text": "{count} option(s) look great for your outing:" }
+    { "id": "disc_en_1", "text": "I found {count, plural, one {1 place} other {# places}} matching your search:" },
+    { "id": "disc_en_2", "text": "Here {count, plural, one {is 1 suggestion} other {are # suggestions}} for you:" },
+    { "id": "disc_en_3", "text": "{count, plural, one {1 option looks} other {# options look}} great for your outing:" }
   ],
   "DISCOVER_BOREDOM_RELIEF": [
     { "id": "bored_en_1", "text": "Bored and want a change of pace? Here are awesome outings to cheer you up:" },
@@ -45,12 +50,12 @@
     { "id": "promo_en_3", "text": "Great deals on Tfarhida! Here are places with active discounts:" }
   ],
   "DISCOVER_EVENING_PROMO": [
-    { "id": "eve_promo_en_1", "text": "Evening deals & night promotions! Here are the best special offers and happy hours for tonight in Sfax:" },
+    { "id": "eve_promo_en_1", "text": "Evening deals & night promotions! Here are the best special offers and happy hours for tonight:" },
     { "id": "eve_promo_en_2", "text": "Night out with great deals: check out these evening promotions and formulas:" },
     { "id": "eve_promo_en_3", "text": "Festive evening and discounts: discover tonight's best happy hours and offers:" }
   ],
   "DISCOVER_EVENING": [
-    { "id": "eve_en_1", "text": "For tonight's outing, here are the top spots with great evening vibes in Sfax:" },
+    { "id": "eve_en_1", "text": "For tonight's outing, here are the top spots with great evening vibes:" },
     { "id": "eve_en_2", "text": "Looking to go out tonight? I selected these vibrant night spots for you:" },
     { "id": "eve_en_3", "text": "Nightlife & evening fun: check out these awesome places for tonight:" }
   ],
@@ -70,45 +75,84 @@
     { "id": "unk_en_3", "text": "Not sure I follow. Are you looking for a coffee shop, a restaurant or an activity?" }
   ],
   "DISCOVER_RELAXED": [
-    { "id": "relax_en_1", "text": "I couldn't find an exact match, so I widened ({relaxed}) and found {count} place(s):" },
-    { "id": "relax_en_2", "text": "No exact match, but after loosening ({relaxed}), here are {count} great options:" }
+    { "id": "relax_en_1", "text": "I couldn't find an exact match, so I widened ({relaxed}) and found {count, plural, one {1 place} other {# places}}:" },
+    { "id": "relax_en_2", "text": "No exact match, but after loosening ({relaxed}), here are {count, plural, one {1 great option} other {# great options}}:" },
+    { "id": "relax_en_3", "text": "By relaxing ({relaxed}), I found {count, plural, one {1 matching venue} other {# matching venues}}:" }
   ],
   "DETAIL_HOURS": [
     { "id": "hours_en_1", "text": "{name} opening hours: {hours}." },
-    { "id": "hours_en_2", "text": "Here are the hours for {name}: {hours}." }
+    { "id": "hours_en_2", "text": "Here are the hours for {name}: {hours}." },
+    { "id": "hours_en_3", "text": "You can visit {name} during these hours: {hours}." }
   ],
   "DETAIL_MENU": [
-    { "id": "menu_en_1", "text": "Here is the menu for {name}: {link}." }
+    { "id": "menu_en_1", "text": "Here is the menu for {name}: {link}." },
+    { "id": "menu_en_2", "text": "You can check {name}'s menu here: {link}." },
+    { "id": "menu_en_3", "text": "Here is {name}'s full card: {link}." }
   ],
   "DETAIL_PRICE": [
-    { "id": "price_en_1", "text": "Average budget at {name} is around {price} DT." }
+    { "id": "price_en_1", "text": "Average budget at {name} is around {price} DT." },
+    { "id": "price_en_2", "text": "Expect around {price} DT at {name}." },
+    { "id": "price_en_3", "text": "Typical pricing for {name}: {price} DT." }
   ],
   "DETAIL_LOCATION": [
-    { "id": "loc_en_1", "text": "{name} is located at: {address}." }
+    { "id": "loc_en_1", "text": "{name} is located at: {address}." },
+    { "id": "loc_en_2", "text": "Address for {name}: {address}." },
+    { "id": "loc_en_3", "text": "You'll find {name} here: {address}." }
   ],
   "DETAIL_CONTACT": [
-    { "id": "contact_en_1", "text": "Contact for {name}: {contact}." }
+    { "id": "contact_en_1", "text": "Contact for {name}: {contact}." },
+    { "id": "contact_en_2", "text": "You can reach {name} via: {contact}." },
+    { "id": "contact_en_3", "text": "Here are {name}'s contact details: {contact}." }
   ],
   "DETAIL_UNAVAILABLE": [
-    { "id": "unavail_en_1", "text": "Sorry, that specific detail is not listed yet for {name}." }
+    { "id": "unavail_en_1", "text": "Sorry, that specific detail is not listed yet for {name}." },
+    { "id": "unavail_en_2", "text": "That information isn't available yet for {name}." },
+    { "id": "unavail_en_3", "text": "{name} hasn't shared that detail yet." }
   ],
   "NO_FOCUS": [
-    { "id": "nofocus_en_1", "text": "Which place are you referring to? Ask me for recommendations first." }
+    { "id": "nofocus_en_1", "text": "Which place are you referring to? Ask me for recommendations first." },
+    { "id": "nofocus_en_2", "text": "No venue is selected yet. Let's find a place together first." },
+    { "id": "nofocus_en_3", "text": "Please specify the venue name or start a search first." }
   ],
   "PLAN_SUCCESS": [
-    { "id": "plan_en_1", "text": "Here is your {count}-step outing plan:" }
+    { "id": "plan_en_1", "text": "Here is your {count}-step outing plan:" },
+    { "id": "plan_en_2", "text": "I've put together a {count}-step outing plan for you:" },
+    { "id": "plan_en_3", "text": "Your {count}-step itinerary is ready:" }
   ],
   "PLAN_PARTIAL": [
-    { "id": "plan_part_en_1", "text": "I built a partial {count}-step outing plan with available venues:" }
+    { "id": "plan_part_en_1", "text": "I built a partial {count}-step outing plan with available venues:" },
+    { "id": "plan_part_en_2", "text": "Some steps had no match, here is what I found ({count}):" },
+    { "id": "plan_part_en_3", "text": "Partial itinerary ready with {count, plural, one {1 stop} other {# stops}}:" }
   ],
   "HELP_GENERAL": [
-    { "id": "help_en_1", "text": "I can help you discover cafes, restaurants, fun spots, check hours/prices, or plan a multi-step outing!" }
+    { "id": "help_en_1", "text": "I can help you discover cafes, restaurants, fun spots, check hours/prices, or plan a multi-step outing!" },
+    { "id": "help_en_2", "text": "Try asking: \"quiet cafe with wifi in La Marsa\", then refine with \"cheaper\" or \"with terrace\"." },
+    { "id": "help_en_3", "text": "I recommend places by city, category, or budget, compare venues, and build multi-step plans." }
   ],
   "GOODBYE": [
-    { "id": "bye_en_1", "text": "See you soon! Enjoy your outing." }
+    { "id": "bye_en_1", "text": "See you soon! Enjoy your outing." },
+    { "id": "bye_en_2", "text": "Goodbye! Come back anytime for new outing ideas." },
+    { "id": "bye_en_3", "text": "Have a great day, see you soon on Tfarhida!" }
   ],
   "RESET_DONE": [
-    { "id": "reset_en_1", "text": "Search reset! Tell me what kind of outing you're looking for now." }
+    { "id": "reset_en_1", "text": "Search reset! Tell me what kind of outing you're looking for now." },
+    { "id": "reset_en_2", "text": "Got it, starting fresh. What city and type of place are you looking for?" },
+    { "id": "reset_en_3", "text": "Filters cleared. Share your new outing criteria!" }
+  ],
+  "PARTNER_HELP": [
+    { "id": "partner_en_1", "text": "From your Partner Dashboard, open your venue to update hours, menu, address, amenities, and Instagram." },
+    { "id": "partner_en_2", "text": "In the Partner space, your venue editor lets you set opening hours, add a menu, and link Maps." },
+    { "id": "partner_en_3", "text": "Go to Partner Dashboard > Venues: everything can be updated in a few taps." }
+  ],
+  "PARTNER_HOURS_HELP": [
+    { "id": "phours_en_1", "text": "In your venue editor, adjust opening and closing time pickers: changes save immediately." },
+    { "id": "phours_en_2", "text": "To update your hours, open your venue card and use the time selector and open days checkboxes." },
+    { "id": "phours_en_3", "text": "Opening hours and days are configured directly in your venue's Partner Dashboard card." }
+  ],
+  "PARTNER_PROMOTION_HELP": [
+    { "id": "ppromo_en_1", "text": "Add a promotion from your venue card to highlight your place to explorers." },
+    { "id": "ppromo_en_2", "text": "To launch a special offer, open your venue editor, fill in the promotion details, and save." },
+    { "id": "ppromo_en_3", "text": "Active promotions boost your venue in KharjaBot recommendations." }
   ]
 }
 

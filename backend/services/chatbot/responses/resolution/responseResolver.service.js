@@ -26,6 +26,6 @@ export function resolveResponse({ intentKey, lang = "fr", vars = {}, recentVaria
   if (shouldExpandPool(usageCount, intentKey, usedLang)) {
     void expander({ intentKey, lang: usedLang, staticVariants: pool.stat });
   }
-  return { text: interpolate(variant.text, vars), variantId: variant.id, intentKey, lang: usedLang, usageCount };
+  return { text: interpolate(variant.text, vars, usedLang), variantId: variant.id, intentKey, lang: usedLang, usageCount };
 }
 

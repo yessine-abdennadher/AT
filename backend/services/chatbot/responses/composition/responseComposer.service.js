@@ -53,6 +53,8 @@ export function composeResponse({
       }))
     : undefined;
 
+  const introText = extraLines.length ? extraLines.join("\n") : resolution.text;
+
   return {
     resolution,
     message: {
@@ -73,6 +75,7 @@ export function composeResponse({
         intentKey,
         variantId: resolution.variantId,
         lang: resolution.lang,
+        introText,
         cards,
         ...(serializedPlanSteps ? { planSteps: serializedPlanSteps } : {}),
         isZoneAlternative,

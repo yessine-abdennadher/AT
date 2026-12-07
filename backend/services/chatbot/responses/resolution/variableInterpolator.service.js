@@ -105,7 +105,7 @@ function formatIcuPlural(varName, rawValue, branchesStr, lang = "fr") {
  * Interpole les placeholders simples ({city}, {name}) et les règles plurielles ICU
  * ({count, plural, one {# lieu} other {# lieux}}).
  */
-export function interpolate(text = "", vars = {}) {
+export function interpolate(text = "", vars = {}, lang = "fr") {
   let result = String(text || "");
 
   // 1. Résolution des blocs ICU Plural avec accolades imbriquées
@@ -114,7 +114,7 @@ export function interpolate(text = "", vars = {}) {
     const block = icuBlocks[i];
     const val = vars[block.varName];
     if (val !== undefined && val !== null) {
-      const formatted = formatIcuPlural(block.varName, val, block.branchesContent);
+      const formatted = formatIcuPlural(block.varName, val, block.branchesContent, lang);
       result = result.slice(0, block.start) + formatted + result.slice(block.end);
     }
   }

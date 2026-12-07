@@ -28,6 +28,11 @@
     { "id": "reset_fr_1", "text": "C'est noté, on repart de zéro. Que cherchez-vous ?" },
     { "id": "reset_fr_2", "text": "Recherche réinitialisée. Donnez-moi de nouveaux critères." },
     { "id": "reset_fr_3", "text": "Très bien, nouvelle recherche. Quelle ville et quel type de lieu ?" }
+  ],
+  "OUT_OF_SCOPE": [
+    { "id": "oos_fr_1", "text": "Je suis uniquement spécialisé dans les sorties et bonnes adresses en Tunisie ! Je ne peux pas vous aider sur ce sujet, mais dites-moi si vous cherchez un café, un resto ou une idée pour ce soir." },
+    { "id": "oos_fr_2", "text": "Mon domaine, ce sont les sorties et les bons plans en Tunisie. Je ne traite pas ce sujet, mais je peux vous conseiller un café, un restaurant ou une activité." },
+    { "id": "oos_fr_3", "text": "Je suis dédié aux sorties sur Tfarhida ! Je ne peux pas répondre à cette question, mais dites-moi où vous voulez sortir aujourd'hui." }
   ]
 }
 

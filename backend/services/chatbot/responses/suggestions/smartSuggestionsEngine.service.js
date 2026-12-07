@@ -56,7 +56,7 @@ const CONTEXT_REFINEMENTS = {
   },
   cold: {
     fr: ["Salon de thé cosy", "Resto chauffé", "Cinéma", "Moins cher"],
-    derja: ["Salon cosy", "Resto dwefi", "Cinéma", "Ar5as"],
+    derja: ["Salon cosy", "Resto dafi", "Cinéma", "Ar5as"],
     ar: ["صالون شاي دافئ", "مطعم مدفأ", "سينما", "أرخص"],
     en: ["Cozy tea room", "Heated restaurant", "Cinema", "Cheaper"],
   },
@@ -112,6 +112,13 @@ const ELECTRICITY_SUGGESTION = {
   derja: "Blayes fehom dhaw taw",
   ar: "أماكن فيها كهرباء ومولد حالياً",
   en: "Places with active backup power now",
+};
+
+export const OUT_OF_SCOPE_SUGGESTIONS = {
+  fr: ["Café calme", "Restaurant sympa", "Idée sortie ce soir"],
+  derja: ["9ahwa calme", "Resto behi", "Fikret kharja el lila"],
+  ar: ["مقهى هادئ", "مطعم مميز", "فكرة خرجة الليلة"],
+  en: ["Quiet cafe", "Nice restaurant", "Idea for tonight"],
 };
 
 export function getSmartSuggestions({

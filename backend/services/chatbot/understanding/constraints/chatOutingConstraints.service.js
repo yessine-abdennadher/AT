@@ -1,5 +1,6 @@
 import { stripDiacritics, includesAny } from "../../shared/textUtils.js";
 import { CATEGORY_KEYWORDS, classifyCategories } from "../classification/chatActivityCategoryClassifier.service.js";
+import { detectOrangeZonePivots } from "../classification/chatDomainScope.service.js";
 
 const AMENITY_KEYWORDS = Object.freeze({
   wifi: ["wifi", "wi-fi", "wi fi", "internet", "واي فاي"],
@@ -641,10 +642,21 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
   const dishQuery = detectDishQuery(positiveText);
   const sportType = detectSportType(positiveText);
   const districtSlug = resolveDistrictSlug(text, detectedNeighborhoods[0] || null);
+  const orange = detectOrangeZonePivots(text);
   const contradiction = detectConstraintContradictions(text);
 
   const categories = [...rawCategories];
-  if (mood === "boredom_relief" && !categories.length) {
+  if (orange.category && !categories.length && !excluded.categories.includes(orange.category)) {
+    categories.push(orange.category);
+  }
+  for (const am of orange.amenities) {
+    if (!amenities.includes(am) && !excluded.amenities.includes(am)) amenities.push(am);
+  }
+  const finalGroup = group || orange.group || null;
+  const finalMood = mood || orange.mood || null;
+  const finalSituation = situation || orange.situation || null;
+  const finalIsEvening = Boolean(isEvening || orange.isEvening);
+  if (finalMood === "boredom_relief" && !categories.length) {
     categories.push("fun");
   }
 
@@ -663,12 +675,12 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
     maxBudget,
     budgetMax: maxBudget ?? (budgetLevel === "low" ? 30 : null),
     nearMe,
-    situation,
-    group,
-    mood,
+    situation: finalSituation,
+    group: finalGroup,
+    mood: finalMood,
     hasPromo,
     hasEvent,
-    isEvening,
+    isEvening: finalIsEvening,
     amenities,
     excluded,
     hasContradiction: contradiction.hasContradiction,

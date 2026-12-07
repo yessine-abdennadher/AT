@@ -14,8 +14,11 @@ import {
   getOutingPlanResumeAck,
 } from "../../responses/planning/chatOutingPlanResponse.service.js";
 import { extractActivityFacts } from "../../capabilities/establishmentInfo/activityDetailResponder.service.js";
+import { createMongoReviewRepository } from "../../capabilities/establishmentInfo/reviewRepository.mongo.js";
 import { getUserLoyaltyStatus } from "../../capabilities/loyalty/loyaltyStatus.service.js";
 import { getUserFavoriteActivities, findSimilarToFavorites } from "../../capabilities/personalization/userPreferenceProfile.service.js";
+import { generateGroundedResponse } from "../../responses/rag/chatRagResponseGenerator.service.js";
+import { ragGroundingGuard } from "../../guards/ragGroundingGuard.service.js";
 import {
   focusActivity,
   mergeTurnConstraints,
@@ -27,6 +30,7 @@ import { transitionStatus } from "../../memory/conversation/chatWorkflowStateSch
 import { rememberShownActivities } from "../../memory/recommendations/chatShownActivitiesMemory.service.js";
 import { composeResponse } from "../../responses/composition/responseComposer.service.js";
 import { getExplorerMessage } from "../../responses/resolution/explorerMessageCatalog.service.js";
+import { OUT_OF_SCOPE_SUGGESTIONS } from "../../responses/suggestions/smartSuggestionsEngine.service.js";
 import { stripDiacritics, includesAny } from "../../shared/textUtils.js";
 import { listHelpTopics } from "../../capabilities/appHelp/appNavigationGuide.service.js";
 import { isAlternativeRequest } from "../../understanding/classification/chatDialogueActClassifier.service.js";
@@ -44,6 +48,35 @@ const RELAX_LABELS = {
   category: "catégorie",
 };
 
+async function tryApplyRagOverlay({ composed, intent, lang, userText, groundingBundle, ctx }) {
+  const ragRes = await generateGroundedResponse({
+    intent,
+    lang,
+    userText,
+    groundingBundle,
+    ...(ctx.ragOptions || {}),
+  });
+  if (!ragRes?.text) return composed;
+
+  const check = ragGroundingGuard(ragRes.text, groundingBundle);
+  if (!check.ok) {
+    composed.message.metadata = {
+      ...composed.message.metadata,
+      ragFallbackReason: check.reasons.join(","),
+    };
+    return composed;
+  }
+
+  composed.message.text = check.text;
+  composed.message.metadata = {
+    ...composed.message.metadata,
+    introText: check.text,
+    ragProvider: ragRes.provider,
+    ragCached: Boolean(ragRes.cached),
+  };
+  return composed;
+}
+
 async function handleStatic({ understanding, state, ctx }) {
   const nextState = understanding.intent === "RESET_SEARCH" ? resetSearchContext(state) : state;
   const isOtherZone =
@@ -55,8 +88,12 @@ async function handleStatic({ understanding, state, ctx }) {
 
   const isUnknown = understanding.intent === "UNKNOWN" && !isOtherZone;
   const intentKey = isOtherZone ? "ASK_MORE_CRITERIA" : (STATIC_INTENT_KEYS[understanding.intent] || "UNKNOWN");
+  const dynamicCity =
+    state.activeConstraints?.city ||
+    ctx.userContext?.userCity ||
+    (understanding.language === "ar" ? "مدينتك" : understanding.language === "en" ? "your city" : "votre ville");
   const extraLines = isOtherZone
-    ? [getExplorerMessage("otherZonePrompt", understanding.language)]
+    ? [getExplorerMessage("otherZonePrompt", understanding.language, { city: dynamicCity })]
     : [];
 
   const composed = composeResponse({
@@ -77,6 +114,8 @@ async function handleStatic({ understanding, state, ctx }) {
         ? ["قرمدة", "الشيحية", "ساقية الزيت", "وسط المدينة"]
         : understanding.language === "en"
         ? ["Gremda", "Chihia", "Sakiet Ezzit", "Downtown"]
+        : understanding.language === "derja"
+        ? ["Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"]
         : ["Gremda", "Chihia", "Sakiet Ezzit", "Centre-ville"];
   } else if (understanding.intent === "HELP_GENERAL") {
     const topics = listHelpTopics({ role: "explorer", lang: understanding.language });
@@ -85,6 +124,22 @@ async function handleStatic({ understanding, state, ctx }) {
       ...composed.message.metadata,
       actionButtons,
     };
+  } else if (understanding.intent === "OUT_OF_SCOPE") {
+    const safeLang = ["fr", "derja", "ar", "en"].includes(understanding.language) ? understanding.language : "fr";
+    composed.message.suggestions = OUT_OF_SCOPE_SUGGESTIONS[safeLang] || OUT_OF_SCOPE_SUGGESTIONS.fr;
+    composed.message.metadata = {
+      ...composed.message.metadata,
+      outOfScope: true,
+    };
+  } else if (isUnknown && state.lastResults?.length) {
+    await tryApplyRagOverlay({
+      composed,
+      intent: "UNKNOWN",
+      lang: understanding.language,
+      userText: understanding.normalizedText,
+      groundingBundle: { activities: state.lastResults, userCriteria: nextState.activeConstraints },
+      ctx,
+    });
   }
 
   return { composed, state: nextState, grounding: [] };
@@ -249,7 +304,8 @@ async function handleDiscover({ understanding, state, ctx }) {
 
   const extraLines = [];
   if (isZoneAlternative && requestedZone) {
-    extraLines.push(getExplorerMessage("zoneAlternative", lang, { zone: requestedZone }));
+    const altCity = effectiveConstraints.city || ctx.userContext?.userCity || (lang === "ar" ? "مدينتك" : lang === "en" ? "your city" : "votre ville");
+    extraLines.push(getExplorerMessage("zoneAlternative", lang, { zone: requestedZone, city: altCity }));
   }
 
   function pickContextualIntentKey() {
@@ -301,6 +357,16 @@ async function handleDiscover({ understanding, state, ctx }) {
         },
       ],
     };
+  }
+  if (relaxed.length) {
+    await tryApplyRagOverlay({
+      composed,
+      intent: "DISCOVER_RELAXED",
+      lang,
+      userText: understanding.normalizedText,
+      groundingBundle: { activities, relaxed, userCriteria: effectiveConstraints },
+      ctx,
+    });
   }
   return { composed, state: next, grounding: activities };
 }
@@ -392,6 +458,8 @@ async function handleDetail({ understanding, state, ctx }) {
               ? `في قائمة ${vars.name}: ${itemsSummary}${rangeText ? ` (الأسعار: ${rangeText})` : ""}.`
               : lang === "en"
               ? `On ${vars.name}'s menu: ${itemsSummary}${rangeText ? ` (range: ${rangeText})` : ""}.`
+              : lang === "derja"
+              ? `Fel menu mte3 ${vars.name} : ${itemsSummary}${rangeText ? ` (el aswem : ${rangeText})` : ""}.`
               : `Au menu de ${vars.name} : ${itemsSummary}${rangeText ? ` (fourchette : ${rangeText})` : ""}.`
           );
           if (values.menuUrl) {
@@ -424,6 +492,8 @@ async function handleDetail({ understanding, state, ctx }) {
             ? `${vars.name} يتوفر على: ${values.amenities.join("، ")}.`
             : lang === "en"
             ? `${vars.name} offers: ${values.amenities.join(", ")}.`
+            : lang === "derja"
+            ? `Ey, ${vars.name} fih : ${values.amenities.join(", ")}.`
             : `Oui, ${vars.name} dispose de : ${values.amenities.join(", ")}.`
         );
         break;
@@ -447,6 +517,17 @@ async function handleDetail({ understanding, state, ctx }) {
   // Si le plan de sortie est en pause, proposer les boutons de reprise du programme
   if (next.plan && next.plan.status === "paused") {
     composed.message.suggestions = getOutingPlanSuggestions({ status: "paused", lang });
+  }
+
+  if (understanding.intent === "ASK_MENU_OR_PRICE" && available) {
+    await tryApplyRagOverlay({
+      composed,
+      intent: "ASK_MENU_OR_PRICE",
+      lang,
+      userText: understanding.normalizedText,
+      groundingBundle: { activities: [activity], userCriteria: state.activeConstraints },
+      ctx,
+    });
   }
 
   return { composed, state: next, grounding: [activity] };
@@ -485,6 +566,10 @@ async function handleCompare({ understanding, state, ctx }) {
     lines.push(`Quick comparison between ${items.slice(0, 3).map((a) => a.name).join(" and ")}:`);
     if (topRated) lines.push(`Highest rated: ${topRated.name} (${topRated.rating || "—"}/5).`);
     if (cheapest) lines.push(`Most affordable: ${cheapest.name} (${cheapest.price} DT).`);
+  } else if (lang === "derja") {
+    lines.push(`Mo9arna sari3a bin ${items.slice(0, 3).map((a) => a.name).join(" w ")} :`);
+    if (topRated) lines.push(`A7sen note : ${topRated.name} (${topRated.rating || "—"}/5).`);
+    if (cheapest) lines.push(`Ar5as soum : ${cheapest.name} (${cheapest.price} DT).`);
   } else {
     lines.push(`Comparatif rapide entre ${items.slice(0, 3).map((a) => a.name).join(" et ")} :`);
     if (topRated) lines.push(`Mieux noté : ${topRated.name} (${topRated.rating || "—"}/5).`);
@@ -501,6 +586,14 @@ async function handleCompare({ understanding, state, ctx }) {
     recentVariantIds: recent,
     hasGps: ctx.hasGps,
     ...ctx.compose,
+  });
+  await tryApplyRagOverlay({
+    composed,
+    intent: "COMPARE_ACTIVITIES",
+    lang,
+    userText: understanding.normalizedText,
+    groundingBundle: { activities: items.slice(0, 3), userCriteria: state.activeConstraints },
+    ctx,
   });
   return { composed, state, grounding: items.slice(0, 3) };
 }
@@ -552,6 +645,16 @@ async function handlePlan({ understanding, state, ctx }) {
   });
 
   composed.message.suggestions = getOutingPlanSuggestions({ status: "active", lang });
+  if (found.length) {
+    await tryApplyRagOverlay({
+      composed,
+      intent: "PLAN_MULTI_STEP_OUTING",
+      lang,
+      userText: understanding.normalizedText,
+      groundingBundle: { activities: found.map((s) => s.activity), planSteps: executed, userCriteria: constraints },
+      ctx,
+    });
+  }
   return { composed, state: next, grounding: found.map((s) => s.activity) };
 }
 
@@ -716,6 +819,55 @@ async function handleFavorites({ understanding, state, ctx }) {
   return { composed, state, grounding: activities };
 }
 
+async function handleReviewsSummary({ understanding, state, ctx }) {
+  const lang = understanding.language;
+  const recent = state.responseUsage.recentVariantIds;
+  const targetId = pickTargetId(state, understanding.normalizedText);
+  const activity = targetId && ctx.repository.findById ? await ctx.repository.findById(targetId) : null;
+  if (!activity) {
+    return {
+      composed: composeResponse({ intentKey: "NO_FOCUS", lang, status: state.status, recentVariantIds: recent, ...ctx.compose }),
+      state,
+      grounding: [],
+    };
+  }
+
+  const reviewRepo = ctx.reviewRepository || createMongoReviewRepository();
+  const reviews = await reviewRepo.findRecentApprovedReviews(targetId, 8);
+  const ratingText = activity.rating ? `${Number(activity.rating).toFixed(1)}/5` : "—";
+  const countText = Number(activity.reviewsCount) || reviews.length || 0;
+  const fallbackLine =
+    lang === "ar"
+      ? `${activity.name}: تقييم ${ratingText} بناءً على ${countText} رأي.`
+      : lang === "en"
+      ? `${activity.name}: rated ${ratingText} across ${countText} reviews.`
+      : `${activity.name} : noté ${ratingText} sur ${countText} avis.`;
+
+  const composed = composeResponse({
+    intentKey: "DISCOVER_SUCCESS",
+    lang,
+    activities: [activity],
+    extraLines: [fallbackLine],
+    status: state.status,
+    recentVariantIds: recent,
+    hasGps: ctx.hasGps,
+    ...ctx.compose,
+  });
+
+  if (reviews.length) {
+    await tryApplyRagOverlay({
+      composed,
+      intent: "ASK_REVIEWS_SUMMARY",
+      lang,
+      userText: understanding.normalizedText,
+      groundingBundle: { activities: [activity], reviews, userCriteria: state.activeConstraints },
+      ctx,
+    });
+  }
+
+  return { composed, state, grounding: [activity] };
+}
+
 const HANDLERS = {
   static: handleStatic,
   discover: handleDiscover,
@@ -724,6 +876,7 @@ const HANDLERS = {
   plan: handlePlan,
   loyalty: handleLoyalty,
   favorites: handleFavorites,
+  reviews: handleReviewsSummary,
 };
 
 /**

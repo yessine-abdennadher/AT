@@ -1,4 +1,5 @@
 import { loadFastPathCatalogs } from "./loaders/fastPathCatalog.loader.js";
+import { detectOutOfScope } from "../classification/chatDomainScope.service.js";
 
 function stripDiacritics(str = "") {
   return String(str)
@@ -86,6 +87,9 @@ function matchPersonalIntent(candidates = []) {
   if (/(?:mes favoris|المفضلة متاعي|my favorites)/i.test(joined)) {
     return { matched: true, intent: "MY_FAVORITES", confidence: 0.97, source: "fastPath", matchedPhrase: joined };
   }
+  if (/(?:avis des clients|les avis sur|resumer les avis|t9yimet el|ray ennes|آراء الناس|ملخص التقييمات|customer reviews)/i.test(joined)) {
+    return { matched: true, intent: "ASK_REVIEWS_SUMMARY", confidence: 0.96, source: "fastPath", matchedPhrase: joined };
+  }
   return null;
 }
 
@@ -110,6 +114,16 @@ export function matchFastPath({ normalizedText = "", originalText = "" } = {}) {
 
   const personalHit = matchPersonalIntent(candidates);
   if (personalHit) return personalHit;
+
+  if (detectOutOfScope(candidates)) {
+    return {
+      matched: true,
+      intent: "OUT_OF_SCOPE",
+      confidence: 0.99,
+      source: "domain_scope_guard",
+      matchedPhrase: null,
+    };
+  }
 
   // Passe 1B : règles déclaratives Schema 1.0.0
   const ruleResult = matchCompiledRules({ originalText, normalizedText, compiledRules });

@@ -5,13 +5,13 @@
     { "id": "greet_dj_3", "text": "Aslema! Nejjem na9tare7lek blayes w na3tik el wa9t, el menu w el contact." }
   ],
   "THANKS": [
-    { "id": "thanks_dj_1", "text": "Bessaha! Ena hna kan t7eb n7asen el be7th." },
+    { "id": "thanks_dj_1", "text": "Bla mziya! Ena hna ken t7eb nlawejlek 3la 7aja o5ra." },
     { "id": "thanks_dj_2", "text": "3la rou7ek! T7eb afkar o5ra lel kharja?" },
     { "id": "thanks_dj_3", "text": "Farhan elli nejjemt na3awnek. Kharja mou2affa9a!" }
   ],
   "GOODBYE": [
     { "id": "bye_dj_1", "text": "Besslema w kharja mou2affa9a !" },
-    { "id": "bye_dj_2", "text": "Au revoir ! Arja3 wa9t ma t7eb afkar o5ra." },
+    { "id": "bye_dj_2", "text": "Besslema ! Arja3 wa9t ma t7eb afkar o5ra." },
     { "id": "bye_dj_3", "text": "Nharek zin w nchoufouk 9rib 3la Tfarhida !" }
   ],
   "HELP_GENERAL": [
@@ -20,19 +20,24 @@
     { "id": "help_dj_3", "text": "Na9tare7lek kharjet, n9arenlek blayes w nrakablek programme kemel ken t7eb." }
   ],
   "UNKNOWN": [
-    { "id": "unk_dj_1", "text": "Ma fhemtech mlih. Nejjem tdhkorli ville wala noo3 blassa?" },
+    { "id": "unk_dj_1", "text": "Ma fhemtech mlih. Tnajjem t9olli ville wala noo3 blassa?" },
     { "id": "unk_dj_2", "text": "3awed sayegha men fadhlek, mathalan: restaurant fi Sousse." },
-    { "id": "unk_dj_3", "text": "Mouch metaakked. T7eb 9ahwa, restaurant wala nacheta?" }
+    { "id": "unk_dj_3", "text": "Mouch metaakked. T7eb 9ahwa, restaurant wala nachat?" }
   ],
   "RESET_DONE": [
     { "id": "reset_dj_1", "text": "Behi, n3awdou mel loul. Chnowa t7eb tlawej ?" },
     { "id": "reset_dj_2", "text": "Recherche t3awdet men jdid. A3tini ma3ayir o5ra." },
     { "id": "reset_dj_3", "text": "D'accord, be7th jdid. Anhi ville w anhi noo3 blassa ?" }
   ],
+  "OUT_OF_SCOPE": [
+    { "id": "oos_dj_1", "text": "Ena spécialiste ken fel kharjet w el blayes el behin fi Tounes ! Ma najjemch n3awnek fi hedha, ama ken t7eb 9ahwa, resto walla fikret kharja, marhba bik !" },
+    { "id": "oos_dj_2", "text": "Khedmti ken fel kharjet w les bonnes adresses fi Tfarhida. Ma najjemch njawbek 3la hedha, ama 9olli chnowa t7eb ta3mel lyoum." },
+    { "id": "oos_dj_3", "text": "Ena hna ken lel kharjet fi Tounes ! T7eb nlawejlek 3la 9ahwa calme, resto behi walla blassa lel lila ?" }
+  ],
   "DISCOVER_SUCCESS": [
-    { "id": "disc_dj_1", "text": "L9it {count} blassa tonseb el be7th mte3ek:" },
-    { "id": "disc_dj_2", "text": "Houwa {count} e9tirah lik:" },
-    { "id": "disc_dj_3", "text": "{count} khyar mnasseb lel kharja mte3ek:" }
+    { "id": "disc_dj_1", "text": "L9it {count, plural, one {1 blassa} other {# blayes}} tneseb el be7th mte3ek:" },
+    { "id": "disc_dj_2", "text": "Haw {count, plural, one {1 e9tirah} other {# e9tirahat}} lik:" },
+    { "id": "disc_dj_3", "text": "{count, plural, one {1 khyar} other {# khyarat}} mnasseb lel kharja mte3ek:" }
   ],
   "DISCOVER_BOREDOM_RELIEF": [
     { "id": "bored_dj_1", "text": "Faddit w t7eb tbadal el jaw ? 3andi lik a7la kharjet yna7iw el 9la9 w yfarhdouk :" },
@@ -40,37 +45,37 @@
     { "id": "bored_dj_3", "text": "Kharja tfarhed w tna7i el 9la9 ? Chouf hedhom a7la e9tirahat :" }
   ],
   "DISCOVER_FRIENDS": [
-    { "id": "friends_dj_1", "text": "Kharja m3a el s7ab ? Haw a7la blayes lamma w jaw behi fi Sfax :" },
+    { "id": "friends_dj_1", "text": "Kharja m3a el s7ab ? Haw a7la blayes lamma w jaw behi :" },
     { "id": "friends_dj_2", "text": "M3a el s7ab el jaw dima a7la ! Haw {count} blassa lkollkom :" },
     { "id": "friends_dj_3", "text": "A7la lamma m3a s7abek ! Chouf hedhom blayes jawhom tayara :" }
   ],
   "DISCOVER_COUPLE": [
-    { "id": "couple_dj_1", "text": "Kharja romantique en couple ? Chouf hedhom a7la blayes calme w cadre romantique fi Sfax :" },
+    { "id": "couple_dj_1", "text": "Kharja romantique en couple ? Chouf hedhom a7la blayes calme w cadre romantique :" },
     { "id": "couple_dj_2", "text": "En couple ? Haw a7la blayes cozy w calme pour un bon moment à deux :" },
     { "id": "couple_dj_3", "text": "Sortie romantique en amoureux ? Haw a7la adresses fi Sfax :" }
   ],
   "DISCOVER_COLD_WEATHER": [
-    { "id": "cold_dj_1", "text": "El ta9s berd el youm ? Haw a7la blayes cozy, defyin w jawhom behi fi Sfax :" },
+    { "id": "cold_dj_1", "text": "El ta9s berd el youm ? Haw a7la blayes cozy, defyin w jawhom behi :" },
     { "id": "cold_dj_2", "text": "Berda el denya ? Chouf hedhom blayes mghatya w defya bech tokhrej merte7 :" },
     { "id": "cold_dj_3", "text": "Météo berda ? Haw a7la salons w restos defyin fi Sfax :" }
   ],
   "DISCOVER_BUDGET_FOOD": [
-    { "id": "budget_dj_1", "text": "Tlawwej 3la restaurant bnin w mouch ghali ? Haw a7la adresses 3la 9ad el jib fi Sfax :" },
+    { "id": "budget_dj_1", "text": "Tlawwej 3la restaurant bnin w mouch ghali ? Haw a7la adresses 3la 9ad el jib :" },
     { "id": "budget_dj_2", "text": "Mekla bnina b soum r5is w mouch ghali ? Haw les meilleurs plans resto :" },
     { "id": "budget_dj_3", "text": "Resto bnin w 3la 9ad el budget ? Chouf hedhom a7la khyaratt :" }
   ],
   "DISCOVER_PROMO": [
-    { "id": "promo_dj_1", "text": "Fama des promos w عروض behia tawa ! Chouf a7sen les réductions hedhom :" },
+    { "id": "promo_dj_1", "text": "Fama des promos w ofroret behin tawa ! Chouf a7sen les réductions hedhom :" },
     { "id": "promo_dj_2", "text": "T7eb profiter men offres spéciales ? Haw a7la promos fel blayes hedhom :" },
     { "id": "promo_dj_3", "text": "Bons plans w promos Tfarhida ! Chouf hedhom 3amlin des remises tawa :" }
   ],
   "DISCOVER_EVENING_PROMO": [
-    { "id": "eve_promo_dj_1", "text": "Jaw sehra w promos el lila ! Chouf a7la offres spéciales w happy hours fi Sfax :" },
+    { "id": "eve_promo_dj_1", "text": "Jaw sehra w promos el lila ! Chouf a7la offres spéciales w happy hours :" },
     { "id": "eve_promo_dj_2", "text": "Sehra mezyena b soum tayara ! Haw a7sen les promos mte3 el lila :" },
     { "id": "eve_promo_dj_3", "text": "Formules w promos lil sehra el lila ! Chouf les adresses hedhom :" }
   ],
   "DISCOVER_EVENING": [
-    { "id": "eve_dj_1", "text": "Lil sehra el lila, haou a7sen el blayes el mazyena w fihom jaw mezyen fi Sfax :" },
+    { "id": "eve_dj_1", "text": "Lil sehra el lila, haw a7sen el blayes el mezyenin w fihom jaw behi :" },
     { "id": "eve_dj_2", "text": "Jaw sehra el lila ! Chouf a7la les adresses hedhom mte3 jaw fil lil :" },
     { "id": "eve_dj_3", "text": "Kharja mte3 lil w sehra tayara ! Haw a7sen les plans mte3 el lila :" }
   ],
@@ -95,7 +100,7 @@
     { "id": "nofocus_dj_3", "text": "Wadhahli el blassa wala a3mellek be7th jdid." }
   ],
   "DETAIL_HOURS": [
-    { "id": "hours_dj_1", "text": "{name} ma7loul men {hours}." },
+    { "id": "hours_dj_1", "text": "Aw9at {name}: {hours}." },
     { "id": "hours_dj_2", "text": "Aw9at el khedma mte3 {name} : {hours}." },
     { "id": "hours_dj_3", "text": "Tnejjem temchi l {name} : {hours}." }
   ],
@@ -125,13 +130,28 @@
     { "id": "unav_dj_3", "text": "Ma 3andich el ma3louma hedhi 3la {name}." }
   ],
   "PLAN_SUCCESS": [
-    { "id": "plan_dj_1", "text": "Haw programme mte3 kharja fi {count} marhala :" },
-    { "id": "plan_dj_2", "text": "Sawaftlek kharja behia fi {count} marhala :" },
-    { "id": "plan_dj_3", "text": "El programme 7adher, {count} blayes tnejjem tchahedhom :" }
+    { "id": "plan_dj_1", "text": "Haw programme mte3 kharja fi {count, plural, one {1 marhala} other {# mara7el}} :" },
+    { "id": "plan_dj_2", "text": "Rakkabtlek kharja behia fi {count, plural, one {1 marhala} other {# mara7el}} :" },
+    { "id": "plan_dj_3", "text": "El programme 7adher, {count, plural, one {1 blassa} other {# blayes}} tnajjem tzourhom :" }
   ],
   "PLAN_PARTIAL": [
-    { "id": "planp_dj_1", "text": "L9it partie barka mel programme ({count} marhala) :" },
+    { "id": "planp_dj_1", "text": "L9it partie barka mel programme ({count, plural, one {1 marhala} other {# mara7el}}) :" },
     { "id": "planp_dj_2", "text": "Famma etapes ma l9itelhomch blassa, haw elli l9itou ({count}) :" },
-    { "id": "planp_dj_3", "text": "Programme na9es chwaya : l9it {count} blassa :" }
+    { "id": "planp_dj_3", "text": "Programme na9es chwaya : l9it {count, plural, one {1 blassa} other {# blayes}} :" }
+  ],
+  "PARTNER_HELP": [
+    { "id": "partner_dj_1", "text": "Mel espace partenaire mte3ek, 7ell fiche el blassa bech tbadel el aw9at, el menu, el adresse w les équipements." },
+    { "id": "partner_dj_2", "text": "Fi espace partenaire, tnajjem tbadel aw9at el khedma, tzid el menu w el localisation 3al carte." },
+    { "id": "partner_dj_3", "text": "Odkhol l'espace partenaire, section établissement : kol chay yetbadel fi chwaya wa9t." }
+  ],
+  "PARTNER_HOURS_HELP": [
+    { "id": "phours_dj_1", "text": "Fi fiche el blassa, badel wa9t el 7allan w el taskir w yetsejjel direct." },
+    { "id": "phours_dj_2", "text": "Bech tbadel el aw9at, 7ell el fiche mte3ek w esta3mel sélecteur el wa9t." },
+    { "id": "phours_dj_3", "text": "El aw9at w ayem el khedma yetbadlou mel fiche mte3ek fi espace partenaire." }
+  ],
+  "PARTNER_PROMOTION_HELP": [
+    { "id": "ppromo_dj_1", "text": "Zid promotion mel fiche mte3 el blassa bech todhher lel ness el kol fi KharjaBot." },
+    { "id": "ppromo_dj_2", "text": "L'offre spéciale, 7ell el fiche, 3abbi el promo w sejjel." },
+    { "id": "ppromo_dj_3", "text": "Promotion active t3alli el blassa mte3ek fel recommandations." }
   ]
 }

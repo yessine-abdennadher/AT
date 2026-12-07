@@ -36,6 +36,7 @@ interface ChatMessage {
   id: string;
   backendId?: string;
   text: string;
+  introText?: string;
   role: 'user' | 'assistant';
   suggestions?: string[];
   cards?: ChatCardItem[];
@@ -61,6 +62,7 @@ interface BackendChatMessage {
   text?: string;
   suggestions?: string[];
   metadata?: {
+    introText?: string;
     cards?: ChatCardItem[];
     planSteps?: OutingPlanStep[];
     actionButtons?: ChatActionButton[];
@@ -97,6 +99,7 @@ function mapMessages(items: BackendChatMessage[] = []): ChatMessage[] {
       id: item._id || item.id || `${index}-${item.sender || item.role || 'bot'}`,
       backendId: item._id || item.id,
       text: item.text || '',
+      introText: item.metadata?.introText,
       role: (item.sender === 'user' || item.role === 'user' ? 'user' : 'assistant') as ChatMessage['role'],
       suggestions: Array.isArray(item.suggestions) ? item.suggestions : undefined,
       cards: Array.isArray(item.metadata?.cards) ? item.metadata?.cards : undefined,
@@ -358,7 +361,12 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
         <div className="chat-messages" aria-live="polite" aria-relevant="additions text">
           {messages.map((message) => (
             <div key={message.id} className={`chat-message-group chat-message-group-${message.role}`}>
-              <p className={`chat-message chat-message-${message.role}`}>{message.text}</p>
+              <p
+                className={`chat-message chat-message-${message.role}`}
+                dir={/[\u0600-\u06FF]/.test((message.cards?.length && message.introText ? message.introText : message.text) || '') ? 'rtl' : 'ltr'}
+              >
+                {message.cards?.length && message.introText ? message.introText : message.text}
+              </p>
 
               {Array.isArray(message.cards) && message.cards.length > 0 && (
                 <div className="chat-cards-grid" style={{ display: 'grid', gap: 8, marginTop: 6 }}>

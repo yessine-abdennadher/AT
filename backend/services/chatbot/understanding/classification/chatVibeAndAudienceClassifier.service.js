@@ -33,6 +33,8 @@ const VIBES = Object.freeze({
     "diner romantique",
     "عشاء رومانسي",
     "romantic dinner",
+    "girlfriend",
+    "boyfriend",
     "s7bti",
     "sahbti",
     "copine",
@@ -43,10 +45,11 @@ const VIBES = Object.freeze({
     "رومانسي",
   ],
   calme: ["calme", "tranquille", "paisible", "quiet", "هدوء", "رايق", "cadre calme", "مكان هادئ", "مكان هادي", "quiet setting"],
-  festif: ["festif", "ambiance", "fete", "animation", "musique", "جو", "سهريات"],
-  travail: ["travailler", "travail", "reviser", "etudier", "work", "خدمة", "قراية"],
+  festif: ["festif", "ambiance", "fete", "party", "animation", "musique", "جو", "سهريات"],
+  travail: ["travailler", "travail", "reviser", "etudier", "work", "study", "خدمة", "قراية"],
   ennui: [
     "ennui",
+    "bored",
     "changer air",
     "faddit",
     "fadda",
@@ -57,7 +60,7 @@ const VIBES = Object.freeze({
     "قلق",
     "فديت",
   ],
-  froid: ["meteo froid", "froid", "berd", "berda", "bard", "barid", "بارد"],
+  froid: ["meteo froid", "froid", "cold", "rain", "raining", "berd", "berda", "bard", "barid", "بارد"],
 });
 
 export function classifyVibe(rawText = "") {

@@ -13,7 +13,10 @@
     "مساء النور كيف حالك",
     "صباح الخير شنوة أحوالك",
     "عسلامة شنحوالك يا باهي",
-    "hello how are you doing today"
+    "hello how are you doing today",
+    "good morning chatbot",
+    "hey there can you help me",
+    "hi i need an outing idea"
   ],
   "THANKS": [
     "merci pour ton aide",
@@ -29,7 +32,10 @@
     "يعطيك الصحة شكرا",
     "شكرا جزيلا على المساعدة",
     "يرحم والديك ما قصرتش",
-    "thank you so much for the recommendations"
+    "thank you so much for the recommendations",
+    "thanks a lot that helps",
+    "appreciated thanks for the info",
+    "cheers thank you"
   ],
   "GOODBYE": [
     "a plus tard",
@@ -42,7 +48,10 @@
     "تصبح على خير",
     "في أمان الله وبالسلامة",
     "مع السلامة وشكرا",
-    "see you later have a great day"
+    "see you later have a great day",
+    "bye for now talk soon",
+    "goodbye thanks again",
+    "have a nice evening bye"
   ],
   "HELP_GENERAL": [
     "comment utiliser l application",
@@ -72,7 +81,11 @@
     "كيفاش نفتح الخريطة",
     "وين نلقى العروض في التطبيق",
     "ساعدني كيفاش نلوج على بلايص",
-    "how can i use this chatbot to discover places"
+    "how can i use this chatbot to discover places",
+    "what is tfarhida and how does it work",
+    "explain how to search venues in the app",
+    "how do i save a place to favorites",
+    "how can i register as a partner on tfarhida"
   ],
   "DISCOVER_ACTIVITIES": [
     "propose moi quelque chose a faire",
@@ -107,7 +120,10 @@
     "فديت من الدار ونحب نبدل الجو",
     "أعطيني اقتراحات خروجات اليوم في صفاقس",
     "looking for a great outing spot in sfax",
-    "where can we go out tonight"
+    "where can we go out tonight",
+    "i am bored suggest something fun to do",
+    "recommend a quiet cafe with fast wifi",
+    "find a cheap restaurant near me"
   ],
   "REFINE_CRITERIA": [
     "un peu moins cher si possible",
@@ -126,7 +142,10 @@
     "مع شرفة أو تراس على البحر",
     "مكان هادئ وعائلي وفيه مكيف",
     "something cheaper and student friendly",
-    "with a nice outdoor terrace"
+    "with a nice outdoor terrace",
+    "make it quieter and less crowded",
+    "show me places open late tonight",
+    "narrow down to budget under 20 dt"
   ],
   "PLAN_MULTI_STEP_OUTING": [
     "organise moi une sortie complete",
@@ -140,7 +159,9 @@
     "اعملي برنامج سهرة كاملة",
     "تخطيط يوم كامل في صفاقس",
     "plan a full day itinerary for us",
-    "organize a full evening schedule"
+    "organize a full evening schedule",
+    "build a two step outing cafe then dinner",
+    "create a weekend outing plan in tunis"
   ],
   "ASK_AMENITIES": [
     "est ce qu il y a un parking",
@@ -154,7 +175,9 @@
     "هل يتوفر واي فاي ومكيف",
     "هل هناك ألعاب للأطفال",
     "is there parking available",
-    "do they have fast free wifi"
+    "do they have fast free wifi",
+    "is this place air conditioned",
+    "do they have backup electricity and outlets"
   ],
   "ASK_OPENING_HOURS": [
     "jusqu a quelle heure",
@@ -172,7 +195,9 @@
     "وقتاش يحلوا أوقات العمل",
     "هل هو مفتوح الآن",
     "what are the opening hours today",
-    "is it still open tonight"
+    "is it still open tonight",
+    "when do they open on sunday",
+    "is this cafe open right now"
   ],
   "ASK_MENU_OR_PRICE": [
     "c est cher",
@@ -189,7 +214,9 @@
     "وريني قائمة الطعام والأسعار",
     "كم سعر القهوة أو الوجبة عندهم",
     "show me the food and drinks menu",
-    "how much does it cost on average"
+    "how much does it cost on average",
+    "do you have their menu and prices",
+    "what is the price range there"
   ],
   "ASK_LOCATION_OR_MAPS": [
     "comment y aller",
@@ -205,7 +232,9 @@
     "أعطيني العنوان ورابط قوقل ماب",
     "كيفاش نمشيلو بالكرهبة ولا على ساقيا",
     "where is it located exactly",
-    "send me the google maps directions link"
+    "send me the google maps directions link",
+    "how do i get to this place",
+    "share the exact address please"
   ],
   "ASK_CONTACT_OR_SOCIAL": [
     "comment les joindre",
@@ -221,7 +250,9 @@
     "عندهم رقم واتساب ولا صفحة فيسبوك",
     "كيفاش نتواصل معاهم ونكلمهم",
     "what is their contact phone number or instagram",
-    "can i message them on whatsapp"
+    "can i message them on whatsapp",
+    "how can i call to book a table",
+    "share their phone or social links"
   ],
   "RESET_SEARCH": [
     "on repart de zero",
@@ -233,6 +264,8 @@
     "نعاودو البحث من الأول",
     "فسخ الفلاتر وابدأ بحث جديد",
     "clear all filters and start over",
-    "reset the search completely"
+    "reset the search completely",
+    "forget previous criteria and start fresh",
+    "new search please clear everything"
   ]
 }
