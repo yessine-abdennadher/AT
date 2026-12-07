@@ -1,4 +1,4 @@
-const TEXT_LIMIT = 3500;
+const TEXT_LIMIT = 2500;
 const SUGGESTION_LIMIT = 6;
 const SUGGESTION_LENGTH = 40;
 
@@ -9,10 +9,17 @@ const FALLBACK_TEXT = {
   en: "I couldn't generate a response, could you please rephrase?",
 };
 
+function truncateCleanly(text, maxLen) {
+  if (text.length <= maxLen) return text;
+  const slice = text.slice(0, maxLen);
+  const lastBreak = Math.max(slice.lastIndexOf("\n"), slice.lastIndexOf(". "), slice.lastIndexOf(" "));
+  return (lastBreak > maxLen * 0.6 ? slice.slice(0, lastBreak) : slice).trim();
+}
+
 export function validateChatResponseDto(message) {
   const lang = message?.metadata?.lang || "fr";
   const text = typeof message?.text === "string" && message.text.trim()
-    ? message.text.trim().slice(0, TEXT_LIMIT)
+    ? truncateCleanly(message.text.trim(), TEXT_LIMIT)
     : (FALLBACK_TEXT[lang] || FALLBACK_TEXT.fr);
   const suggestions = (Array.isArray(message?.suggestions) ? message.suggestions : [])
     .filter((s) => typeof s === "string" && s.trim())

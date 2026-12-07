@@ -3,11 +3,25 @@ const toMinutes = (hhmm) => {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 };
 
+const tunisTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Tunis",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+function getTunisMinutes(date = new Date()) {
+  const parts = tunisTimeFormatter.formatToParts(date);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? date.getHours());
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? date.getMinutes());
+  return (hour === 24 ? 0 : hour) * 60 + minute;
+}
+
 export function isOpenNow(activity, now = new Date()) {
   const open = toMinutes(activity.openingTime);
   const close = toMinutes(activity.closingTime);
   if (open === null || close === null) return null;
-  const current = now.getHours() * 60 + now.getMinutes();
+  const current = getTunisMinutes(now);
   return open <= close ? current >= open && current < close : current >= open || current < close;
 }
 

@@ -28,18 +28,18 @@ export function outputGuard(message, { activities = [], role = "explorer" } = {}
     flags.push("unresolved_placeholder");
     text = SAFE_FALLBACK[lang] || SAFE_FALLBACK.fr;
   }
-  const privacy = privacyLeakGuard(text);
+  const privacy = privacyLeakGuard(text, lang);
   if (privacy.flagged) flags.push("privacy");
 
   const roleIso = roleIsolationGuard(privacy.text, role);
   if (roleIso.flagged) flags.push("role_isolation");
 
-  const halluc = hallucinationGuard(roleIso.text, activities);
+  const halluc = hallucinationGuard(roleIso.text, activities, lang);
   if (halluc.flagged) flags.push("hallucination");
 
   return {
     ...message,
-    text: halluc.text.trim().slice(0, 3500),
+    text: halluc.text.trim().slice(0, 2500),
     metadata: {
       ...message.metadata,
       guardFlags: flags,
