@@ -87,3 +87,10 @@ const chatSessionStore = createChatSessionStore();
 export const createChatSession = (...args) => chatSessionStore.createChatSession(...args);
 export const appendChatExchange = (...args) => chatSessionStore.appendChatExchange(...args);
 export const getChatSession = (...args) => chatSessionStore.getChatSession(...args);
+
+export const listRecentSessionsForAnalytics = async ({ since, limit = 1000 } = {}) =>
+  ChatSession.find(since ? { updatedAt: { $gte: since } } : {})
+    .select("messages.sender messages.text messages.metadata messages.createdAt -_id")
+    .sort({ updatedAt: -1 })
+    .limit(limit)
+    .lean();

@@ -1,11 +1,15 @@
-import { Category } from "../models/Category.js";
+import {
+  listActiveCategories,
+  createCategoryRecord,
+  updateCategoryRecord,
+} from "../services/category.service.js";
 
 // @desc    Obtenir toutes les catégories
 // @route   GET /api/categories
 // @access  Public
 export const getAllCategories = async (req, res, next) => {
   try {
-    const categories = await Category.find({ isActive: true }).sort({ order: 1 });
+    const categories = await listActiveCategories();
     res.json({
       success: true,
       count: categories.length,
@@ -21,7 +25,7 @@ export const getAllCategories = async (req, res, next) => {
 // @access  Private (Admin)
 export const createCategory = async (req, res, next) => {
   try {
-    const category = await Category.create(req.body);
+    const category = await createCategoryRecord(req.body);
     res.status(201).json({
       success: true,
       message: "Catégorie créée avec succès.",
@@ -37,10 +41,7 @@ export const createCategory = async (req, res, next) => {
 // @access  Private (Admin)
 export const updateCategory = async (req, res, next) => {
   try {
-    const category = await Category.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const category = await updateCategoryRecord(req.params.id, req.body);
     if (!category) {
       return res.status(404).json({ success: false, message: "Catégorie introuvable." });
     }

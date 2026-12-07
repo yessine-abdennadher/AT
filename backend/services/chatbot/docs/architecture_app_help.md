@@ -2,7 +2,7 @@
 
 ## 1. Rôle & Objectif Métier
 
-Le sous-système **App Help** (`capabilities/appHelp/`) sert de guide interactif in-app au sein de KharjaBot. Il permet aux utilisateurs (Explorateurs) et aux établissements (Partenaires) d'interroger l'assistant sur le fonctionnement de l'application **Tfarhida**, la navigation vers les écrans clés et la gestion d'établissement, avec déclenchement direct de **Deep-Links mobiles**.
+Le sous-système **App Help** (`capabilities/appHelp/`) sert de guide interactif in-app au sein de KharjaBot. Il permet aux utilisateurs (Explorateurs) d'interroger l'assistant sur le fonctionnement de l'application **Tfarhida** et la navigation vers les écrans clés avec déclenchement direct de **Deep-Links mobiles**. Note : dans `chatMainGateway.service.js`, les intentions `PARTNER_*` sont actuellement redirigées vers `HELP_GENERAL` (scope explorateur unifié).
 
 En complément, l'enclave **Safety** (`capabilities/safety/`) et les **Guards** (`guards/`) garantissent la modération souveraine et l'étanchéité entre les rôles Explorateur et Partenaire.
 

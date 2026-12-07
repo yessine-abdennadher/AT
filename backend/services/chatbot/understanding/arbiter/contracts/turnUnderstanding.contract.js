@@ -1,4 +1,4 @@
-export const TURN_STATUSES = Object.freeze(["IDLE", "COLLECTING_CRITERIA", "RECOMMENDING", "REFINING", "INSPECTING_ITEM", "PLANNING_OUTING", "PARTNER_ASSIST"]);
+export { TURN_STATUSES } from "../../../shared/contracts/turnStatus.contract.js";
 
 /**
  * Contrat canonique `turnUnderstanding` produit par l'arbitre.

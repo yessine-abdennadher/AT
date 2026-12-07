@@ -4,8 +4,7 @@
  * de recommandation principal de la plateforme (activity-recommendation.service.js).
  */
 
-import mongoose from "mongoose";
-import { Activity } from "../../../../models/Activity.js";
+import { createMongoActivityRepository } from "./activityRepository.mongo.js";
 import { formatActivityCards } from "./chatCardFormatter.service.js";
 import { findWithRelaxation } from "./fallbackRelaxation.service.js";
 import { prioritizeNearby } from "./activityRanker.service.js";
@@ -126,8 +125,10 @@ export async function findChatRecommendations({
       constraints.amenities.some((a) => ["sports_broadcast", "coworking", "kids_area", "smoke_free", "power_backup"].includes(a)))
   );
 
+  const mongoRepo = typeof repository?.isConnected === "function" ? repository : createMongoActivityRepository();
+
   // 1. En environnement réel avec Mongo actif : exploiter le moteur centralisé de recommandations
-  if (mongoose.connection && mongoose.connection.readyState === 1 && !hasSpecializedFilters) {
+  if (mongoRepo.isConnected() && !hasSpecializedFilters) {
     try {
       const { getRecommendations } = await import("../../../activity-recommendation.service.js");
       const filters = buildCentralRecommendationFilters(constraints);
@@ -155,21 +156,13 @@ export async function findChatRecommendations({
         }
         if (filters.city) neighQuery.city = new RegExp(filters.city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
-        let directHits = await Activity.find(neighQuery)
-          .populate("createdBy", "name role establishmentName")
-          .sort({ rating: -1, _id: 1 })
-          .limit(limit + exclude.size)
-          .lean();
+        let directHits = await mongoRepo.findByNeighborhood(neighQuery, limit + exclude.size);
 
         // Si aucun résultat avec type strict (ex: café spécifique), essayer la catégorie plus large (ex: food)
         if (!directHits.length && filters.type && filters.category) {
           delete neighQuery.type;
           neighQuery.category = filters.category;
-          directHits = await Activity.find(neighQuery)
-            .populate("createdBy", "name role establishmentName")
-            .sort({ rating: -1, _id: 1 })
-            .limit(limit + exclude.size)
-            .lean();
+          directHits = await mongoRepo.findByNeighborhood(neighQuery, limit + exclude.size);
         }
 
         activities = directHits.filter((a) => !exclude.has(String(a._id ?? a.id)));

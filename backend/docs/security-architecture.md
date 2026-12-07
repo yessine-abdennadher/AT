@@ -27,7 +27,7 @@ API Express
   └─ MongoDB, Resend, Cloudinary
 ```
 
-L’application ActivityTN sur le Web ne restaure pas de session et refuse les parcours de connexion natifs. Le portail partenaire Web est distinct et utilise des cookies `HttpOnly`.
+L'application Web (`landing/`) restaure la session authentifiée via cookies `HttpOnly` (`GET /api/auth/me` et rotation `POST /api/auth/refresh` protégée par CSRF double-submit) pour les parcours explorateur, partenaire et admin.
 
 ## 2. Authentification et sessions
 

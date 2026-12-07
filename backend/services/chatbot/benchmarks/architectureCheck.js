@@ -21,8 +21,19 @@ function listJsFiles(dir) {
 const FORBIDDEN_RULES = [
   {
     layer: "understanding/",
-    forbiddenImportPatterns: ["/capabilities/", "/conversations/", "/models/Activity"],
-    description: "La couche 'understanding' doit être pure et ne jamais dépendre des capabilities ou des conversations.",
+    forbiddenImportPatterns: ["/capabilities/", "/conversations/", "/models/", "mongoose"],
+    description: "La couche 'understanding' doit être pure et ne jamais dépendre des capabilities, des conversations ou de Mongoose.",
+  },
+  {
+    layer: "memory/",
+    forbiddenImportPatterns: ["/understanding/", "/capabilities/", "/conversations/", "/responses/"],
+    description: "La couche 'memory' ne doit jamais dépendre de understanding, capabilities, conversations ou responses.",
+  },
+  {
+    layer: "capabilities/",
+    excludeSuffix: ".mongo.js",
+    forbiddenImportPatterns: ["/conversations/", "/models/", "mongoose"],
+    description: "La couche 'capabilities' (hors *.mongo.js) ne doit jamais dépendre des conversations ou accéder directement à Mongoose/models.",
   },
   {
     layer: "capabilities/",
@@ -30,16 +41,30 @@ const FORBIDDEN_RULES = [
     description: "La couche 'capabilities' ne doit jamais dépendre des orchestrateurs de conversations.",
   },
   {
+    layer: "analytics/",
+    forbiddenImportPatterns: ["/models/", "mongoose"],
+    description: "La couche 'analytics' ne doit jamais importer directement Mongoose/models.",
+  },
+  {
     layer: "responses/",
-    forbiddenImportPatterns: ["/capabilities/", "/conversations/", "/models/Activity"],
+    forbiddenImportPatterns: ["/capabilities/", "/conversations/", "/models/", "mongoose"],
     description: "La couche 'responses' ne doit jamais lire la base de données ou les capacités métier directement.",
   },
   {
     layer: "guards/",
-    forbiddenImportPatterns: ["/capabilities/", "/conversations/"],
+    forbiddenImportPatterns: ["/capabilities/", "/conversations/", "/models/", "mongoose"],
     description: "Les pare-feux 'guards' doivent rester des fonctions pures et indépendantes.",
   },
 ];
+
+function extractImportSpecifiers(content = "") {
+  const specs = [];
+  const staticRx = /^\s*import\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/gm;
+  const dynamicRx = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+  for (const m of content.matchAll(staticRx)) specs.push(m[1]);
+  for (const m of content.matchAll(dynamicRx)) specs.push(m[1]);
+  return specs;
+}
 
 export async function runArchitectureCheck() {
   const start = performance.now();
@@ -49,16 +74,16 @@ export async function runArchitectureCheck() {
   for (const filePath of allFiles) {
     const rel = relative(CHATBOT_ROOT, filePath).replace(/\\/g, "/");
     const content = readFileSync(filePath, "utf8");
-    const importLines = content.split("\n").filter((line) => /^\s*import\s+.*from\s+['"]/.test(line));
+    const specifiers = extractImportSpecifiers(content);
 
     for (const rule of FORBIDDEN_RULES) {
-      if (rel.startsWith(rule.layer)) {
-        for (const line of importLines) {
+      if (rel.startsWith(rule.layer) && !(rule.excludeSuffix && rel.endsWith(rule.excludeSuffix))) {
+        for (const spec of specifiers) {
           for (const pattern of rule.forbiddenImportPatterns) {
-            if (line.includes(pattern)) {
+            if (spec === pattern || spec.includes(pattern)) {
               violations.push({
                 file: rel,
-                importLine: line.trim(),
+                importSpecifier: spec,
                 rule: rule.description,
               });
             }

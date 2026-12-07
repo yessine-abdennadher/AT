@@ -1,7 +1,7 @@
-import { ChatFeedback } from "../../models/ChatFeedback.js";
+import { upsertChatFeedback } from "../../services/chatFeedback.service.js";
 import { getSessionToken, hasValidCapability, notFound } from "./chatController.shared.js";
 
-export const createChatFeedbackController = ({ sessionStore, FeedbackModel = ChatFeedback } = {}) => ({
+export const createChatFeedbackController = ({ sessionStore, FeedbackModel } = {}) => ({
   submitFeedback: async (req, res, next) => {
     try {
       const { sessionId, messageId, rating, reason } = req.body || {};
@@ -34,19 +34,16 @@ export const createChatFeedbackController = ({ sessionStore, FeedbackModel = Cha
         }
       }
 
-      await FeedbackModel.findOneAndUpdate(
-        { sessionId, messageId: String(messageId) },
-        {
-          $set: {
-            rating,
-            reason: typeof reason === "string" ? reason.trim().slice(0, 300) : undefined,
-            userId: req.user?.id || null,
-            intent: matchedIntent,
-            source: matchedSource,
-          },
-        },
-        { upsert: true, new: true }
-      );
+      await upsertChatFeedback({
+        sessionId,
+        messageId,
+        rating,
+        reason,
+        userId: req.user?.id || null,
+        intent: matchedIntent,
+        source: matchedSource,
+        ...(FeedbackModel ? { FeedbackModel } : {}),
+      });
 
       return res.json({ success: true });
     } catch (error) {

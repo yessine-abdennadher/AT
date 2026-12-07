@@ -1,5 +1,4 @@
-import mongoose from "mongoose";
-import { LoyaltyCard } from "../../../../models/LoyaltyCard.js";
+import { createMongoLoyaltyRepository } from "./loyaltyRepository.mongo.js";
 
 const LOGIN_PROMPT = {
   fr: "Connectez-vous à votre compte Tfarhida pour consulter vos cartes de fidélité VIP et vos tampons.",
@@ -29,7 +28,7 @@ const DETAIL_LABEL = {
   en: "View place",
 };
 
-export async function getUserLoyaltyStatus({ userId = null, lang = "fr" } = {}) {
+export async function getUserLoyaltyStatus({ userId = null, lang = "fr", repository = createMongoLoyaltyRepository() } = {}) {
   const safeLang = ["fr", "derja", "ar", "en"].includes(lang) ? lang : "fr";
   if (!userId) {
     return {
@@ -40,7 +39,7 @@ export async function getUserLoyaltyStatus({ userId = null, lang = "fr" } = {}) 
     };
   }
 
-  if (mongoose.connection?.readyState !== 1) {
+  if (!repository.isConnected?.()) {
     return {
       authenticated: true,
       text: NO_CARDS_PROMPT[safeLang] || NO_CARDS_PROMPT.fr,
@@ -49,11 +48,7 @@ export async function getUserLoyaltyStatus({ userId = null, lang = "fr" } = {}) 
     };
   }
 
-  const cards = await LoyaltyCard.find({ user: userId })
-    .populate("activity", "name nameFr nameAr nameEn city cityFr cityAr cityEn locationName rating reviewsCount imageUrl photos loyaltyProgram coordinates phone whatsapp")
-    .sort({ updatedAt: -1 })
-    .limit(5)
-    .lean();
+  const cards = await repository.findActiveCardsByUser(userId, 5);
 
   const activeCards = cards.filter((c) => c.activity && c.activity.loyaltyProgram?.isActive);
   if (!activeCards.length) {

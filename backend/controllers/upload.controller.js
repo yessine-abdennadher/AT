@@ -1,5 +1,4 @@
 import * as uploadService from "../services/upload.service.js";
-import { Activity } from "../models/Activity.js";
 
 // @desc    Obtenir les paramètres signés pour un upload direct (Zero-RAM Cloudinary Direct Upload)
 // @route   POST /api/upload/sign
@@ -33,18 +32,7 @@ export const deleteImage = async (req, res, next) => {
       const isOwnAvatar = req.user?.avatar === cleanUrl;
       const ownsActivityImage = isOwnAvatar
         ? false
-        : Boolean(
-            await Activity.exists({
-              createdBy: req.user._id,
-              $or: [
-                { imageUrl: cleanUrl },
-                { image: cleanUrl },
-                { photos: cleanUrl },
-                { "events.image": cleanUrl },
-                { "menu.image": cleanUrl },
-              ],
-            })
-          );
+        : await uploadService.userOwnsActivityImage(req.user._id, cleanUrl);
 
       if (!isOwnAvatar && !ownsActivityImage) {
         return res.status(403).json({

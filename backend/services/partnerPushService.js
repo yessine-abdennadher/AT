@@ -14,6 +14,10 @@ export const TIER_PUSH_QUOTAS = {
   premium: 10,
 };
 
+export async function findPartnerUserById(userId) {
+  return User.findById(userId);
+}
+
 /**
  * Formule Haversine pour calculer la distance à vol d'oiseau (en kilomètres)
  */

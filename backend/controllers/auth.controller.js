@@ -1,5 +1,4 @@
 import * as authService from "../services/auth.service.js";
-import { User } from "../models/User.js";
 
 const readCookie = (req, name) => {
   const item = String(req.headers.cookie || "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
@@ -308,11 +307,7 @@ export const updatePushToken = async (req, res, next) => {
       updateData.notificationPreferences = notificationPreferences;
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { $set: updateData },
-      { new: true }
-    ).select("-password");
+    const updatedUser = await authService.updateUserPushSettings(userId, updateData);
 
     return res.json({
       success: true,

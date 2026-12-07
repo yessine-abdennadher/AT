@@ -1,22 +1,17 @@
-import mongoose from "mongoose";
-import { User } from "../../../../models/User.js";
-import { Activity } from "../../../../models/Activity.js";
+import { createMongoUserPreferenceRepository } from "./userPreferenceRepository.mongo.js";
 import { isOpenNow } from "../recommendations/activityRanker.service.js";
 
 const profileCache = new Map();
 const PROFILE_TTL_MS = 60_000;
 
-export async function loadUserPreferenceProfile(userId) {
-  if (!userId || mongoose.connection?.readyState !== 1) return null;
+export async function loadUserPreferenceProfile(userId, { repository = createMongoUserPreferenceRepository() } = {}) {
+  if (!userId || !repository.isConnected?.()) return null;
   const key = String(userId);
   const cached = profileCache.get(key);
   if (cached && Date.now() < cached.expiresAt) return cached.value;
 
   try {
-    const user = await User.findById(key)
-      .select("favorites city")
-      .populate("favorites", "category city district type amenities tags isOpenNow openingTime closingTime")
-      .lean();
+    const user = await repository.findUserFavorites(key);
     if (!user) return null;
 
     const favorites = Array.isArray(user.favorites) ? user.favorites : [];
@@ -41,30 +36,22 @@ export async function loadUserPreferenceProfile(userId) {
   }
 }
 
-export async function getUserFavoriteActivities({ userId, openNowOnly = false, limit = 5 } = {}) {
-  if (!userId || mongoose.connection?.readyState !== 1) return [];
-  const user = await User.findById(userId)
-    .select("favorites")
-    .populate({
-      path: "favorites",
-      match: { isApproved: true },
-      options: { limit: 20 },
-    })
-    .lean();
-  const list = Array.isArray(user?.favorites) ? user.favorites : [];
+export async function getUserFavoriteActivities({ userId, openNowOnly = false, limit = 5, repository = createMongoUserPreferenceRepository() } = {}) {
+  if (!userId || !repository.isConnected?.()) return [];
+  const list = await repository.findApprovedUserFavorites(userId, 20);
   const filtered = openNowOnly
     ? list.filter((a) => isOpenNow(a) === true || (isOpenNow(a) === null && a.isOpenNow === true))
     : list;
   return filtered.slice(0, limit);
 }
 
-export async function findSimilarToFavorites({ userProfile, limit = 5 } = {}) {
-  if (!userProfile || mongoose.connection?.readyState !== 1) return [];
+export async function findSimilarToFavorites({ userProfile, limit = 5, repository = createMongoUserPreferenceRepository() } = {}) {
+  if (!userProfile || !repository.isConnected?.()) return [];
   const query = { isApproved: true };
   const excludeIds = [...(userProfile.favoriteIds || [])];
   if (excludeIds.length) query._id = { $nin: excludeIds };
   if (userProfile.preferredCategories?.length) query.category = { $in: userProfile.preferredCategories };
   if (userProfile.preferredCities?.length) query.city = { $in: userProfile.preferredCities };
 
-  return Activity.find(query).sort({ rating: -1, reviewsCount: -1 }).limit(limit).lean();
+  return repository.findSimilarActivities(query, limit);
 }

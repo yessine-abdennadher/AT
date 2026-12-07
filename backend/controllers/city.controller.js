@@ -1,4 +1,4 @@
-import { City } from "../models/City.js";
+import { listCities, createCityRecord, updateCityRecord } from "../services/city.service.js";
 
 // @desc    Obtenir toutes les villes supportées
 // @route   GET /api/cities
@@ -6,8 +6,7 @@ import { City } from "../models/City.js";
 export const getAllCities = async (req, res, next) => {
   try {
     const { activeOnly } = req.query;
-    const filter = activeOnly === "true" ? { isActive: true } : {};
-    const cities = await City.find(filter).sort({ order: 1, name: 1 });
+    const cities = await listCities({ activeOnly: activeOnly === "true" });
     res.json({
       success: true,
       count: cities.length,
@@ -23,7 +22,7 @@ export const getAllCities = async (req, res, next) => {
 // @access  Private (Admin)
 export const createCity = async (req, res, next) => {
   try {
-    const city = await City.create(req.body);
+    const city = await createCityRecord(req.body);
     res.status(201).json({
       success: true,
       message: "Ville ajoutée avec succès.",
@@ -39,10 +38,7 @@ export const createCity = async (req, res, next) => {
 // @access  Private (Admin)
 export const updateCity = async (req, res, next) => {
   try {
-    const city = await City.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const city = await updateCityRecord(req.params.id, req.body);
     if (!city) {
       return res.status(404).json({ success: false, message: "Ville introuvable." });
     }

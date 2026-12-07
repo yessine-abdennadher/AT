@@ -1,5 +1,5 @@
 /**
- * Constructeur de réponses et suggestions localisées pour les plans de sortie (FR / Derja / Arabe).
+ * Constructeur de réponses et suggestions localisées pour les plans de sortie (FR / Derja / Arabe / Anglais).
  */
 
 const PLAN_SUGGESTIONS = Object.freeze({
@@ -29,11 +29,12 @@ const RESUME_ACK_TEXTS = Object.freeze({
 });
 
 export function getOutingPlanSuggestions({ status = "active", lang = "fr" } = {}) {
-  const dict = PLAN_SUGGESTIONS[lang] || PLAN_SUGGESTIONS.fr;
-  return status === "paused" ? dict.paused : dict.active;
+  const safeLang = ["fr", "derja", "ar", "en"].includes(lang) ? lang : "fr";
+  const bucket = status === "paused" ? "paused" : "active";
+  return PLAN_SUGGESTIONS[safeLang]?.[bucket] || PLAN_SUGGESTIONS.fr[bucket];
 }
 
 export function getOutingPlanResumeAck(lang = "fr") {
-  return RESUME_ACK_TEXTS[lang] || RESUME_ACK_TEXTS.fr;
+  const safeLang = ["fr", "derja", "ar", "en"].includes(lang) ? lang : "fr";
+  return RESUME_ACK_TEXTS[safeLang] || RESUME_ACK_TEXTS.fr;
 }
-

@@ -1,4 +1,4 @@
-import { TURN_STATUSES } from "../../understanding/arbiter/contracts/turnUnderstanding.contract.js";
+import { TURN_STATUSES } from "../../shared/contracts/turnStatus.contract.js";
 
 export const STATUS_TRANSITIONS = Object.freeze({
   IDLE: ["COLLECTING_CRITERIA", "RECOMMENDING", "INSPECTING_ITEM", "PLANNING_OUTING", "PARTNER_ASSIST"],

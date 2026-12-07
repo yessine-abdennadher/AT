@@ -1,5 +1,8 @@
-import { getPartnerPushQuota, broadcastPartnerPush } from "../services/partnerPushService.js";
-import { User } from "../models/User.js";
+import {
+  getPartnerPushQuota,
+  broadcastPartnerPush,
+  findPartnerUserById,
+} from "../services/partnerPushService.js";
 
 /**
  * Récupère le statut des quotas push mensuels du partenaire connecté
@@ -8,7 +11,7 @@ import { User } from "../models/User.js";
 export const getPushQuota = async (req, res, next) => {
   try {
     const userId = req.user?.id || req.user?._id;
-    const user = await User.findById(userId);
+    const user = await findPartnerUserById(userId);
     if (!user) {
       return res.status(404).json({ success: false, message: "Utilisateur non trouvé" });
     }
@@ -26,7 +29,7 @@ export const getPushQuota = async (req, res, next) => {
 export const sendPartnerPushCampaign = async (req, res, next) => {
   try {
     const userId = req.user?.id || req.user?._id;
-    const user = await User.findById(userId);
+    const user = await findPartnerUserById(userId);
     if (!user) {
       return res.status(404).json({ success: false, message: "Utilisateur non trouvé" });
     }

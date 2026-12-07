@@ -6,6 +6,7 @@ import mongoose from "mongoose";
  */
 export function createMongoActivityRepository() {
   return {
+    isConnected: () => mongoose.connection?.readyState === 1,
     async find(query, limit = 40, { userCoords = null, nearMe = false } = {}) {
       if (mongoose.connection.readyState !== 1) return [];
       const actModule = await import("../../../../models/Activity.js");
@@ -21,6 +22,16 @@ export function createMongoActivityRepository() {
         };
       }
       return Activity.find(mongoQuery).limit(limit).lean();
+    },
+    async findByNeighborhood(neighQuery, limit = 10) {
+      if (mongoose.connection.readyState !== 1) return [];
+      const actModule = await import("../../../../models/Activity.js");
+      const Activity = actModule.Activity || actModule.default;
+      return Activity.find(neighQuery)
+        .populate("createdBy", "name role establishmentName")
+        .sort({ rating: -1, _id: 1 })
+        .limit(limit)
+        .lean();
     },
     async findById(id) {
       if (mongoose.connection.readyState !== 1 || !id) return null;

@@ -502,3 +502,20 @@ export async function processImageUpload(data = {}, reqHost = "", user = null, f
   console.log(`[UploadService] 💾 Image stockée localement par ${user?.email || 'anonyme'}: ${localResult.url}`);
   return localResult;
 }
+
+export async function userOwnsActivityImage(userId, cleanUrl) {
+  if (!userId || !cleanUrl) return false;
+  const { Activity } = await import("../models/Activity.js");
+  return Boolean(
+    await Activity.exists({
+      createdBy: userId,
+      $or: [
+        { imageUrl: cleanUrl },
+        { image: cleanUrl },
+        { photos: cleanUrl },
+        { "events.image": cleanUrl },
+        { "menu.image": cleanUrl },
+      ],
+    })
+  );
+}

@@ -9,7 +9,7 @@ flowchart LR
     Input["Message Brut"] --> E0["Étape 0\nnormalization/"]
     E0 --> E1["Étape 1\nfastPath/\n(Exact O(1) + Rules 1.0.0)"]
     E0 --> E2["Étape 2 & 2b\nclassification/ + constraints/"]
-    E1 -- "Non matché" --> E3["Étape 3\nsemantic/\n(MiniLM Local)"]
+    E1 -- "Non matché" --> E3["Étape 3\nsemantic/\n(Embedder Local FNV-1a + TF-IDF)"]
     E3 -- "Incertain (< 0.58)" --> E4["Étape 4\nllm/\n(Gemini Flash / Groq)"]
     E1 & E2 & E3 & E4 --> E5["Étape 5\narbiter/\n(chatUnderstandingArbiter)"]
     E5 --> Output["Contrat turnUnderstanding"]
@@ -70,7 +70,7 @@ Chaque règle déclarative respecte le contrat JSON suivant :
 ## 3. Séparation `semantic/` vs `llm/` vs `arbiter/`
 
 1. **`understanding/semantic/` (Étape 3 — 100% Local)** :
-   - Contient uniquement le découpage en clauses (`chatClauseSegmenter.service.js`), l'embedder local (`chatMiniLmEmbedder.service.js`) et le matcher cosinus (`chatSemanticIntentMatcher.service.js`).
+   - Contient uniquement le découpage en clauses (`chatClauseSegmenter.service.js`), l'embedder local FNV-1a + TF-IDF (`chatMiniLmEmbedder.service.js`) et le matcher cosinus (`chatSemanticIntentMatcher.service.js`).
    - Zéro dépendance réseau, latence < 10 ms.
 2. **`understanding/llm/` (Étape 4 — Dernier Recours Externe)** :
    - Contient `chatLlmIntentClassifier.service.js`.

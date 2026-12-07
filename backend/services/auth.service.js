@@ -957,3 +957,6 @@ export const resetPasswordWithOtp = async ({ email, otp, newPassword }) => {
     message: "Votre mot de passe a été réinitialisé avec succès. Vous pouvez maintenant vous connecter.",
   };
 };
+
+export const updateUserPushSettings = async (userId, updateData) =>
+  User.findByIdAndUpdate(userId, { $set: updateData }, { new: true }).select("-password");

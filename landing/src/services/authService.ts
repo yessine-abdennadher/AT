@@ -44,6 +44,14 @@ export const authService = {
     return verifyMfaRequest(challengeId, otp, apiRequest);
   },
 
+  async loginWithGoogle(idToken: string): Promise<AuthUser> {
+    const result = await apiRequest<AuthResponse>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ idToken }),
+    });
+    return result.user;
+  },
+
   async register(name: string, email: string, password: string): Promise<AuthUser> {
     const result = await apiRequest<AuthResponse>('/auth/register', {
       method: 'POST',

@@ -12,7 +12,7 @@ import { evaluateOutingPlanEligibility } from "../../capabilities/actionPlanning
 import {
   getOutingPlanSuggestions,
   getOutingPlanResumeAck,
-} from "../../capabilities/actionPlanning/chatOutingPlanResponse.service.js";
+} from "../../responses/planning/chatOutingPlanResponse.service.js";
 import { extractActivityFacts } from "../../capabilities/establishmentInfo/activityDetailResponder.service.js";
 import { getUserLoyaltyStatus } from "../../capabilities/loyalty/loyaltyStatus.service.js";
 import { getUserFavoriteActivities, findSimilarToFavorites } from "../../capabilities/personalization/userPreferenceProfile.service.js";

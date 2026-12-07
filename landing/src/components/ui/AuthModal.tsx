@@ -19,7 +19,6 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { authService, AdminMfaRequiredError } from '../../services/authService';
-import { apiRequest } from '../../services/apiClient';
 import { useGoogleLogin } from '@react-oauth/google';
 import '../../styles/auth-modal.css';
 
@@ -72,12 +71,8 @@ export function AuthModal() {
           );
         }
 
-        const authData = await apiRequest<{ user?: Parameters<typeof acceptUser>[0] }>('/auth/google', {
-          method: 'POST',
-          body: JSON.stringify({
-            idToken: tokenResponse.access_token,
-          }),
-        });
+        const authUser = await authService.loginWithGoogle(tokenResponse.access_token);
+        const authData = { user: authUser };
         setIsSuccess(true);
         setSuccessText(
           language === 'ar'

@@ -1,4 +1,4 @@
-import { ChatSession } from "../../../models/ChatSession.js";
+import { listRecentSessionsForAnalytics } from "../../chatSession.service.js";
 
 const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const URL_REGEX = /\bhttps?:\/\/[^\s]+/gi;
@@ -211,11 +211,7 @@ export async function extractUserTrainingPhrases({
   const safeDays = Math.min(365, Math.max(1, Number.parseInt(days, 10) || 30));
   const since = new Date(Date.now() - safeDays * 24 * 60 * 60 * 1000);
 
-  const sessions = await ChatSession.find({ updatedAt: { $gte: since } })
-    .select("messages.sender messages.text messages.metadata messages.createdAt -_id")
-    .sort({ updatedAt: -1 })
-    .limit(1000)
-    .lean();
+  const sessions = await listRecentSessionsForAnalytics({ since, limit: 1000 });
 
   return analyzeSessionsForTrainingPhrases(sessions, { limit, hardOnly });
 }
