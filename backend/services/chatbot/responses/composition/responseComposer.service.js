@@ -24,6 +24,7 @@ export function composeResponse({
   hasGps = false,
   pendingField = null,
   isZoneAlternative = false,
+  electricityAlertActive = false,
   constraints = {},
 }) {
   const resolution = resolveResponse({ intentKey, lang, vars, recentVariantIds, rng, expander })
@@ -65,6 +66,7 @@ export function composeResponse({
         hasGps,
         pendingField,
         isZoneAlternative,
+        electricityAlertActive,
         constraints,
       }),
       metadata: {
@@ -74,6 +76,7 @@ export function composeResponse({
         cards,
         ...(serializedPlanSteps ? { planSteps: serializedPlanSteps } : {}),
         isZoneAlternative,
+        ...(electricityAlertActive ? { electricityAlertActive: true } : {}),
       },
     },
   };

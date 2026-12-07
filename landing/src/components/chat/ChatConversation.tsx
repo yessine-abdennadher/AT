@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Calendar, Compass, MapPin, Navigation, Send, Star, Tag, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Award, Calendar, Compass, MapPin, MessageCircle, Navigation, Send, Star, Tag, ThumbsDown, ThumbsUp, Zap } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 
@@ -11,6 +11,11 @@ interface ChatCardItem {
   address?: string;
   rating?: number | null;
   priceLevel?: string | number;
+  powerConfirmed?: boolean;
+  reviewsCount?: number;
+  whatsapp?: string | null;
+  coordinates?: { latitude: number; longitude: number } | null;
+  loyaltyProgram?: { isActive: boolean; requiredStamps?: number; rewardLabel?: string } | null;
   promotion?: { isPromo: boolean; promoLabel?: string; discountPercent?: number } | null;
   events?: Array<{ title?: string; date?: string }>;
 }
@@ -373,6 +378,7 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
                         {card.rating != null && (
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 12 }}>
                             <Star size={12} /> {Number(card.rating).toFixed(1)}
+                            {card.reviewsCount ? ` (${card.reviewsCount})` : ''}
                           </span>
                         )}
                       </div>
@@ -384,6 +390,16 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
                           </span>
                         )}
                         {card.priceLevel && <span>{card.priceLevel}</span>}
+                        {card.powerConfirmed && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#059669' }}>
+                            <Zap size={12} /> Courant confirmé
+                          </span>
+                        )}
+                        {card.loyaltyProgram?.isActive && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#D97706' }}>
+                            <Award size={12} /> Fidélité VIP
+                          </span>
+                        )}
                         {card.promotion?.isPromo && (
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#059669' }}>
                             <Tag size={12} /> {card.promotion.promoLabel || 'Promo'}
@@ -395,6 +411,30 @@ export function ChatConversation({ inputId, autoFocus = false }: { inputId: stri
                           </span>
                         )}
                       </div>
+                      {(card.whatsapp || (card.coordinates?.latitude && card.coordinates?.longitude)) && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+                          {card.whatsapp && (
+                            <a
+                              href={`https://wa.me/${card.whatsapp.replace(/[^0-9]/g, '')}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#059669', textDecoration: 'none' }}
+                            >
+                              <MessageCircle size={12} /> WhatsApp
+                            </a>
+                          )}
+                          {card.coordinates?.latitude && card.coordinates?.longitude && (
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${card.coordinates.latitude},${card.coordinates.longitude}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#2563EB', textDecoration: 'none' }}
+                            >
+                              <Navigation size={12} /> Itinéraire GPS
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

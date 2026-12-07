@@ -117,8 +117,17 @@ export async function findChatRecommendations({
   let isZoneAlternative = false;
   let requestedZone = targetNeighborhood || null;
 
+  const hasSpecializedFilters = Boolean(
+    constraints.sportType ||
+    constraints.districtSlug ||
+    constraints.dishQuery ||
+    constraints.hasLoyalty ||
+    (Array.isArray(constraints.amenities) &&
+      constraints.amenities.some((a) => ["sports_broadcast", "coworking", "kids_area", "smoke_free", "power_backup"].includes(a)))
+  );
+
   // 1. En environnement réel avec Mongo actif : exploiter le moteur centralisé de recommandations
-  if (mongoose.connection && mongoose.connection.readyState === 1) {
+  if (mongoose.connection && mongoose.connection.readyState === 1 && !hasSpecializedFilters) {
     try {
       const { getRecommendations } = await import("../../../activity-recommendation.service.js");
       const filters = buildCentralRecommendationFilters(constraints);

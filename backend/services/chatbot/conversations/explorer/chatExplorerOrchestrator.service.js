@@ -14,6 +14,8 @@ import {
   getOutingPlanResumeAck,
 } from "../../capabilities/actionPlanning/chatOutingPlanResponse.service.js";
 import { extractActivityFacts } from "../../capabilities/establishmentInfo/activityDetailResponder.service.js";
+import { getUserLoyaltyStatus } from "../../capabilities/loyalty/loyaltyStatus.service.js";
+import { getUserFavoriteActivities, findSimilarToFavorites } from "../../capabilities/personalization/userPreferenceProfile.service.js";
 import {
   focusActivity,
   mergeTurnConstraints,
@@ -278,6 +280,28 @@ async function handleDiscover({ understanding, state, ctx }) {
     constraints: effectiveConstraints,
     ...ctx.compose,
   });
+  if (activities.length >= 2) {
+    const mapLabel =
+      lang === "ar"
+        ? `عرض هذه الأماكن (${activities.length}) على الخريطة`
+        : lang === "en"
+        ? `View these ${activities.length} places on map`
+        : `Voir ces ${activities.length} lieux sur la carte`;
+    composed.message.metadata = {
+      ...composed.message.metadata,
+      actionButtons: [
+        ...(composed.message.metadata?.actionButtons || []),
+        {
+          label: mapLabel,
+          actionType: "OPEN_INTERACTIVE_MAP",
+          params: {
+            ...(effectiveConstraints.city ? { city: effectiveConstraints.city } : {}),
+            ...(c.category ? { category: c.category } : {}),
+          },
+        },
+      ],
+    };
+  }
   return { composed, state: next, grounding: activities };
 }
 
@@ -352,7 +376,28 @@ async function handleDetail({ understanding, state, ctx }) {
         ].filter(Boolean).join(" · ") || null;
         break;
       case "ASK_MENU_OR_PRICE":
-        if (values.menuUrl || values.menuImageUrl) {
+        if (values.menuItems?.length) {
+          intentKey = "DISCOVER_SUCCESS";
+          const itemsSummary = values.menuItems
+            .map((it) => `${lang === "ar" ? it.nameAr || it.name : it.name} (${it.price} DT)`)
+            .join(", ");
+          const rangeText =
+            values.priceMin !== undefined && values.priceMax !== undefined
+              ? `${values.priceMin}–${values.priceMax} DT`
+              : values.price !== undefined
+              ? `${values.price} DT`
+              : null;
+          extraLines.push(
+            lang === "ar"
+              ? `في قائمة ${vars.name}: ${itemsSummary}${rangeText ? ` (الأسعار: ${rangeText})` : ""}.`
+              : lang === "en"
+              ? `On ${vars.name}'s menu: ${itemsSummary}${rangeText ? ` (range: ${rangeText})` : ""}.`
+              : `Au menu de ${vars.name} : ${itemsSummary}${rangeText ? ` (fourchette : ${rangeText})` : ""}.`
+          );
+          if (values.menuUrl) {
+            extraLines.push(lang === "ar" ? `المنيو الكامل: ${values.menuUrl}` : `Menu complet : ${values.menuUrl}`);
+          }
+        } else if (values.menuUrl || values.menuImageUrl) {
           intentKey = "DETAIL_MENU";
           vars.link = values.menuUrl || values.menuImageUrl;
         } else {
@@ -585,19 +630,116 @@ async function handleResumePlan({ understanding, state, ctx }) {
   return { composed, state: next, grounding: [] };
 }
 
+async function handleLoyalty({ understanding, state, ctx }) {
+  const lang = understanding.language;
+  const loyalty = await getUserLoyaltyStatus({ userId: ctx.userContext?.userId || null, lang });
+  const composed = composeResponse({
+    intentKey: loyalty.activities.length ? "DISCOVER_SUCCESS" : "UNKNOWN",
+    lang,
+    activities: loyalty.activities,
+    extraLines: [loyalty.text],
+    status: state.status,
+    recentVariantIds: state.responseUsage.recentVariantIds,
+    hasGps: ctx.hasGps,
+    ...ctx.compose,
+  });
+  if (loyalty.actionButtons?.length) {
+    composed.message.metadata = {
+      ...composed.message.metadata,
+      actionButtons: loyalty.actionButtons,
+    };
+  }
+  return { composed, state, grounding: loyalty.activities };
+}
+
+async function handleFavorites({ understanding, state, ctx }) {
+  const lang = understanding.language;
+  const userId = ctx.userContext?.userId || null;
+  if (!userId) {
+    const loginText =
+      lang === "ar"
+        ? "سجّل الدخول إلى حسابك لعرض أماكنك المفضلة والحصول على توصيات مشابهة."
+        : lang === "en"
+        ? "Sign in to view your favorite places and get personalized recommendations."
+        : "Connectez-vous pour consulter vos favoris et recevoir des recommandations personnalisées.";
+    const composed = composeResponse({
+      intentKey: "UNKNOWN",
+      lang,
+      extraLines: [loginText],
+      status: state.status,
+      recentVariantIds: state.responseUsage.recentVariantIds,
+      hasGps: ctx.hasGps,
+      ...ctx.compose,
+    });
+    composed.message.metadata = {
+      ...composed.message.metadata,
+      actionButtons: [{ label: lang === "ar" ? "تسجيل الدخول" : "Mon profil", actionType: "OPEN_TAB", params: { tab: "profile" } }],
+    };
+    return { composed, state, grounding: [] };
+  }
+
+  const isSimilar = understanding.intent === "SIMILAR_TO_FAVORITES";
+  const openNowOnly = /ouvert|mahloul|مفتوح|open now/i.test(understanding.normalizedText || "");
+  const activities = isSimilar
+    ? await findSimilarToFavorites({ userProfile: ctx.userProfile, limit: 5 })
+    : await getUserFavoriteActivities({ userId, openNowOnly, limit: 5 });
+
+  const headerLine = isSimilar
+    ? lang === "ar"
+      ? "أماكن تشبه اختياراتك المفضلة:"
+      : lang === "en"
+      ? "Places similar to your favorites:"
+      : "Voici des lieux dans le même style que vos favoris :"
+    : lang === "ar"
+    ? "قائمة أماكنك المفضلة:"
+    : lang === "en"
+    ? "Your favorite places:"
+    : "Voici vos lieux favoris :";
+
+  const emptyLine =
+    lang === "ar"
+      ? "لا توجد أماكن مطابقة في مفضلتك حالياً."
+      : lang === "en"
+      ? "No matching places found in your favorites yet."
+      : "Aucun lieu correspondant trouvé dans vos favoris pour le moment.";
+
+  const composed = composeResponse({
+    intentKey: activities.length ? "DISCOVER_SUCCESS" : "UNKNOWN",
+    lang,
+    activities,
+    extraLines: [activities.length ? headerLine : emptyLine],
+    status: state.status,
+    recentVariantIds: state.responseUsage.recentVariantIds,
+    hasGps: ctx.hasGps,
+    ...ctx.compose,
+  });
+  return { composed, state, grounding: activities };
+}
+
 const HANDLERS = {
   static: handleStatic,
   discover: handleDiscover,
   detail: handleDetail,
   compare: handleCompare,
   plan: handlePlan,
+  loyalty: handleLoyalty,
+  favorites: handleFavorites,
 };
 
 /**
  * Orchestrateur du parcours utilisateur simple (explorateur).
  */
-export async function runExplorerTurn({ understanding, state, repository, compose = {}, hasGps = false, userCoords = null }) {
-  const ctx = { repository, compose, hasGps: Boolean(hasGps), userCoords };
+export async function runExplorerTurn({
+  understanding,
+  state,
+  repository,
+  compose = {},
+  hasGps = false,
+  userCoords = null,
+  userContext = {},
+  userProfile = null,
+}) {
+  const ctx = { repository, compose, hasGps: Boolean(hasGps), userCoords, userContext, userProfile };
   const norm = stripDiacritics(understanding.normalizedText || "");
 
   // Gestion des opérations directes sur un plan actif (FR/Derja/AR/EN)

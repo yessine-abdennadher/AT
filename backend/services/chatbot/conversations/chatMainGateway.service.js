@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+import { getElectricityAlertStatus } from "../../systemSetting.service.js";
 import { normalizeChatText } from "../understanding/normalization/chatTextNormalizer.service.js";
 import { matchFastPath } from "../understanding/fastPath/chatFastPathMatcher.service.js";
 import { classifyTurn } from "../understanding/classification/chatClassification.facade.js";
@@ -12,6 +14,7 @@ import { recordResponseUsage } from "../memory/recommendations/chatResponseUsage
 import { createMongoStateStore } from "../memory/persistence/chatSessionStatePersistence.service.js";
 import { withTurnLock } from "../memory/persistence/chatSessionTurnLock.service.js";
 import { createMongoActivityRepository } from "../capabilities/recommendations/activityRepository.mongo.js";
+import { loadUserPreferenceProfile } from "../capabilities/personalization/userPreferenceProfile.service.js";
 import { evaluateChatSafety } from "../capabilities/safety/chatSafety.service.js";
 import { validateChatResponseDto } from "../responses/validation/chatResponseDtoValidator.service.js";
 import { outputGuard } from "../guards/outputGuard.service.js";
@@ -19,6 +22,22 @@ import { runExplorerTurn } from "./explorer/chatExplorerOrchestrator.service.js"
 
 // Les intentions partenaire sont redirigées vers l'aide générale (chatbot dédié aux utilisateurs/explorateurs).
 const PARTNER_INTENTS = new Set(["PARTNER_MANAGE_ACTIVITY", "PARTNER_HOURS_HELP", "PARTNER_PROMOTION_HELP"]);
+
+let cachedElectricityAlert = { value: false, expiresAt: 0 };
+async function readElectricityAlertCached() {
+  const now = Date.now();
+  if (now < cachedElectricityAlert.expiresAt) return cachedElectricityAlert.value;
+  let value = false;
+  if (mongoose.connection?.readyState === 1) {
+    try {
+      value = Boolean(await getElectricityAlertStatus());
+    } catch {
+      value = false;
+    }
+  }
+  cachedElectricityAlert = { value, expiresAt: now + 30_000 };
+  return value;
+}
 
 /**
  * Point d'entrée unique du chatbot :
@@ -170,13 +189,22 @@ export function createChatMainGateway({
       }
     }
 
+    const [electricityAlertActive, userProfile] = await Promise.all([
+      userContext.electricityAlertActive !== undefined
+        ? Boolean(userContext.electricityAlertActive)
+        : readElectricityAlertCached(),
+      userContext.userId ? loadUserPreferenceProfile(userContext.userId) : null,
+    ]);
+
     const result = await runExplorerTurn({
       understanding,
       state,
       repository,
-      compose,
+      compose: { ...compose, electricityAlertActive },
       hasGps: Boolean(userContext.hasGps || userContext.coords),
       userCoords: userContext.coords || null,
+      userContext,
+      userProfile,
     });
     const { resolution, message } = result.composed;
 

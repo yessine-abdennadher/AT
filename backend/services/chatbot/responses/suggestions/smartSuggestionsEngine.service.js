@@ -107,6 +107,13 @@ const PLAN_SUGGESTIONS = {
   en: ["Confirm plan", "Change coffee place", "Total budget?", "Another plan"],
 };
 
+const ELECTRICITY_SUGGESTION = {
+  fr: "Lieux avec générateur actif maintenant",
+  derja: "Blayes fehom dhaw taw",
+  ar: "أماكن فيها كهرباء ومولد حالياً",
+  en: "Places with active backup power now",
+};
+
 export function getSmartSuggestions({
   status = "IDLE",
   lang = "fr",
@@ -115,9 +122,15 @@ export function getSmartSuggestions({
   hasGps = false,
   pendingField = null,
   isZoneAlternative = false,
+  electricityAlertActive = false,
   constraints = {},
 } = {}) {
   const safeLang = ["fr", "derja", "ar", "en"].includes(lang) ? lang : "fr";
+  const withElectricity = (list) => {
+    if (!electricityAlertActive) return list;
+    const chip = ELECTRICITY_SUGGESTION[safeLang] || ELECTRICITY_SUGGESTION.fr;
+    return list.includes(chip) ? list : [chip, ...list].slice(0, 5);
+  };
 
   // Si un plan multi-étapes est actif
   if (hasPlan) {
@@ -167,18 +180,18 @@ export function getSmartSuggestions({
     if (constraints.mood === "boredom_relief") {
       return CONTEXT_REFINEMENTS.boredom_relief[safeLang] || CONTEXT_REFINEMENTS.boredom_relief.fr;
     }
-    return STEP3_REFINEMENTS[safeLang] || STEP3_REFINEMENTS.fr;
+    return withElectricity(STEP3_REFINEMENTS[safeLang] || STEP3_REFINEMENTS.fr);
   }
 
   // Étape 2 : Si la zone est déjà connue mais pas la catégorie
   if (constraints.neighborhood || constraints.city) {
     if (!constraints.category && (!constraints.categories || constraints.categories.length === 0)) {
-      return STEP2_CATEGORIES[safeLang] || STEP2_CATEGORIES.fr;
+      return withElectricity(STEP2_CATEGORIES[safeLang] || STEP2_CATEGORIES.fr);
     }
   }
 
   // Étape 1 : Accueil / IDLE (Propose les zones de Sfax et le GPS)
   const step1 = STEP1_ZONES[safeLang] || STEP1_ZONES.fr;
-  return hasGps ? step1.withGps : step1.noGps;
+  return withElectricity(hasGps ? step1.withGps : step1.noGps);
 }
 

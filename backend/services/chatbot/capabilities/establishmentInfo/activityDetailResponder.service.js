@@ -10,12 +10,31 @@ export function extractActivityFacts(intent, activity) {
   switch (intent) {
     case "ASK_OPENING_HOURS":
       return pick({ openingTime: activity.openingTime, closingTime: activity.closingTime, openDays: activity.openDays });
-    case "ASK_MENU_OR_PRICE":
+    case "ASK_MENU_OR_PRICE": {
+      const sections = Array.isArray(activity.menu?.sections) ? activity.menu.sections : [];
+      const allItems = sections.flatMap((s) => (Array.isArray(s.items) ? s.items : []));
+      const sortedItems = [...allItems].sort((a, b) => {
+        const scoreA = (a.isSignature ? 3 : 0) + (a.isPopular ? 2 : 0) + (a.isSpecialty ? 1 : 0);
+        const scoreB = (b.isSignature ? 3 : 0) + (b.isPopular ? 2 : 0) + (b.isSpecialty ? 1 : 0);
+        return scoreB - scoreA;
+      });
+      const menuItems = sortedItems.slice(0, 3).map((item) => ({
+        name: item.name,
+        nameAr: item.nameAr || item.name,
+        price: item.price,
+      }));
+      const itemPrices = allItems.map((i) => Number(i.price)).filter(Number.isFinite);
+      const derivedMin = itemPrices.length ? Math.min(...itemPrices) : undefined;
+      const derivedMax = itemPrices.length ? Math.max(...itemPrices) : undefined;
       return pick({
         menuUrl: activity.menu?.pdfUrl || activity.menuUrl,
         menuImageUrl: activity.menu?.images?.[0] || activity.menuImageUrl,
+        menuItems: menuItems.length ? menuItems : undefined,
+        priceMin: activity.priceMin ?? derivedMin,
+        priceMax: activity.priceMax ?? derivedMax,
         price: activity.price,
       });
+    }
     case "ASK_LOCATION_OR_MAPS": {
       const coords = activity.coordinates;
       const derivedMapsUrl =

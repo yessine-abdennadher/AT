@@ -12,6 +12,7 @@ export function buildQuickReplies({
   hasGps = false,
   pendingField = null,
   isZoneAlternative = false,
+  electricityAlertActive = false,
   constraints = {},
 } = {}) {
   return getSmartSuggestions({
@@ -22,6 +23,7 @@ export function buildQuickReplies({
     hasGps,
     pendingField,
     isZoneAlternative,
+    electricityAlertActive,
     constraints,
   });
 }

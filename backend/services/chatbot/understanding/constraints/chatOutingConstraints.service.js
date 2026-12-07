@@ -5,7 +5,11 @@ const AMENITY_KEYWORDS = Object.freeze({
   wifi: ["wifi", "wi-fi", "wi fi", "internet", "واي فاي"],
   climatisation: ["climatisation", "clim", "climatise", "air conditioning", "air conditioned", "air-conditioned", "مكيف", "تكييف", "كليماتيزور"],
   terrasse: ["terrasse", "plein air", "espace exterieur", "outdoor area", "مع تراس", "تراس", "شرفة", "شرفه", "مساحه خارجيه", "مساحة خارجية", "لبرا", "البرا", "برا", "بلاصه برا", "terrace", "with terrace", "m3a terrasse"],
-  power_backup: ["power_backup", "groupe electrogene", "lumiere", "ضو"],
+  power_backup: ["power_backup", "groupe electrogene", "generateur", "lumiere", "courant", "electricite", "ضو", "مولد", "كهرباء", "dhaw"],
+  sports_broadcast: ["match", "foot", "football", "ligue des champions", "champions league", "derby", "bein", "netfarrej fel match", "match lila", "retransmission", "ماتش", "مباراة", "كورة"],
+  coworking: ["revision", "révision", "etude", "étude", "travailler", "nokhdem", "na9ra", "coworking", "prises", "prise electrique", "prise électrique", "calme pour travailler", "مراجعة", "قراية", "خدمة"],
+  kids_area: ["espace enfants", "aire de jeux", "coin enfants", "sghar", "awled", "kids area", "jeux enfants", "أطفال", "صغار", "ألعاب أطفال"],
+  smoke_free: ["non-fumeur", "non fumeur", "sans fumee", "sans fumée", "sans chicha", "mech chicha", "bla chicha", "men ghir chicha", "بدون شيشة", "بدون تدخين"],
   vue_mer: ["vue_mer", "vue mer", "vue sur mer", "vue sur la mer", "bord de la mer", "by the sea", "إطلالة على البحر", "اطلالة على البحر", "اطلاله علي البحر", "اطلاله علي بحر", "تطل علي البحر", "تطل علي بحر", "تطل على البحر", "شاطئ البحر", "شاطئ بحر", "على البحر", "علي البحر", "علي بحر", "vue b7ar", "sea view"],
   parking: ["parking", "باركينغ", "موقف سيارات"],
   calme: ["calme", "cadre calme", "peaceful", "tranquille", "tranquilles", "مكان هادئ", "مكان هادي", "هادئ", "هادئه", "هاديه", "وهاديه", "وهادئه", "هادي", "جو هادئ", "أهدى", "اهدي", "quiet", "quiet setting"],
@@ -18,6 +22,73 @@ const AMENITY_KEYWORDS = Object.freeze({
 const NEGATION_REGEX = /(?:(?<![\p{L}\p{N}_])(?:sans|pas de|pas d|pas un simple|ni|eviter|avoid|without|no|not a|i don t want|dont want|we don t want|je ne veux pas|on ne veux pas|on ne veut pas|je n aime pas|n aime pas|aime pas|moch|mouch|mech|blech|balach|men ghir|men 8ir|ma n7ebch|ma nhebch|ma n7ebouch|ma nhebouch)|(?<![\p{L}\p{N}_])و?(?:بدون|بلاش|من غير|ما نحبش|ما نحبوش|منحبش|ما تكونش|لا اريد|تجنب))\s+([\p{L}\p{N}_]+(?:\s+[\p{L}\p{N}_]+){0,3})/gui;
 
 const BUDGET_AMOUNT_REGEX = /(?:budget|moins de|under|max|maximum|seulement|only|عندي|عنا|ميزانيه|ميزانية|بأقل من|باقل من|اقل من|يفوتش)?\s*(\d{1,4})\s*(?:dt|tnd|dinars?|dinar|دنانير|دينار|دينارا)/i;
+
+const SPORT_TYPE_KEYWORDS = Object.freeze({
+  padel: ["padel", "بادل"],
+  karting: ["karting", "كارتينغ"],
+  football: ["foot", "football", "mini-foot", "mini foot", "كورة"],
+  bowling: ["bowling", "بولينغ"],
+  billard: ["billard", "billiard", "snooker", "بلياردو"],
+  paintball: ["paintball", "بينتبول"],
+  escape: ["escape game", "escape room"],
+  equitation: ["equitation", "équitation", "cheval", "فروسية"],
+  kayak: ["kayak", "كاياك"],
+  natation: ["natation", "piscine", "سباحة"],
+});
+
+const DISTRICT_SLUG_ALIASES = Object.freeze({
+  "route-aeroport": ["route aeroport", "route de l aeroport", "aeroport", "route-aeroport"],
+  "route-tunis": ["route tunis", "route de tunis", "sakiet", "route-tunis"],
+  "route-gremda": ["gremda", "route gremda", "route de gremda", "قرمدة", "route-gremda"],
+  "route-ain": ["route ain", "route el ain", "route de l ain", "العين", "route-ain"],
+  "centre-bab-bhar": ["bab bhar", "centre ville", "centre-ville", "وسط المدينة", "باب بحر", "centre-bab-bhar"],
+  "sakiet-ezzit": ["sakiet ezzit", "ساقية الزيت", "sakiet-ezzit"],
+  "sakiet-eddaier": ["sakiet eddaier", "sakiet edair", "ساقية الدائر", "sakiet-eddaier"],
+  "chott-thyna": ["chott thyna", "thyna", "طينة", "chott-thyna"],
+  kerkennah: ["kerkennah", "qerqnah", "قرقنة"],
+});
+
+const DISH_KEYWORDS = [
+  "couscous", "kosksi", "pizza", "burger", "sushi", "crepe", "crêpe", "brunch",
+  "lablabi", "brik", "ojja", "makloub", "chapati", "tacos", "pasta", "pates", "pâtes",
+  "grillade", "poisson", "matcha", "cheesecake", "waffle", "gaufre", "glace",
+  "petit-dejeuner", "petit dejeuner", "ftour", "كسكسي", "لبلابي", "مقلوب", "بيتزا", "سوشي",
+];
+
+function detectDishQuery(text) {
+  for (const dish of DISH_KEYWORDS) {
+    if (includesAny(text, [dish])) return dish;
+  }
+  return null;
+}
+
+function detectLoyalty(text) {
+  return includesAny(text, [
+    "fidelite",
+    "fidélité",
+    "carte vip",
+    "tampon",
+    "tampons",
+    "carte fidelite",
+    "وفاء",
+    "طوابع",
+  ]);
+}
+
+function detectSportType(text) {
+  for (const [sport, words] of Object.entries(SPORT_TYPE_KEYWORDS)) {
+    if (includesAny(text, words)) return sport;
+  }
+  return null;
+}
+
+function resolveDistrictSlug(text, neighborhood = null) {
+  const haystack = `${text || ""} ${neighborhood || ""}`.toLowerCase();
+  for (const [slug, aliases] of Object.entries(DISTRICT_SLUG_ALIASES)) {
+    if (includesAny(haystack, aliases)) return slug;
+  }
+  return null;
+}
 
 function detectAmenities(text) {
   return Object.entries(AMENITY_KEYWORDS)
@@ -533,6 +604,9 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
 
   const rawCategories = classifyCategories(positiveText).filter((c) => !excluded.categories.includes(c));
   const amenities = detectAmenities(positiveText).filter((a) => !excluded.amenities.includes(a));
+  if ((excluded.amenities.includes("chicha") || excluded.amenities.includes("fumeur")) && !amenities.includes("smoke_free")) {
+    amenities.push("smoke_free");
+  }
 
   // Si l'utilisateur veut éviter les endroits bondés/bruyants ("ما تكونش معمّرة", "éviter les endroits bondés/bruyants", "not crowded")
   if (
@@ -563,6 +637,10 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
   const nearMe = detectNearMe(text);
   const hasPromo = detectPromo(text);
   const hasEvent = detectEvent(text);
+  const hasLoyalty = detectLoyalty(text);
+  const dishQuery = detectDishQuery(positiveText);
+  const sportType = detectSportType(positiveText);
+  const districtSlug = resolveDistrictSlug(text, detectedNeighborhoods[0] || null);
   const contradiction = detectConstraintContradictions(text);
 
   const categories = [...rawCategories];
@@ -575,6 +653,10 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
     cities: detectedCities,
     neighborhood: detectedNeighborhoods[0] || null,
     neighborhoods: detectedNeighborhoods,
+    districtSlug,
+    sportType,
+    dishQuery,
+    hasLoyalty,
     category: categories[0] || null,
     categories,
     budgetLevel,
@@ -598,6 +680,10 @@ export function hasAnyConstraint(constraints = {}) {
   return Boolean(
     constraints.city ||
     constraints.neighborhood ||
+    constraints.districtSlug ||
+    constraints.sportType ||
+    constraints.dishQuery ||
+    constraints.hasLoyalty ||
     constraints.category ||
     constraints.budgetLevel ||
     Number.isFinite(constraints.maxBudget) ||

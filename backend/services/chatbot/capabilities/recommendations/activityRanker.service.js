@@ -47,12 +47,33 @@ export function distanceFromUserKm(activity, userCoords) {
 /**
  * Score composite (échelle "note" 0-5 : la note moyenne sert de base, les bonus/malus s'y ajoutent).
  */
-export function scoreActivity(activity, constraints = {}, { now = new Date(), userCoords = null } = {}) {
+export function scoreActivity(activity, constraints = {}, { now = new Date(), userCoords = null, userProfile = null } = {}) {
   let score = Number(activity.rating) || 0;
   if (activity.promotion?.isPromo) score += 0.6;
+  if (Number(activity.reviewsCount) >= 10 && Number(activity.rating) >= 4.2) score += 0.2;
+  if (userProfile) {
+    if (userProfile.preferredCategories?.includes(activity.category)) score += 0.4;
+    if (userProfile.preferredCities?.includes(activity.city)) score += 0.3;
+  }
   const amenities = (activity.amenities || []).map((a) => String(a).toLowerCase());
   for (const wanted of constraints.amenities || []) {
     if (amenities.some((a) => a.includes(wanted.replace("_", " ")))) score += 0.5;
+    if (wanted === "sports_broadcast" && activity.sportsBroadcast) score += 0.7;
+    if (
+      wanted === "coworking" &&
+      activity.powerOutlets &&
+      ["good", "excellent"].includes(activity.wifiQuality) &&
+      activity.noiseLevel === "low"
+    ) {
+      score += 0.8;
+    }
+    if (wanted === "kids_area" && activity.kidsArea) score += 0.6;
+    if (wanted === "smoke_free" && activity.smokeFree) score += 0.5;
+    if (wanted === "power_backup") {
+      if (activity.powerBackupMode) score += 1.0;
+      if (activity.powerReports?.lastReportStatus === "light_on") score += 0.8;
+      if (activity.powerReports?.lastReportStatus === "light_off") score -= 2.0;
+    }
   }
 
   // Ouverture immédiate (situation "open_now" ou urgence "now") : lieu fermé fortement pénalisé.

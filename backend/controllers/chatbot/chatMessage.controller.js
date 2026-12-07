@@ -95,6 +95,7 @@ export const createChatMessageController = ({ sessionStore, replyProvider = crea
             coords: sanitizeCoords(coords),
             userCity: typeof userCity === "string" ? userCity.trim() : null,
             lang: safeLang,
+            userId: req.user?.id || null,
             role: req.user?.role || (session.roleContext === "partner" || session.roleContext === "admin" ? session.roleContext : "explorer"),
             sessionState: session.workflowState ?? null,
             persistInline: true,

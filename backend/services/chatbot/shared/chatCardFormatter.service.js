@@ -61,6 +61,14 @@ export function formatActivityCard(activity = {}, lang = "fr") {
       }))
     : [];
 
+  const loyaltyProgram = activity.loyaltyProgram?.isActive
+    ? {
+        isActive: true,
+        requiredStamps: Number(activity.loyaltyProgram.requiredStamps) || 5,
+        rewardLabel: activity.loyaltyProgram.rewardLabel || "",
+      }
+    : null;
+
   return {
     id,
     name,
@@ -72,6 +80,14 @@ export function formatActivityCard(activity = {}, lang = "fr") {
     address,
     amenities,
     powerBackupMode: Boolean(activity.powerBackupMode || activity.hasPowerBackup),
+    powerConfirmed: Boolean(activity.powerBackupMode || activity.powerReports?.lastReportStatus === "light_on"),
+    powerLastReportStatus: activity.powerReports?.lastReportStatus || null,
+    powerYesVotes: Number(activity.powerReports?.yesVotes) || 0,
+    isOpenNow: typeof activity.isOpenNow === "boolean" ? activity.isOpenNow : null,
+    reviewsCount: Number(activity.reviewsCount) || 0,
+    priceMin: Number.isFinite(Number(activity.priceMin)) ? Number(activity.priceMin) : null,
+    priceMax: Number.isFinite(Number(activity.priceMax)) ? Number(activity.priceMax) : null,
+    loyaltyProgram,
     distanceKm: Number.isFinite(Number(activity.distanceKm)) ? Number(activity.distanceKm) : null,
     phone: activity.phone || null,
     whatsapp: activity.whatsapp ? String(activity.whatsapp).replace(/[^0-9]/g, "") : null,

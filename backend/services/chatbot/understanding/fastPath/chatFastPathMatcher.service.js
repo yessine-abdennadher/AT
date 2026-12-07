@@ -75,6 +75,20 @@ function matchCompiledRules({ originalText, normalizedText, compiledRules }) {
   };
 }
 
+function matchPersonalIntent(candidates = []) {
+  const joined = candidates.join(" | ");
+  if (/(?:ma carte fidelite|mes tampons|waslet ma carte|loyalty stamps|بطاقة الوفاء متاعي)/i.test(joined)) {
+    return { matched: true, intent: "ASK_MY_LOYALTY", confidence: 0.97, source: "fastPath", matchedPhrase: joined };
+  }
+  if (/(?:comme mes favoris|kima mes favoris|dans mon style|similar to my favorites)/i.test(joined)) {
+    return { matched: true, intent: "SIMILAR_TO_FAVORITES", confidence: 0.97, source: "fastPath", matchedPhrase: joined };
+  }
+  if (/(?:mes favoris|المفضلة متاعي|my favorites)/i.test(joined)) {
+    return { matched: true, intent: "MY_FAVORITES", confidence: 0.97, source: "fastPath", matchedPhrase: joined };
+  }
+  return null;
+}
+
 export function matchFastPath({ normalizedText = "", originalText = "" } = {}) {
   const { exactLookup, compiledRules } = loadFastPathCatalogs();
   const candidates = [stripDiacritics(normalizedText), stripDiacritics(originalText)].filter(Boolean);
@@ -93,6 +107,9 @@ export function matchFastPath({ normalizedText = "", originalText = "" } = {}) {
       };
     }
   }
+
+  const personalHit = matchPersonalIntent(candidates);
+  if (personalHit) return personalHit;
 
   // Passe 1B : règles déclaratives Schema 1.0.0
   const ruleResult = matchCompiledRules({ originalText, normalizedText, compiledRules });

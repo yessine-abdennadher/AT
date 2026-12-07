@@ -12,6 +12,8 @@ export function routeExplorerIntent(intent) {
   if (DETAIL_INTENTS.has(intent)) return "detail";
   if (intent === "COMPARE_ACTIVITIES") return "compare";
   if (intent === "PLAN_MULTI_STEP_OUTING") return "plan";
+  if (intent === "ASK_MY_LOYALTY") return "loyalty";
+  if (intent === "MY_FAVORITES" || intent === "SIMILAR_TO_FAVORITES") return "favorites";
   return "static";
 }
 

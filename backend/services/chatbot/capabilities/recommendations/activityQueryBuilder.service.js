@@ -18,7 +18,29 @@ function amenityClause(amenity) {
   switch (amenity) {
     case "wifi": return { $or: [{ wifiQuality: { $in: ["fair", "good", "excellent"] } }, { amenities: rx("wifi") }] };
     case "climatisation": return { $or: [{ hasAirConditioning: true }, { amenities: rx("clim") }] };
-    case "power_backup": return { $or: [{ powerBackupMode: true }, { hasPowerBackup: true }, { amenities: rx("backup|electrog|générateur") }] };
+    case "power_backup":
+      return {
+        $or: [
+          { powerBackupMode: true },
+          { hasPowerBackup: true },
+          { "powerReports.lastReportStatus": "light_on" },
+          { amenities: rx("backup|electrog|générateur") },
+        ],
+      };
+    case "sports_broadcast":
+      return { $or: [{ sportsBroadcast: true }, { amenities: rx("match|sports") }] };
+    case "coworking":
+      return {
+        $and: [
+          { powerOutlets: true },
+          { wifiQuality: { $in: ["good", "excellent"] } },
+          { noiseLevel: "low" },
+        ],
+      };
+    case "kids_area":
+      return { $or: [{ kidsArea: true }, { familyFriendly: true }] };
+    case "smoke_free":
+      return { smokeFree: true };
     case "parking": return { $or: [{ parkingAccess: { $in: ["easy", "limited"] } }, { amenities: rx("parking") }] };
     case "calme": return { $or: [{ noiseLevel: "low" }, { amenities: rx("calme") }] };
     case "music": return { $or: [{ liveMusic: true }, { amenities: rx("musi") }] };
@@ -48,9 +70,36 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
     and.push({ $or: [{ city: cityRx }, { locationName: cityRx }, { address: cityRx }] });
   }
   const neighborhood = constraints.neighborhood || (constraints.neighborhoods?.[0]);
-  if (neighborhood && !skip.includes("neighborhood")) {
-    const neighRx = rx(neighborhood);
-    and.push({ $or: [{ district: neighRx }, { address: neighRx }, { locationName: neighRx }, { name: neighRx }, { description: neighRx }] });
+  if ((neighborhood || constraints.districtSlug) && !skip.includes("neighborhood")) {
+    const orList = [];
+    if (constraints.districtSlug) orList.push({ district: constraints.districtSlug });
+    if (neighborhood) {
+      const neighRx = rx(neighborhood);
+      orList.push({ district: neighRx }, { address: neighRx }, { locationName: neighRx }, { name: neighRx }, { description: neighRx });
+    }
+    and.push({ $or: orList });
+  }
+  if (constraints.sportType && !skip.includes("sportType")) {
+    const sportRx = rx(constraints.sportType);
+    and.push({ $or: [{ sportTypes: sportRx }, { tags: sportRx }, { name: sportRx }, { description: sportRx }] });
+  }
+  if (constraints.hasLoyalty && !skip.includes("loyalty")) {
+    and.push({ "loyaltyProgram.isActive": true });
+  }
+  if (constraints.dishQuery && !skip.includes("dish")) {
+    const dishRx = rx(constraints.dishQuery);
+    const budgetCap = Number.isFinite(constraints.maxBudget) && constraints.maxBudget > 0 ? constraints.maxBudget : null;
+    const itemMatch = {
+      $or: [{ name: dishRx }, { nameAr: dishRx }, { description: dishRx }],
+      ...(budgetCap !== null ? { price: { $lte: budgetCap } } : {}),
+    };
+    and.push({
+      $or: [
+        { "menu.sections": { $elemMatch: { items: { $elemMatch: itemMatch } } } },
+        { tags: dishRx },
+        { description: dishRx },
+      ],
+    });
   }
   if (!skip.includes("budget")) {
     // Un montant explicite ("moins de 20 dt") prime sur le palier générique "low".
