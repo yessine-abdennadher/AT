@@ -8,14 +8,14 @@ const AMENITY_KEYWORDS = Object.freeze({
   power_backup: ["power_backup", "groupe electrogene", "lumiere", "ضو"],
   vue_mer: ["vue_mer", "vue mer", "vue sur mer", "vue sur la mer", "bord de la mer", "by the sea", "إطلالة على البحر", "اطلالة على البحر", "اطلاله علي البحر", "اطلاله علي بحر", "تطل علي البحر", "تطل علي بحر", "تطل على البحر", "شاطئ البحر", "شاطئ بحر", "على البحر", "علي البحر", "علي بحر", "vue b7ar", "sea view"],
   parking: ["parking", "باركينغ", "موقف سيارات"],
-  calme: ["calme", "cadre calme", "peaceful", "مكان هادئ", "مكان هادي", "هادئ", "هادئه", "هاديه", "وهاديه", "وهادئه", "هادي", "جو هادئ", "أهدى", "اهدي", "quiet", "quiet setting"],
+  calme: ["calme", "cadre calme", "peaceful", "tranquille", "tranquilles", "مكان هادئ", "مكان هادي", "هادئ", "هادئه", "هاديه", "وهاديه", "وهادئه", "هادي", "جو هادئ", "أهدى", "اهدي", "quiet", "quiet setting"],
   chicha: ["chicha", "شيشة", "شيشه", "shisha", "hookah"],
   fumeur: ["fumeur", "fumeurs", "tabac", "تدخين"],
   chic: ["chic", "classy", "شيك", "راق", "راقي"],
   music: ["musique", "music", "live music", "موسيقى", "موسيقي"],
 });
 
-const NEGATION_REGEX = /(?:(?<![\p{L}\p{N}_])(?:sans|pas de|pas d|pas un simple|ni|eviter|avoid|without|no|not a|i don t want|dont want|we don t want|je ne veux pas|on ne veux pas|on ne veut pas|blech|balach|men ghir|men 8ir|ma n7ebch|ma nhebch|ma n7ebouch|ma nhebouch)|(?<![\p{L}\p{N}_])و?(?:بدون|بلاش|من غير|ما نحبش|ما نحبوش|منحبش|ما تكونش|لا اريد|تجنب))\s+([\p{L}\p{N}_]+(?:\s+[\p{L}\p{N}_]+){0,3})/gui;
+const NEGATION_REGEX = /(?:(?<![\p{L}\p{N}_])(?:sans|pas de|pas d|pas un simple|ni|eviter|avoid|without|no|not a|i don t want|dont want|we don t want|je ne veux pas|on ne veux pas|on ne veut pas|je n aime pas|n aime pas|aime pas|moch|mouch|mech|blech|balach|men ghir|men 8ir|ma n7ebch|ma nhebch|ma n7ebouch|ma nhebouch)|(?<![\p{L}\p{N}_])و?(?:بدون|بلاش|من غير|ما نحبش|ما نحبوش|منحبش|ما تكونش|لا اريد|تجنب))\s+([\p{L}\p{N}_]+(?:\s+[\p{L}\p{N}_]+){0,3})/gui;
 
 const BUDGET_AMOUNT_REGEX = /(?:budget|moins de|under|max|maximum|seulement|only|عندي|عنا|ميزانيه|ميزانية|بأقل من|باقل من|اقل من|يفوتش)?\s*(\d{1,4})\s*(?:dt|tnd|dinars?|dinar|دنانير|دينار|دينارا)/i;
 
@@ -125,6 +125,8 @@ function detectNearMe(text) {
     "20 minutes de deplacement",
     "pres de mon quartier",
     "moins de 5 km",
+    "5 km maximum",
+    "a 5 km",
     "within 5 km",
     "near me",
     "near my neighborhood",
@@ -254,6 +256,9 @@ function detectGroup(text) {
     includesAny(text, [
       "avec mes amis",
       "amis",
+      "groupe",
+      "5 personnes",
+      "6 personnes",
       "un ami",
       "deux amis",
       "trois amis",

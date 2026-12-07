@@ -35,6 +35,14 @@ export function extractActivityFacts(intent, activity) {
         whatsapp: activity.whatsapp ? String(activity.whatsapp).replace(/[^0-9]/g, "") : undefined,
         instagram: activity.instagram || activity.tiktok,
       });
+    case "ASK_AMENITIES": {
+      const list = [...(Array.isArray(activity.amenities) ? activity.amenities : [])];
+      if (activity.hasAirConditioning && !list.includes("climatisation")) list.push("climatisation");
+      if (activity.hasPowerBackup && !list.includes("électricité de secours")) list.push("électricité de secours");
+      if (activity.parkingAccess && activity.parkingAccess !== "none" && !list.includes("parking")) list.push("parking");
+      if (activity.wifiQuality && activity.wifiQuality !== "none" && !list.includes("wifi")) list.push("wifi");
+      return pick({ amenities: list.length ? list : undefined });
+    }
     default:
       return { available: false, values: {} };
   }

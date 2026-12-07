@@ -1,6 +1,38 @@
 import { stripDiacritics, includesAny } from "../../shared/textUtils.js";
 
+const APP_HELP_KEYWORDS = [
+  "c est quoi tfarhida",
+  "qu est ce que tfarhida",
+  "comment fonctionne l application",
+  "comment rechercher une activite",
+  "comment trouver les etablissements",
+  "ajouter un etablissement aux favoris",
+  "comment consulter les promotions",
+  "comment devenir partenaire",
+  "comment inscrire mon etablissement",
+  "l application est gratuite",
+  "application est gratuite",
+];
+
 const DETAIL_KEYWORDS = Object.freeze({
+  COMPARE_ACTIVITIES: [
+    "compare ces",
+    "comparer ces",
+    "entre ces deux",
+    "quel endroit est le moins cher",
+    "quel etablissement est le mieux note",
+    "lequel est le plus proche",
+    "quel endroit me recommandes tu",
+    "quel est le meilleur entre",
+  ],
+  ASK_AMENITIES: [
+    "est ce qu il est climatise",
+    "est-ce qu'il est climatise",
+    "est ce qu il y a un parking",
+    "est-ce qu'il y a un parking",
+    "electricite est disponible",
+    "est ce qu il y a du wifi",
+  ],
   ASK_OPENING_HOURS: [
     "horaires",
     "heure d ouverture",
@@ -20,7 +52,7 @@ const DETAIL_KEYWORDS = Object.freeze({
     "هل هذا المكان مفتوح",
     "هل هذا مكان مفتوح",
   ],
-  ASK_MENU_OR_PRICE: ["menu", "tarif", "tarifs", "coute", "carte des prix", "voir menu"],
+  ASK_MENU_OR_PRICE: ["menu", "tarif", "tarifs", "coute", "carte des prix", "voir menu", "quels sont les prix", "quel est le prix"],
   ASK_LOCATION_OR_MAPS: [
     "adresse",
     "ou se trouve",
@@ -38,6 +70,8 @@ const DETAIL_KEYWORDS = Object.freeze({
     "whatsapp",
     "instagram",
     "contact",
+    "reservation",
+    "reserver",
     "appeler",
     "contacter le gerant",
     "contact the manager",
@@ -177,6 +211,16 @@ const DISCOVERY_HINTS = [
   "a3tini",
   "ta9tar7",
   "suggestli",
+  "naamlou",
+  "tansahni",
+  "chnowa naamel",
+  "win nemchi",
+  "ghodwa",
+  "demain",
+  "weekend",
+  "nhar samedi",
+  "fama blasa",
+  "aatini haja",
   "اقترح",
   "اقترحلي",
   "اقترحلنا",
@@ -232,6 +276,7 @@ export function isAlternativeRequest(rawText = "") {
 
 export function classifyDetailIntent(rawText = "") {
   const text = stripDiacritics(rawText).replace(/nesta3mel\s+telephone/gi, " ");
+  if (includesAny(text, APP_HELP_KEYWORDS)) return "HELP_GENERAL";
   for (const [intent, words] of Object.entries(DETAIL_KEYWORDS)) {
     if (includesAny(text, words)) return intent;
   }

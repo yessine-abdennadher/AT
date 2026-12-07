@@ -314,6 +314,9 @@ async function handleDetail({ understanding, state, ctx }) {
   const activity = targetId && ctx.repository.findById ? await ctx.repository.findById(targetId) : null;
 
   if (!activity) {
+    if (understanding.intent === "ASK_MENU_OR_PRICE" && understanding.constraints?.categories?.length) {
+      return handleDiscover({ understanding, state, ctx });
+    }
     return {
       composed: composeResponse({
         intentKey: "NO_FOCUS",
@@ -337,6 +340,7 @@ async function handleDetail({ understanding, state, ctx }) {
   const { available, values } = extractActivityFacts(understanding.intent, activity);
   let intentKey = "DETAIL_UNAVAILABLE";
   const vars = { name: activity.name };
+  const extraLines = [];
 
   if (available) {
     switch (understanding.intent) {
@@ -368,9 +372,19 @@ async function handleDetail({ understanding, state, ctx }) {
           values.instagram && `Instagram @${String(values.instagram).replace(/^@/, "")}`,
         ].filter(Boolean).join(" · ");
         break;
+      case "ASK_AMENITIES":
+        intentKey = "DISCOVER_SUCCESS";
+        extraLines.push(
+          lang === "ar"
+            ? `${vars.name} يتوفر على: ${values.amenities.join("، ")}.`
+            : lang === "en"
+            ? `${vars.name} offers: ${values.amenities.join(", ")}.`
+            : `Oui, ${vars.name} dispose de : ${values.amenities.join(", ")}.`
+        );
+        break;
       default:
     }
-    if (intentKey !== "DETAIL_UNAVAILABLE" && !Object.values(vars).every((v) => v !== undefined && v !== null && v !== "")) {
+    if (intentKey !== "DETAIL_UNAVAILABLE" && !extraLines.length && !Object.values(vars).every((v) => v !== undefined && v !== null && v !== "")) {
       intentKey = "DETAIL_UNAVAILABLE";
     }
   }
@@ -379,6 +393,7 @@ async function handleDetail({ understanding, state, ctx }) {
     intentKey,
     lang,
     vars,
+    extraLines,
     status: next.status,
     recentVariantIds: recent,
     ...ctx.compose,
@@ -390,6 +405,59 @@ async function handleDetail({ understanding, state, ctx }) {
   }
 
   return { composed, state: next, grounding: [activity] };
+}
+
+async function handleCompare({ understanding, state, ctx }) {
+  const lang = understanding.language;
+  const recent = state.responseUsage.recentVariantIds;
+  const ids = (state.lastResults || []).slice(0, 4).map((r) => r.id).filter(Boolean);
+  let items = [];
+  if (ids.length && ctx.repository.findById) {
+    items = (await Promise.all(ids.map((id) => ctx.repository.findById(id)))).filter(Boolean);
+  }
+  if (items.length < 2 && ctx.repository.find) {
+    items = (await ctx.repository.find({}, 4)) || [];
+  }
+  if (!items.length) {
+    return {
+      composed: composeResponse({ intentKey: "NO_FOCUS", lang, status: state.status, recentVariantIds: recent, ...ctx.compose }),
+      state,
+      grounding: [],
+    };
+  }
+
+  const byPrice = [...items].filter((a) => Number.isFinite(Number(a.price))).sort((a, b) => Number(a.price) - Number(b.price));
+  const byRating = [...items].filter((a) => Number.isFinite(Number(a.rating))).sort((a, b) => Number(b.rating) - Number(a.rating));
+  const cheapest = byPrice[0];
+  const topRated = byRating[0] || items[0];
+
+  const lines = [];
+  if (lang === "ar") {
+    lines.push(`مقارنة سريعة بين ${items.slice(0, 3).map((a) => a.name).join(" و ")} :`);
+    if (topRated) lines.push(`الأعلى تقييماً: ${topRated.name} (${topRated.rating || "—"}/5).`);
+    if (cheapest) lines.push(`الأقل سعراً: ${cheapest.name} (${cheapest.price} DT).`);
+  } else if (lang === "en") {
+    lines.push(`Quick comparison between ${items.slice(0, 3).map((a) => a.name).join(" and ")}:`);
+    if (topRated) lines.push(`Highest rated: ${topRated.name} (${topRated.rating || "—"}/5).`);
+    if (cheapest) lines.push(`Most affordable: ${cheapest.name} (${cheapest.price} DT).`);
+  } else {
+    lines.push(`Comparatif rapide entre ${items.slice(0, 3).map((a) => a.name).join(" et ")} :`);
+    if (topRated) lines.push(`Mieux noté : ${topRated.name} (${topRated.rating || "—"}/5).`);
+    if (cheapest) lines.push(`Moins cher : ${cheapest.name} (${cheapest.price} DT).`);
+  }
+
+  const composed = composeResponse({
+    intentKey: "DISCOVER_SUCCESS",
+    lang,
+    vars: { count: items.length, city: items[0]?.city || "Sfax" },
+    activities: items.slice(0, 3),
+    extraLines: [lines.join(" ")],
+    status: state.status,
+    recentVariantIds: recent,
+    hasGps: ctx.hasGps,
+    ...ctx.compose,
+  });
+  return { composed, state, grounding: items.slice(0, 3) };
 }
 
 async function handlePlan({ understanding, state, ctx }) {
@@ -521,6 +589,7 @@ const HANDLERS = {
   static: handleStatic,
   discover: handleDiscover,
   detail: handleDetail,
+  compare: handleCompare,
   plan: handlePlan,
 };
 

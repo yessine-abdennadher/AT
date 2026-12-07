@@ -100,11 +100,11 @@ export const CATEGORY_KEYWORDS = Object.freeze({
     "ادرينالين",
     "أدرينالين",
   ],
-  culture: ["musee", "culture", "cinema", "theatre", "exposition", "concert", "سينما", "مسرح"],
+  culture: ["musee", "culture", "cinema", "film", "theatre", "exposition", "concert", "سينما", "مسرح"],
   "bien-etre": ["spa", "hammam", "massage", "yoga", "detente"],
   nightclub: ["nightclub", "discotheque", "boite de nuit", "club"],
   outdoor: ["outdoor", "plein air", "en exterieur", "exterieur", "hwe ndhif", "hwe", "هواء طلق", "الهواء الطلق", "لبرا", "البرّا", "برا", "nature", "طبيعة", "طبيعه", "plage", "b7ar", "بحر", "شاطئ"],
-  fun: ["fun", "divertissement", "loisirs & fun", "jaw & loisirs", "gaming & fun", "loisirs", "jaw", "jww", "faddit", "fdit", "fadit", "9la9t", "changer air", "activite", "amusante", "adventure", "adventurous", "ترفيه", "تفرهيد", "نتفرهد", "نتفرهدو", "ألعاب وترفيه", "العاب وترفيه", "ألعاب", "العاب", "تشويق", "إثارة", "اثاره"],
+  fun: ["fun", "divertissement", "loisirs & fun", "jaw & loisirs", "gaming & fun", "loisirs", "jaw", "jww", "faddit", "fdit", "fadit", "9la9t", "changer air", "activite", "amusante", "adventure", "adventurous", "paintball", "ترفيه", "تفرهيد", "نتفرهد", "نتفرهدو", "ألعاب وترفيه", "العاب وترفيه", "ألعاب", "العاب", "تشويق", "إثارة", "اثاره"],
 });
 
 export function classifyCategories(rawText = "") {
@@ -118,7 +118,11 @@ export function classifyCategories(rawText = "") {
     }
     if (first !== -1) found.push({ category, position: first });
   }
-  return found.sort((a, b) => a.position - b.position).map((item) => item.category);
+  let result = found.sort((a, b) => a.position - b.position).map((item) => item.category);
+  if (result.includes("sport") && result.includes("fun") && !/\b(?:fun|loisir|jaw|jww)\b/i.test(text)) {
+    result = result.filter((c) => c !== "fun");
+  }
+  return result;
 }
 
 export { includesAny, includesWord };
