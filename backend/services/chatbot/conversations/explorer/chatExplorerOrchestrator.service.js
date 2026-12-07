@@ -622,6 +622,23 @@ async function handleDetail({ understanding, state, ctx }) {
         break;
       case "ASK_AMENITIES":
         intentKey = "DISCOVER_SUCCESS";
+        if (understanding.constraints?.amenities?.includes("power_backup")) {
+          const yesVotes = Number(activity.powerReports?.yesVotes) || 0;
+          const lastAt = activity.powerReports?.lastReportAt ? new Date(activity.powerReports.lastReportAt).getTime() : 0;
+          const minsAgo = lastAt ? Math.max(1, Math.round((Date.now() - lastAt) / 60000)) : null;
+          if (yesVotes > 0 && minsAgo !== null) {
+            extraLines.push(
+              lang === "ar"
+                ? `${vars.name}: الكهرباء مؤكدة من طرف ${yesVotes} مستخدمين منذ ${minsAgo} دقيقة.`
+                : lang === "en"
+                ? `${vars.name}: power confirmed by ${yesVotes} users ${minsAgo} min ago.`
+                : lang === "derja"
+                ? `${vars.name} : edhaw m2akked men ${yesVotes} ness 9bal ${minsAgo} d9i9a.`
+                : `${vars.name} : courant confirmé par ${yesVotes} utilisateurs il y a ${minsAgo} min.`
+            );
+            break;
+          }
+        }
         extraLines.push(
           lang === "ar"
             ? `${vars.name} يتوفر على: ${values.amenities.join("، ")}.`
@@ -694,6 +711,20 @@ async function handleDetail({ understanding, state, ctx }) {
         actionButtons: [...(composed.message.metadata?.actionButtons || []), ...contactButtons],
       };
     }
+  }
+
+  if (understanding.intent === "ASK_AMENITIES" && understanding.constraints?.amenities?.includes("power_backup")) {
+    composed.message.metadata = {
+      ...composed.message.metadata,
+      actionButtons: [
+        ...(composed.message.metadata?.actionButtons || []),
+        {
+          label: lang === "ar" ? "التصويت على حالة الكهرباء" : lang === "en" ? "Vote power status" : "Voter sur la fiche",
+          actionType: "OPEN_ACTIVITY_DETAIL",
+          params: { activityId: targetId },
+        },
+      ],
+    };
   }
 
   if (understanding.intent === "ASK_MENU_OR_PRICE" && (values.menuUrl || values.menuImageUrl || values.menuItems?.length)) {

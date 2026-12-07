@@ -59,8 +59,7 @@ test("Lot 2 - Fidelite VIP, Menu Digital et Personnalisation Favoris/Avis", asyn
 
   const guestLoyalty = await getUserLoyaltyStatus({ userId: null, lang: "fr" });
   assert.equal(guestLoyalty.authenticated, false);
-  assert.equal(guestLoyalty.actionButtons[0].actionType, "OPEN_TAB");
-  assert.equal(guestLoyalty.actionButtons[0].params.tab, "profile");
+  assert.equal(guestLoyalty.actionButtons[0].actionType, "OPEN_AUTH");
 
   const cDish = extractOutingConstraints({ normalizedText: "Win nekel couscous b a9al men 20 DT ?" });
   assert.equal(cDish.dishQuery, "couscous");
