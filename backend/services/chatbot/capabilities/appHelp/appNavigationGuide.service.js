@@ -15,11 +15,30 @@ const deepLinkContract = JSON.parse(
 );
 
 export const APP_HELP_TOPICS = Object.freeze({
-  HELP_GENERAL: ["search", "interactive_map", "favorites", "filters", "profile"],
+  HELP_GENERAL: [
+    "search",
+    "interactive_map",
+    "favorites",
+    "filters",
+    "profile",
+    "notifications_alerts",
+    "reviews_moderation",
+    "loyalty_how_to",
+    "account_settings",
+  ],
   PARTNER_MANAGE_ACTIVITY: ["create_activity", "manage_hours", "promotions", "analytics"],
   PARTNER_HOURS_HELP: ["manage_hours"],
   PARTNER_PROMOTION_HELP: ["promotions"],
 });
+
+export function matchHelpTopicFromText(text = "") {
+  const s = String(text || "").toLowerCase();
+  if (/(?:notification|alerte|إشعار|تنبيه)/i.test(s)) return "notifications_alerts";
+  if (/(?:laisser un avis|donner un avis|avis .* visible|mod[eé]ration|تقييم|مراجعة)/i.test(s)) return "reviews_moderation";
+  if (/(?:scanner|valider .* tampon|code .* 6|qr|tampon vip|طابع|رمز)/i.test(s)) return "loyalty_how_to";
+  if (/(?:changer la langue|th[eè]me|mode sombre|devenir partenaire|اللغة|المظهر|شريك)/i.test(s)) return "account_settings";
+  return null;
+}
 
 export const getHelpTopics = (intent) => APP_HELP_TOPICS[intent] || APP_HELP_TOPICS.HELP_GENERAL;
 

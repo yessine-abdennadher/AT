@@ -100,7 +100,7 @@ export const CATEGORY_KEYWORDS = Object.freeze({
     "ادرينالين",
     "أدرينالين",
   ],
-  culture: ["musee", "culture", "cinema", "film", "theatre", "exposition", "concert", "سينما", "مسرح", "متحف", "ثقافة", "معرض"],
+  culture: ["musee", "culture", "creative", "creatif", "atelier", "poterie", "peinture", "ceramique", "dessin", "artisanat", "cinema", "film", "theatre", "exposition", "concert", "سينما", "مسرح", "متحف", "ثقافة", "معرض", "ورشة", "رسم", "فخار"],
   "bien-etre": ["spa", "hammam", "massage", "yoga", "detente", "سبا", "حمام", "مساج"],
   nightclub: ["nightclub", "discotheque", "boite de nuit", "club", "سهرة", "نادي ليلي"],
   outdoor: ["outdoor", "plein air", "en exterieur", "exterieur", "hwe ndhif", "hwe", "هواء طلق", "الهواء الطلق", "لبرا", "البرّا", "برا", "nature", "طبيعة", "طبيعه", "plage", "b7ar", "بحر", "شاطئ"],

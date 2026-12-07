@@ -32,7 +32,7 @@ import { composeResponse } from "../../responses/composition/responseComposer.se
 import { getExplorerMessage } from "../../responses/resolution/explorerMessageCatalog.service.js";
 import { OUT_OF_SCOPE_SUGGESTIONS } from "../../responses/suggestions/smartSuggestionsEngine.service.js";
 import { stripDiacritics, includesAny } from "../../shared/textUtils.js";
-import { listHelpTopics } from "../../capabilities/appHelp/appNavigationGuide.service.js";
+import { listHelpTopics, resolveAppHelpTopic, matchHelpTopicFromText } from "../../capabilities/appHelp/appNavigationGuide.service.js";
 import { isAlternativeRequest } from "../../understanding/classification/chatDialogueActClassifier.service.js";
 import { STATIC_INTENT_KEYS, routeExplorerIntent } from "./chatExplorerIntentRouter.service.js";
 
@@ -92,8 +92,16 @@ async function handleStatic({ understanding, state, ctx }) {
     state.activeConstraints?.city ||
     ctx.userContext?.userCity ||
     (understanding.language === "ar" ? "مدينتك" : understanding.language === "en" ? "your city" : "votre ville");
+  const rawTextForHelp = understanding.originalText || understanding.normalizedText || "";
+  const matchedHelpTopicId = understanding.intent === "HELP_GENERAL" ? matchHelpTopicFromText(rawTextForHelp) : null;
+  const matchedHelpTopic = matchedHelpTopicId
+    ? resolveAppHelpTopic({ topicId: matchedHelpTopicId, role: "explorer", lang: understanding.language })
+    : null;
+
   const extraLines = isOtherZone
     ? [getExplorerMessage("otherZonePrompt", understanding.language, { city: dynamicCity })]
+    : matchedHelpTopic?.description
+    ? [matchedHelpTopic.description]
     : [];
 
   const composed = composeResponse({
@@ -120,6 +128,9 @@ async function handleStatic({ understanding, state, ctx }) {
   } else if (understanding.intent === "HELP_GENERAL") {
     const topics = listHelpTopics({ role: "explorer", lang: understanding.language });
     const actionButtons = topics.map((t) => t.actionButton).filter(Boolean);
+    if (matchedHelpTopic?.actionButton) {
+      actionButtons.unshift(matchedHelpTopic.actionButton);
+    }
     composed.message.metadata = {
       ...composed.message.metadata,
       actionButtons,
@@ -201,6 +212,60 @@ async function handleDiscover({ understanding, state, ctx }) {
     return { composed, state: next, grounding: act ? [act] : [] };
   }
 
+  // Si question STEG / électricité sur un lieu précis nommé dans le message
+  if (c.amenities?.includes("power_backup") && ctx.repository?.findByName) {
+    const namedVenue = await resolveTargetActivity(state, understanding.originalText || understanding.normalizedText, ctx.repository);
+    if (namedVenue) {
+      const yesVotes = Number(namedVenue.powerReports?.yesVotes) || 0;
+      const lastAt = namedVenue.powerReports?.lastReportAt ? new Date(namedVenue.powerReports.lastReportAt).getTime() : 0;
+      const minsAgo = lastAt ? Math.max(1, Math.round((Date.now() - lastAt) / 60000)) : null;
+      const hasBackup = Boolean(namedVenue.hasPowerBackup || namedVenue.powerBackupMode);
+      const statusText =
+        yesVotes > 0 && minsAgo !== null
+          ? lang === "ar"
+            ? `${namedVenue.name}: الكهرباء مؤكدة من طرف ${yesVotes} مستخدمين منذ ${minsAgo} دقيقة.`
+            : lang === "en"
+            ? `${namedVenue.name}: power confirmed by ${yesVotes} users ${minsAgo} min ago.`
+            : lang === "derja"
+            ? `${namedVenue.name} : edhaw m2akked men ${yesVotes} ness 9bal ${minsAgo} d9i9a.`
+            : `${namedVenue.name} : courant confirmé par ${yesVotes} utilisateurs il y a ${minsAgo} min.`
+          : hasBackup
+          ? lang === "ar"
+            ? `${namedVenue.name} مجهز بمولد كهربائي.`
+            : lang === "en"
+            ? `${namedVenue.name} has a backup generator.`
+            : `${namedVenue.name} est équipé d'un groupe électrogène.`
+          : lang === "ar"
+          ? `لا يوجد بلاغ حديث حول الكهرباء في ${namedVenue.name}. يمكنك التحقق أو التصويت في بطاقة المكان.`
+          : lang === "en"
+          ? `No recent power report for ${namedVenue.name}. You can check or vote on the venue card.`
+          : `Aucun signalement récent de courant pour ${namedVenue.name}. Vous pouvez vérifier ou voter sur sa fiche.`;
+      const composed = composeResponse({
+        intentKey: "DISCOVER_SUCCESS",
+        lang,
+        vars: { count: 1 },
+        activities: [namedVenue],
+        extraLines: [statusText],
+        status: next.status,
+        recentVariantIds: recent,
+        hasGps: Boolean(ctx.hasGps),
+        constraints: c,
+        ...ctx.compose,
+      });
+      composed.message.metadata = {
+        ...composed.message.metadata,
+        actionButtons: [
+          {
+            label: lang === "ar" ? "التصويت على حالة الكهرباء" : lang === "en" ? "Vote power status" : "Voter sur la fiche",
+            actionType: "OPEN_ACTIVITY_DETAIL",
+            params: { activityId: idOf(namedVenue) },
+          },
+        ],
+      };
+      return { composed, state: next, grounding: [namedVenue] };
+    }
+  }
+
   const wantsAlternatives =
     understanding.intent === "CONFIRM_PENDING" || isAlternativeRequest(understanding.normalizedText);
   const hadPendingQuestion = Boolean(state.pendingQuestion);
@@ -209,6 +274,7 @@ async function handleDiscover({ understanding, state, ctx }) {
     c.categories.length > 0 ||
     Boolean(c.budgetLevel) ||
     Number.isFinite(c.maxBudget) ||
+    Number.isFinite(c.maxDurationMinutes) ||
     Boolean(c.group) ||
     Boolean(c.situation) ||
     Boolean(c.mood) ||
@@ -220,8 +286,8 @@ async function handleDiscover({ understanding, state, ctx }) {
     (c.excluded?.categories?.length || 0) > 0;
 
   if (!hadPendingQuestion && !wantsAlternatives) {
-    // Cas 1 & 3 : Aucune ville/zone/proximité/catégorie (hors promo/événement) -> demander la ville/zone
-    if (!c.city && !c.neighborhood && !c.nearMe && !c.categories.length && !c.hasPromo && !c.hasEvent) {
+    // Cas 1 & 3 : Aucune ville/zone/proximité/catégorie (hors promo/événement/durée/situation) -> demander la ville/zone
+    if (!c.city && !c.neighborhood && !c.nearMe && !c.categories.length && !c.hasPromo && !c.hasEvent && !c.maxDurationMinutes && !c.situation && !c.amenities?.includes("power_backup")) {
       next = transitionStatus(next, "COLLECTING_CRITERIA");
       next = setPendingQuestion(next, { field: "city", text: "Quelle ville cherchez-vous ?" });
       return {
@@ -321,6 +387,22 @@ async function handleDiscover({ understanding, state, ctx }) {
   if (next.status === "REFINING") next = transitionStatus(next, "RECOMMENDING");
 
   const extraLines = [];
+  if (c.amenities?.includes("power_backup")) {
+    const confirmedList = activities.filter((a) => (Number(a.powerReports?.yesVotes) || 0) > 0 || a.powerReports?.lastReportStatus === "light_on");
+    if (confirmedList.length) {
+      const top = confirmedList[0];
+      const votes = Number(top.powerReports?.yesVotes) || 1;
+      extraLines.push(
+        lang === "ar"
+          ? `تأكيد مجتمعي مباشر: ${top.name} لديه كهرباء مؤكدة (${votes} أصوات).`
+          : lang === "en"
+          ? `Live community check: ${top.name} has confirmed power (${votes} votes).`
+          : lang === "derja"
+          ? `Confirmation en direct : ${top.name} fih edhaw (${votes} votes).`
+          : `Confirmation communauté en direct : ${top.name} a le courant confirmé (${votes} votes).`
+      );
+    }
+  }
   if (eventTodayFallbackUsed) {
     extraLines.push(
       lang === "ar"
@@ -535,6 +617,7 @@ async function handleDetail({ understanding, state, ctx }) {
           values.phone && `Tél ${values.phone}`,
           values.whatsapp && `WhatsApp +${values.whatsapp}`,
           values.instagram && `Instagram @${String(values.instagram).replace(/^@/, "")}`,
+          values.facebook && `Facebook ${values.facebook}`,
         ].filter(Boolean).join(" · ");
         break;
       case "ASK_AMENITIES":
@@ -566,6 +649,52 @@ async function handleDetail({ understanding, state, ctx }) {
     recentVariantIds: recent,
     ...ctx.compose,
   });
+
+  if (understanding.intent === "ASK_CONTACT_OR_SOCIAL" && available) {
+    const contactButtons = [];
+    if (values.phone) {
+      contactButtons.push({
+        label: lang === "ar" ? "اتصال" : lang === "en" ? "Call" : "Appeler",
+        actionType: "CALL_PHONE",
+        params: { phone: values.phone, name: activity.name },
+      });
+    }
+    if (values.whatsapp) {
+      contactButtons.push({
+        label: "WhatsApp",
+        actionType: "OPEN_WHATSAPP",
+        params: { whatsapp: values.whatsapp, name: activity.name },
+      });
+    }
+    if (values.mapsUrl || (values.coordinates?.latitude && values.coordinates?.longitude)) {
+      contactButtons.push({
+        label: lang === "ar" ? "الموقع على الخريطة" : lang === "en" ? "Directions" : "Itinéraire",
+        actionType: "OPEN_MAPS",
+        params: {
+          latitude: values.coordinates?.latitude,
+          longitude: values.coordinates?.longitude,
+          url: values.mapsUrl,
+          name: activity.name,
+        },
+      });
+    }
+    if (values.instagram) {
+      const handle = String(values.instagram).replace(/^@/, "");
+      const url = handle.startsWith("http") ? handle : `https://instagram.com/${handle}`;
+      contactButtons.push({ label: "Instagram", actionType: "OPEN_URL", params: { url } });
+    }
+    if (values.facebook) {
+      const fb = String(values.facebook);
+      const url = fb.startsWith("http") ? fb : `https://facebook.com/${fb}`;
+      contactButtons.push({ label: "Facebook", actionType: "OPEN_URL", params: { url } });
+    }
+    if (contactButtons.length) {
+      composed.message.metadata = {
+        ...composed.message.metadata,
+        actionButtons: [...(composed.message.metadata?.actionButtons || []), ...contactButtons],
+      };
+    }
+  }
 
   if (understanding.intent === "ASK_MENU_OR_PRICE" && (values.menuUrl || values.menuImageUrl || values.menuItems?.length)) {
     const menuLabel =
@@ -810,7 +939,11 @@ async function handleResumePlan({ understanding, state, ctx }) {
 
 async function handleLoyalty({ understanding, state, ctx }) {
   const lang = understanding.language;
-  const loyalty = await getUserLoyaltyStatus({ userId: ctx.userContext?.userId || null, lang });
+  const loyalty = await getUserLoyaltyStatus({
+    userId: ctx.userContext?.userId || null,
+    lang,
+    repository: ctx.loyaltyRepository,
+  });
   const composed = composeResponse({
     intentKey: loyalty.activities.length ? "DISCOVER_SUCCESS" : "UNKNOWN",
     lang,
@@ -851,7 +984,13 @@ async function handleFavorites({ understanding, state, ctx }) {
     });
     composed.message.metadata = {
       ...composed.message.metadata,
-      actionButtons: [{ label: lang === "ar" ? "تسجيل الدخول" : "Mon profil", actionType: "OPEN_TAB", params: { tab: "profile" } }],
+      actionButtons: [
+        {
+          label: lang === "ar" ? "تسجيل الدخول" : lang === "en" ? "Sign in" : "Se connecter",
+          actionType: "OPEN_AUTH",
+          params: {},
+        },
+      ],
     };
     return { composed, state, grounding: [] };
   }
@@ -964,6 +1103,75 @@ async function handleReviewsSummary({ understanding, state, ctx }) {
   return { composed, state, grounding: [activity] };
 }
 
+async function handleSurpriseMe({ understanding, state, ctx }) {
+  const lang = understanding.language;
+  const recent = state.responseUsage.recentVariantIds;
+  let next = mergeTurnConstraints(state, understanding);
+  const c = next.activeConstraints;
+  const effectiveConstraints = c.city ? c : { ...c, city: ctx.userContext?.userCity || "Sfax" };
+
+  const { activities } = await findChatRecommendations({
+    repository: ctx.repository,
+    constraints: effectiveConstraints,
+    excludeIds: next.shownActivityIds,
+    userCoords: ctx.userCoords,
+  });
+
+  const sorted = [...activities].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  const gem = sorted[0] || null;
+  if (!gem) {
+    return handleDiscover({ understanding, state, ctx });
+  }
+
+  next = rememberShownActivities(next, [idOf(gem)]);
+  next = {
+    ...next,
+    lastResults: [{ id: idOf(gem), name: gem.name || gem.title }],
+    focusedActivityId: idOf(gem),
+  };
+
+  const introLine =
+    lang === "ar"
+      ? `اقتراح مفاجئ لك: ${gem.name} (${gem.rating ? `${Number(gem.rating).toFixed(1)}/5` : "موصى به"}).`
+      : lang === "en"
+      ? `Surprise pick for you: ${gem.name} (${gem.rating ? `${Number(gem.rating).toFixed(1)}/5` : "top spot"}).`
+      : lang === "derja"
+      ? `Faj2a lik : ${gem.name} (${gem.rating ? `${Number(gem.rating).toFixed(1)}/5` : "blasa behia"}).`
+      : `Coup de cœur surprise pour vous : ${gem.name} (${gem.rating ? `${Number(gem.rating).toFixed(1)}/5` : "pépite locale"}).`;
+
+  const composed = composeResponse({
+    intentKey: "DISCOVER_SUCCESS",
+    lang,
+    vars: { count: 1, city: effectiveConstraints.city },
+    activities: [gem],
+    extraLines: [introLine],
+    status: next.status,
+    recentVariantIds: recent,
+    hasGps: Boolean(ctx.hasGps),
+    constraints: effectiveConstraints,
+    ...ctx.compose,
+  });
+
+  composed.message.metadata = {
+    ...composed.message.metadata,
+    actionButtons: [
+      {
+        label: lang === "ar" ? "ابدأ الاختبار الموجّه" : lang === "en" ? "Launch guided quiz" : "Lancer le quiz guidé",
+        actionType: "OPEN_RECOMMENDATION_FLOW",
+        params: {},
+      },
+    ],
+  };
+  composed.message.suggestions =
+    lang === "ar"
+      ? ["فاجئني بمكان آخر"]
+      : lang === "en"
+      ? ["Another surprise"]
+      : ["Une autre surprise"];
+
+  return { composed, state: next, grounding: [gem] };
+}
+
 const HANDLERS = {
   static: handleStatic,
   discover: handleDiscover,
@@ -973,6 +1181,7 @@ const HANDLERS = {
   loyalty: handleLoyalty,
   favorites: handleFavorites,
   reviews: handleReviewsSummary,
+  surprise: handleSurpriseMe,
 };
 
 /**

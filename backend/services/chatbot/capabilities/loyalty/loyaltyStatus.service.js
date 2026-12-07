@@ -35,7 +35,7 @@ export async function getUserLoyaltyStatus({ userId = null, lang = "fr", reposit
       authenticated: false,
       text: LOGIN_PROMPT[safeLang] || LOGIN_PROMPT.fr,
       activities: [],
-      actionButtons: [{ label: LOGIN_LABEL[safeLang] || LOGIN_LABEL.fr, actionType: "OPEN_TAB", params: { tab: "profile" } }],
+      actionButtons: [{ label: LOGIN_LABEL[safeLang] || LOGIN_LABEL.fr, actionType: "OPEN_AUTH", params: {} }],
     };
   }
 

@@ -18,6 +18,7 @@ export const emptyConstraints = () => ({
   categories: [],
   budgetLevel: null,
   maxBudget: null,
+  maxDurationMinutes: null,
   nearMe: false,
   situation: null,
   group: null,

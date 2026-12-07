@@ -111,6 +111,7 @@ export function formatActivityCard(activity = {}, lang = "fr") {
     powerBackupMode: Boolean(activity.powerBackupMode || activity.hasPowerBackup),
     powerConfirmed: Boolean(activity.powerBackupMode || activity.powerReports?.lastReportStatus === "light_on"),
     powerLastReportStatus: activity.powerReports?.lastReportStatus || null,
+    powerLastReportAt: activity.powerReports?.lastReportAt || null,
     powerYesVotes: Number(activity.powerReports?.yesVotes) || 0,
     isOpenNow: typeof activity.isOpenNow === "boolean" ? activity.isOpenNow : null,
     reviewsCount: Number(activity.reviewsCount) || 0,

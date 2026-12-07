@@ -15,6 +15,7 @@ export function routeExplorerIntent(intent) {
   if (intent === "ASK_MY_LOYALTY") return "loyalty";
   if (intent === "MY_FAVORITES" || intent === "SIMILAR_TO_FAVORITES") return "favorites";
   if (intent === "ASK_REVIEWS_SUMMARY") return "reviews";
+  if (intent === "SURPRISE_ME") return "surprise";
   return "static";
 }
 

@@ -61,6 +61,9 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
       if (c === "restaurant") {
         return { $or: [{ type: "restaurant" }, { name: rx("restaurant|resto|pizzeria|snack|grill") }, { category: "restaurant" }] };
       }
+      if (c === "culture" || c === "creative") {
+        return { $or: [{ category: { $in: ["culture", "creative"] } }, { category: categoryRegex(c) }] };
+      }
       return { category: categoryRegex(c) };
     });
     and.push({ $or: catClauses });
@@ -110,8 +113,14 @@ export function buildActivityQuery(constraints = {}, { skip = [] } = {}) {
       and.push({ $or: [{ price: { $lte: budgetCap } }, { priceMin: { $lte: budgetCap } }, { priceMax: { $lte: budgetCap } }] });
     }
   }
+  if (Number.isFinite(constraints.maxDurationMinutes) && constraints.maxDurationMinutes > 0 && !skip.includes("duration")) {
+    and.push({ durationMinutes: { $lte: constraints.maxDurationMinutes } });
+  }
   if ((constraints.situation === "cold" || constraints.situation === "rain") && !skip.includes("situation")) {
     and.push({ $or: [{ isIndoor: true }, { category: { $ne: "outdoor" } }] });
+  }
+  if (constraints.situation === "hot" && !skip.includes("situation")) {
+    and.push({ $or: [{ hasAirConditioning: true }, { isIndoor: true }, { category: { $in: ["plage", "beach", "pool", "outdoor"] } }] });
   }
   if (constraints.group && !skip.includes("group")) {
     and.push({

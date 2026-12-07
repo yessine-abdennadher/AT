@@ -227,6 +227,27 @@ function detectNearMe(text) {
 function detectSituation(text) {
   if (
     includesAny(text, [
+      "trop chaud",
+      "il fait chaud",
+      "canicule",
+      "chaleur",
+      "skhana",
+      "3andna skhana",
+      "skhouna",
+      "s5ouna",
+      "ta9s s5oun",
+      "طقس سخون",
+      "سخون",
+      "حرارة",
+      "hot weather",
+      "so hot",
+      "heatwave",
+    ])
+  ) {
+    return "hot";
+  }
+  if (
+    includesAny(text, [
       "meteo froid",
       "froid",
       "t9s berd",
@@ -513,6 +534,27 @@ function detectEventDateScope(text, hasEvent) {
   return "upcoming";
 }
 
+function detectMaxDurationMinutes(text = "") {
+  const mMin = text.match(/\b(\d{1,3})\s*(?:min|mins|minute|minutes|دقيقة|دقائق)\b/i);
+  if (mMin) {
+    const val = Number(mMin[1]);
+    if (val >= 10 && val <= 600) return val;
+  }
+  const mHourMin = text.match(/\b(\d)\s*h\s*(\d{2})\b/i);
+  if (mHourMin) {
+    return Number(mHourMin[1]) * 60 + Number(mHourMin[2]);
+  }
+  const mHour = text.match(/\b(\d{1,2})\s*(?:h|heure|heures|hour|hours)\b/i);
+  if (mHour) {
+    const val = Number(mHour[1]) * 60;
+    if (val >= 30 && val <= 600) return val;
+  }
+  if (includesAny(text, ["nos se3a", "نص ساعة", "demi heure", "demi-heure"])) return 30;
+  if (includesAny(text, ["sa3tin", "ساعتين"])) return 120;
+  if (includesAny(text, ["se3a", "ساعة", "pause dejeuner", "sortie rapide", "quick outing"])) return 60;
+  return null;
+}
+
 function detectEvening(text) {
   return includesAny(text, [
     "soiree",
@@ -645,6 +687,7 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
   const group = detectGroup(text);
   const mood = detectMood(text);
   const maxBudget = detectMaxBudget(text);
+  const maxDurationMinutes = detectMaxDurationMinutes(text);
   const budgetLevel = detectBudget(text, maxBudget);
   const nearMe = detectNearMe(text);
   const hasPromo = detectPromo(text);
@@ -686,6 +729,7 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
     budgetLevel,
     maxBudget,
     budgetMax: maxBudget ?? (budgetLevel === "low" ? 30 : null),
+    maxDurationMinutes,
     nearMe,
     situation: finalSituation,
     group: finalGroup,

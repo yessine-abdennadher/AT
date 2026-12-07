@@ -52,7 +52,11 @@ export function extractActivityFacts(intent, activity) {
       return pick({
         phone: activity.phone,
         whatsapp: activity.whatsapp ? String(activity.whatsapp).replace(/[^0-9]/g, "") : undefined,
-        instagram: activity.instagram || activity.tiktok,
+        instagram: activity.instagram,
+        facebook: activity.facebook,
+        tiktok: activity.tiktok,
+        coordinates: activity.coordinates,
+        mapsUrl: activity.mapsUrl,
       });
     case "ASK_AMENITIES": {
       const list = [...(Array.isArray(activity.amenities) ? activity.amenities : [])];

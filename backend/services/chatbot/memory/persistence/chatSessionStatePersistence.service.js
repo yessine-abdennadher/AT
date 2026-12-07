@@ -65,6 +65,11 @@ export function deepMergeConstraints(previous, incoming = {}) {
     budgetLevel,
     maxBudget,
     budgetMax: maxBudget ?? (budgetLevel === "low" ? 30 : null),
+    maxDurationMinutes: Number.isFinite(inc.maxDurationMinutes)
+      ? inc.maxDurationMinutes
+      : Number.isFinite(prev.maxDurationMinutes)
+      ? prev.maxDurationMinutes
+      : null,
     nearMe: Boolean(inc.nearMe || prev.nearMe),
     situation: inc.situation || prev.situation || null,
     group,

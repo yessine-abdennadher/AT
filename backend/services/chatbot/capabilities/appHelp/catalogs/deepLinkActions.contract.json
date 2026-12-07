@@ -6,8 +6,34 @@
   "actions": {
     "OPEN_TAB": {
       "type": "OPEN_TAB",
-      "allowedTabs": ["explore", "map", "favorites", "profile", "partner"],
+      "allowedTabs": ["explore", "map", "favorites", "profile", "partner", "notifications"],
       "description": "Bascule vers l'un des onglets principaux de navigation."
+    },
+    "OPEN_AUTH": {
+      "type": "OPEN_AUTH",
+      "description": "Ouvre l'écran de connexion/inscription pour les utilisateurs invités."
+    },
+    "OPEN_RECOMMENDATION_FLOW": {
+      "type": "OPEN_RECOMMENDATION_FLOW",
+      "description": "Ouvre le quiz guidé de recommandations."
+    },
+    "CALL_PHONE": {
+      "type": "CALL_PHONE",
+      "requiredParams": ["phone"],
+      "description": "Déclenche un appel téléphonique vers l'établissement."
+    },
+    "OPEN_WHATSAPP": {
+      "type": "OPEN_WHATSAPP",
+      "description": "Ouvre WhatsApp avec un message pré-rempli."
+    },
+    "OPEN_MAPS": {
+      "type": "OPEN_MAPS",
+      "description": "Ouvre Google Maps / Apple Plans pour l'itinéraire."
+    },
+    "OPEN_URL": {
+      "type": "OPEN_URL",
+      "requiredParams": ["url"],
+      "description": "Ouvre un lien externe (Instagram, Facebook, Menu PDF)."
     },
     "OPEN_INTERACTIVE_MAP": {
       "type": "OPEN_INTERACTIVE_MAP",

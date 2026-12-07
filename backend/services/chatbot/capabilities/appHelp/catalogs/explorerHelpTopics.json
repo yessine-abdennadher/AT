@@ -126,6 +126,106 @@
         "description": "Manage your language preferences, favorite city, and account details.",
         "actionLabel": "Profile"
       }
+    },
+    "notifications_alerts": {
+      "id": "notifications_alerts",
+      "action": "OPEN_TAB",
+      "actionParams": { "tab": "notifications" },
+      "fr": {
+        "title": "Notifications & Alertes promos",
+        "description": "Consultez vos dernières alertes et activez les notifications promos et événements depuis l'onglet Notifications ou votre Profil.",
+        "actionLabel": "Voir mes notifications"
+      },
+      "derja": {
+        "title": "Les notifications w les promos",
+        "description": "Chouf ekher les alertes w fa33el les notifications mte3 les promos mel onglet Notifications walla el Profil.",
+        "actionLabel": "El notifications"
+      },
+      "ar": {
+        "title": "الإشعارات وتنبيهات العروض",
+        "description": "اطلع على آخر التنبيهات وفعّل إشعارات العروض والفعاليات من تبويب الإشعارات أو ملفك الشخصي.",
+        "actionLabel": "عرض الإشعارات"
+      },
+      "en": {
+        "title": "Notifications & Promo Alerts",
+        "description": "Check your latest alerts and enable promo and event notifications from the Notifications tab or your Profile.",
+        "actionLabel": "View notifications"
+      }
+    },
+    "reviews_moderation": {
+      "id": "reviews_moderation",
+      "action": "OPEN_TAB",
+      "actionParams": { "tab": "explore" },
+      "fr": {
+        "title": "Laisser un avis & Modération",
+        "description": "Ouvrez la fiche d'un lieu pour publier une note et un commentaire. Chaque avis est vérifié par modération avant d'apparaître publiquement.",
+        "actionLabel": "Explorer les lieux"
+      },
+      "derja": {
+        "title": "Kifech t7ot avis",
+        "description": "7el fiche el blasa bech t7ot note w commentaire. Kol avis yet3adda 3al modération 9bal ma yodhher lel ness.",
+        "actionLabel": "Chouf el blayes"
+      },
+      "ar": {
+        "title": "إضافة تقييم والمراجعة",
+        "description": "افتح بطاقة المكان لإضافة تقييمك وتعليقك. تتم مراجعة كل تقييم قبل نشره للعموم.",
+        "actionLabel": "استكشاف الأماكن"
+      },
+      "en": {
+        "title": "Leaving a review & Moderation",
+        "description": "Open any venue page to post a rating and comment. Every review goes through moderation before appearing publicly.",
+        "actionLabel": "Explore places"
+      }
+    },
+    "loyalty_how_to": {
+      "id": "loyalty_how_to",
+      "action": "OPEN_TAB",
+      "actionParams": { "tab": "profile" },
+      "fr": {
+        "title": "Carte Fidélité VIP & Tampons",
+        "description": "Chez un partenaire participant, présentez votre QR code ou saisissez le code à 6 caractères du commerçant pour valider votre tampon VIP.",
+        "actionLabel": "Ma carte VIP"
+      },
+      "derja": {
+        "title": "Carte Fidélité VIP & Tampons",
+        "description": "3and el partenaire, warri el QR code mte3ek walla da5el el code à 6 caractères bech tzid el tampon mte3ek.",
+        "actionLabel": "Carte VIP"
+      },
+      "ar": {
+        "title": "بطاقة الوفاء VIP والطوابع",
+        "description": "لدى الشريك المشارك، اعرض رمز QR الخاص بك أو أدخل الرمز المكون من 6 أحرف لتأكيد الطابع.",
+        "actionLabel": "بطاقتي"
+      },
+      "en": {
+        "title": "VIP Loyalty Card & Stamps",
+        "description": "At a participating partner, show your QR code or enter the 6-character partner code to validate your VIP stamp.",
+        "actionLabel": "My VIP card"
+      }
+    },
+    "account_settings": {
+      "id": "account_settings",
+      "action": "OPEN_TAB",
+      "actionParams": { "tab": "profile" },
+      "fr": {
+        "title": "Langue, Thème & Devenir Partenaire",
+        "description": "Changez la langue (FR/EN/AR), le mode sombre/clair ou accédez à l'espace partenaire directement depuis votre Profil.",
+        "actionLabel": "Ouvrir le Profil"
+      },
+      "derja": {
+        "title": "El lougha, el thème w Partenaire",
+        "description": "Baddel el lougha (FR/EN/AR), el mode sombre/clair walla walli partenaire mel Profil mte3ek.",
+        "actionLabel": "7el el Profil"
+      },
+      "ar": {
+        "title": "اللغة والمظهر وحساب الشريك",
+        "description": "غيّر اللغة (FR/EN/AR) أو المظهر الداكن/الفاتح أو اطلب الانضمام كشريك من صفحة ملفك الشخصي.",
+        "actionLabel": "فتح الملف الشخصي"
+      },
+      "en": {
+        "title": "Language, Theme & Partner Access",
+        "description": "Switch language (FR/EN/AR), toggle dark/light theme, or apply as a partner directly from your Profile.",
+        "actionLabel": "Open Profile"
+      }
     }
   }
 }
