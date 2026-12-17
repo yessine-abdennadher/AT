@@ -5,7 +5,7 @@
  */
 
 import { createMongoActivityRepository } from "./activityRepository.mongo.js";
-import { formatActivityCards } from "./chatCardFormatter.service.js";
+import { formatActivityCards } from "../../shared/chatCardFormatter.service.js";
 import { findWithRelaxation } from "./fallbackRelaxation.service.js";
 import { prioritizeNearby } from "./activityRanker.service.js";
 

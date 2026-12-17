@@ -78,3 +78,21 @@ Chaque règle déclarative respecte le contrat JSON suivant :
 3. **`understanding/arbiter/` (Étape 5 — Décision Finale)** :
    - Contient `chatUnderstandingArbiter.service.js` et `contracts/turnUnderstanding.contract.js`.
    - Agrège les résultats des étapes 1, 2, 3 et 4 pour construire le `turnUnderstanding` final.
+
+---
+
+## 4. Intentions & Contraintes Additionnelles (Alignement Mobile & Scénarios Clés)
+
+- **Nouvelles intentions routées en FastPath (`chatFastPathMatcher.service.js`)** :
+  - `SURPRISE_ME` : « Surprends-moi », « فاجئني », « Choisis pour moi », « khayarli », « surprise me ».
+  - `ASK_REVIEWS_SUMMARY` : « Donne ton avis sur [X] », « Chrayek fi [X] », « شنوة رايك في [X] », « آراء الناس ».
+  - `HELP_GENERAL` ciblé : questions sur notifications/alertes, modération d'avis, code/QR fidélité VIP, langue/thème/partenaire.
+- **Contraintes extraites dans `chatOutingConstraints.service.js`** :
+  - `maxDurationMinutes` : durée disponible (« 45 min », « 1h de pause », « ساعة », « ساعتين »).
+  - `situation: "hot"` : chaleur / canicule (« trop chaud », « 3andna skhana », « طقس سخون », « hot weather »).
+  - `eventDateScope` : `"today"` | `"weekend"` | `"upcoming"` selon les marqueurs temporels FR/EN/AR/Derja.
+  - `hasLoyalty`, `dishQuery`, `sportType`, `districtSlug`.
+- **Alignement catégories (`chatActivityCategoryClassifier.service.js`)** :
+  - Les mots-clés créatifs (`creative`, `atelier`, `poterie`, `peinture`, `céramique`, `ورشة`, `رسم`, `فخار`) sont mappés sur `culture` et interrogés conjointement (`culture` ↔ `creative`).
+- **Politique `pendingQuestion` (`pendingQuestionResolution.policy.js`)** :
+  - Résout `field === "city"`, `field === "zone"`, `field === "category"` et `field === "budgetLevel"` (y compris via `maxBudget` numérique). Expirée automatiquement au-delà de 2 tours.

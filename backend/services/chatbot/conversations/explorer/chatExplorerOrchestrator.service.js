@@ -382,8 +382,7 @@ async function handleDiscover({ understanding, state, ctx }) {
     ...next,
     focusedActivityId: idOf(activities[0]),
   };
-  next = transitionStatus(next, understanding.intent === "REFINE_CRITERIA" ? "REFINING" : "RECOMMENDING");
-  if (next.status === "REFINING") next = transitionStatus(next, "RECOMMENDING");
+  next = transitionStatus(next, "RECOMMENDING");
 
   const extraLines = [];
   if (c.amenities?.includes("power_backup")) {
@@ -553,7 +552,7 @@ async function handleDetail({ understanding, state, ctx }) {
     };
   }
 
-  let next = transitionStatus(focusActivity(state, targetId), "INSPECTING_ITEM");
+  let next = clearPendingQuestion(transitionStatus(focusActivity(state, targetId), "INSPECTING_ITEM"));
 
   // Si un plan de sortie était actif, on le met en pause proprement dans interruptStack
   if (next.plan && next.plan.status === "in_progress") {
@@ -829,7 +828,7 @@ async function handleCompare({ understanding, state, ctx }) {
     groundingBundle: { activities: items.slice(0, 3), userCriteria: state.activeConstraints },
     ctx,
   });
-  return { composed, state, grounding: items.slice(0, 3) };
+  return { composed, state: clearPendingQuestion(state), grounding: items.slice(0, 3) };
 }
 
 async function handlePlan({ understanding, state, ctx }) {
@@ -858,11 +857,10 @@ async function handlePlan({ understanding, state, ctx }) {
     userCoords: ctx.userCoords,
   });
   const found = executed.filter((s) => s.activity);
-  next = savePlan(next, executed);
-  next = rememberShownActivities(next, found.map((s) => s.activityId));
+  next = clearPendingQuestion(savePlan(next, executed));
+  next = rememberShownActivities(next, found.map((s) => s.activity));
   next = {
     ...next,
-    lastResults: found.map((s) => ({ id: s.activityId, name: s.activity.name || s.activity.title })),
     focusedActivityId: found[0]?.activityId || null,
   };
   next = transitionStatus(next, "PLANNING_OUTING");
@@ -1130,7 +1128,8 @@ async function handleReviewsSummary({ understanding, state, ctx }) {
     });
   }
 
-  return { composed, state, grounding: [activity] };
+  const nextState = clearPendingQuestion(focusActivity(state, targetId));
+  return { composed, state: transitionStatus(nextState, "INSPECTING_ITEM"), grounding: [activity] };
 }
 
 async function handleSurpriseMe({ understanding, state, ctx }) {
@@ -1153,11 +1152,12 @@ async function handleSurpriseMe({ understanding, state, ctx }) {
     return handleDiscover({ understanding, state, ctx });
   }
 
-  next = rememberShownActivities(next, [gem]);
+  next = clearPendingQuestion(rememberShownActivities(next, [gem]));
   next = {
     ...next,
     focusedActivityId: idOf(gem),
   };
+  next = transitionStatus(next, "RECOMMENDING");
 
   const introLine =
     lang === "ar"

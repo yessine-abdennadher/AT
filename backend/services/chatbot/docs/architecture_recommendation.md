@@ -73,13 +73,23 @@ Construit la requête MongoDB en exploitant les contraintes fusionnées :
 - **Géographie (`city`, `neighborhood`, `nearMe`)** :
   - Filtre par ville et quartier (avec support des alias : *La Marsa*, *Sfax*, *Gremda*, *Chihia*, *Sakiet Ezzit*).
   - Si `nearMe: true` et que `userContext.coords` est présent, applique un rayon de proximité prioritaire.
-- **Catégories (`categories`)** : Filtre `$in` sur les catégories normalisées (`cafe`, `restaurant`, `salon_de_the`, `loisir`, `sport`, `culture`).
+- **Catégories (`categories`)** : Filtre `$in` sur les catégories normalisées (`cafe`, `restaurant`, `salon_de_the`, `loisir`, `sport`, `culture` / `creative` via `{ $in: ["culture", "creative"] }`).
 - **Budget (`budgetLevel`, `maxBudget`)** :
-  - Si `maxBudget` est renseigné (ex: `20` extrait de *"moins de 20 dt"*), filtre `price <= maxBudget`.
+  - Si `maxBudget` est renseigné (ex: `20` extrait de *"moins de 20 dt"*), filtre `price <= maxBudget` (seuil `low` unifié à `35 DT`).
   - Sinon applique le palier `budgetLevel` (`low`, `medium`, `high`).
+- **Durée (`maxDurationMinutes`)** : Filtre `durationMinutes: { $lte: maxDurationMinutes }`.
+- **Situation météo (`situation`)** : `cold`/`rain` privilégie `isIndoor: true` ; `hot` filtre `{ $or: [{ hasAirConditioning: true }, { isIndoor: true }, { category: { $in: ["plage", "beach", "pool", "outdoor"] } }] }`.
+- **Promotions & Événements (`hasPromo`, `hasEvent`, `eventDateScope`)** :
+  - Exclut les promotions expirées (`isExpired !== true`, `validUntilDate >= now`) et les événements archivés/passés.
+  - Si `eventDateScope === "today"`, filtre sur la journée courante en fuseau `Africa/Tunis` avec fallback automatique vers `upcoming` si 0 résultat aujourd'hui.
 - **Équipements & Exclusions (`amenities`, `excluded`)** :
-  - `$all` sur les équipements requis (`calme`, `terrasse`, `wifi`, `vue_mer`, `parking`).
+  - `$all` sur les équipements requis (`calme`, `terrasse`, `wifi`, `vue_mer`, `parking`, `power_backup`).
   - `$nin` sur `excluded.amenities` (ex: *"sans chicha"*).
+
+### 2b. `activityRepository.mongo.js` & `chatCardFormatter.service.js`
+- **`findByName(rawText)`** : résolution directe par nom d'établissement dès le 1er tour (menu, avis, contacts, statut STEG en direct).
+- **DTO Card enrichi (`chatCardFormatter.service.js`)** : expose `isOpenNow` (`Africa/Tunis`), `distanceKm`, `reviewsCount`, `priceMin`/`priceMax`, `hasMenu`, `menuPdfUrl`, `topMenuItems`, `promotion` (`promoPrice`, `originalPrice`, `validUntil`), `powerConfirmed`, `powerYesVotes`, `powerLastReportAt` et `loyaltyProgram`.
+- **Statut STEG temps réel (`powerReports`)** : exploite `yesVotes` + `lastReportAt` pour afficher la confirmation communautaire en direct et un bouton de vote vers la fiche.
 
 ### 2. `activityRanker.service.js` (Formule de Scoring Composite)
 Chaque activité candidate reçoit un score calculé selon la formule pondérée :

@@ -16,13 +16,14 @@ services/chatbot/
 ├── capabilities/
 │   ├── appHelp/                                           <-- GUIDE DE NAVIGATION IN-APP & ASSISTANCE PARTENAIRE
 │   │   ├── catalogs/
-│   │   │   ├── explorerHelpTopics.json                    (Rubriques Explorateur : recherche, carte, favoris, filtres, profil)
+│   │   │   ├── explorerHelpTopics.json                    (9 rubriques Explorateur : recherche, carte, favoris, filtres, profil, notifications, avis, fidélité QR, paramètres)
 │   │   │   ├── partnerHelpTopics.json                     (Rubriques Partenaire : ajout activité, horaires, promos, statistiques)
 │   │   │   └── deepLinkActions.contract.json              (Contrat des actions Deep-Link React Native & Web)
-│   │   └── appNavigationGuide.service.js                  (Résolution de la rubrique d'aide et génération des boutons Deep-Link)
+│   │   └── appNavigationGuide.service.js                  (Résolution de la rubrique, matchHelpTopicFromText et validation contrat)
 │   │
-│   ├── establishmentInfo/                                 <-- DÉTAILS D'ÉTABLISSEMENT CERTIFIÉS
-│   │   └── activityDetailResponder.service.js             (Extraction certifiée : horaires, menu, prix, adresse, WhatsApp)
+│   ├── establishmentInfo/                                 <-- DÉTAILS & AVIS D'ÉTABLISSEMENT CERTIFIÉS
+│   │   ├── activityDetailResponder.service.js             (Extraction certifiée : horaires, menu, prix, adresse, WhatsApp, Instagram, Facebook)
+│   │   └── reviewRepository.mongo.js                      (Lecture stricte des avis approuvés status: "approved")
 │   │
 │   └── safety/                                            <-- ENCLAVE DE SÉCURITÉ & MODÉRATION (0 LLM)
 │       ├── core/                                          (safetyConstants.js, safetyContracts.js, safetyPipeline.js)
@@ -64,37 +65,21 @@ flowchart TD
 
 ## 4. Taxonomie des Rubriques & Contrat Deep-Link
 
-### A. Profil Utilisateur / Explorateur
-- `discover` : Filtrer par budget, ambiance, ville ou catégorie.
-- `map` : Ouvrir la carte interactive autour de sa position GPS.
+### A. Profil Utilisateur / Explorateur (`explorerHelpTopics.json`)
+- `search` : Filtrer par ville, quartier, catégorie ou budget.
+- `interactive_map` : Ouvrir la carte interactive autour de sa position GPS.
 - `favorites` : Sauvegarder ses adresses préférées dans l'onglet Favoris.
-- `plan` : Créer un programme de sortie multi-étapes (ex: Café puis Restaurant).
+- `filters` : Affiner par ambiance, équipements ou horaires.
+- `profile` : Gérer le profil et la ville favorite.
+- `notifications_alerts` : Consulter les alertes et activer les notifications promos (`OPEN_TAB` `notifications`).
+- `reviews_moderation` : Laisser un avis et comprendre la validation par modération avant publication.
+- `loyalty_how_to` : Valider un tampon VIP via QR code ou code à 6 caractères chez le partenaire.
+- `account_settings` : Changer la langue (`FR`/`EN`/`AR`), le thème sombre/clair ou devenir partenaire (`OPEN_TAB` `profile`).
 
-### B. Profil Établissement / Partenaire
-- `partner_space` : Créer et gérer sa fiche établissement depuis le Dashboard Partenaire.
-- `partner_hours` : Configurer les horaires d'ouverture hebdomadaires et nocturnes.
-- `partner_promotion` : Lancer une promotion, réduction ou happy hour.
+### B. Profil Établissement / Partenaire (`partnerHelpTopics.json`)
+- `create_activity`, `manage_hours`, `promotions`, `analytics` (redirection vers l'espace partenaire).
 
-### C. Contrat JSON d'Action Deep-Link Mobile
-```json
-{
-  "helpTopic": "map_help",
-  "message": {
-    "text": "Vous pouvez visualiser tous les établissements autour de vous sur la carte interactive.",
-    "actionButtons": [
-      {
-        "type": "DEEP_LINK",
-        "action": "OPEN_INTERACTIVE_MAP",
-        "label": "Ouvrir la Carte",
-        "payload": { "centerOnUser": true }
-      },
-      {
-        "type": "DEEP_LINK",
-        "action": "OPEN_TAB",
-        "label": "Explorer les sorties",
-        "payload": { "tab": "explore" }
-      }
-    ]
-  }
-}
-```
+### C. Contrat JSON d'Action Deep-Link Mobile (`deepLinkActions.contract.json`)
+Actions supportées et validées par `validateDeepLinkAction` :
+- Navigation : `OPEN_TAB` (`explore`, `map`, `favorites`, `profile`, `partner`, `notifications`), `OPEN_INTERACTIVE_MAP` (`city`, `category`), `OPEN_ACTIVITY_DETAIL` (`activityId`), `OPEN_PARTNER_DASHBOARD`, `OPEN_FILTERS_MODAL`, `OPEN_RECOMMENDATION_FLOW`, `OPEN_AUTH`.
+- Contacts directs : `CALL_PHONE` (`phone`), `OPEN_WHATSAPP`, `OPEN_MAPS`, `OPEN_URL` (`url`).

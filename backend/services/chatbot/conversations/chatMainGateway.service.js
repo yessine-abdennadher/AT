@@ -68,6 +68,13 @@ export function createChatMainGateway({
         ? userContext.sessionState
         : await stateStore.get(sessionId)
     ) || createInitialState();
+    if (
+      state.pendingQuestion &&
+      Number.isFinite(state.pendingQuestion.turnIssued) &&
+      (state.history?.length || 0) - state.pendingQuestion.turnIssued > 2
+    ) {
+      state.pendingQuestion = null;
+    }
     const memory = projectMemoryFrame(state);
 
     const normalized = normalizeChatText(text);

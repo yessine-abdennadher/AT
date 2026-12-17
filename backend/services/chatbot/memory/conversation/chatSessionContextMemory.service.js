@@ -1,4 +1,4 @@
-import { deepMergeConstraints } from "../persistence/chatSessionStatePersistence.service.js";
+import { deepMergeConstraints } from "./chatConstraintMerger.service.js";
 import { emptyConstraints } from "./chatWorkflowStateSchema.service.js";
 
 export function mergeTurnConstraints(state, understanding) {

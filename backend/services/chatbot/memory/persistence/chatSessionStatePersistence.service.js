@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-export { deepMergeConstraints } from "../conversation/chatConstraintMerger.service.js";
 
 // Store en mémoire (remplaçable par un store Mongo/Redis via l'interface get/set).
 export function createInMemoryStateStore({ maxSessions = 5000, ttlMs = 6 * 60 * 60 * 1000 } = {}) {

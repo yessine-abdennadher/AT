@@ -25,10 +25,16 @@ export function deepMergeConstraints(previous, incoming = {}) {
 
   const hasExplicitNewCategory = Boolean(
     inc.categories?.length &&
-    (!prev.categories?.length || !inc.categories.some((c) => prev.categories.includes(c)))
+    prev.categories?.length &&
+    !inc.categories.some((c) => prev.categories.includes(c))
+  );
+  const hasTopicShift = Boolean(
+    hasExplicitNewCategory ||
+    (inc.sportType && inc.sportType !== prev.sportType) ||
+    (inc.dishQuery && inc.dishQuery !== prev.dishQuery)
   );
 
-  const prevExcludedCats = hasExplicitNewCategory ? [] : (prev.excluded?.categories || []);
+  const prevExcludedCats = hasTopicShift ? [] : (prev.excluded?.categories || []);
   const excludedAmenities = union(prev.excluded?.amenities, inc.excluded?.amenities);
   const excludedCategories = union(prevExcludedCats, inc.excluded?.categories)
     .filter((c) => !(inc.categories || []).includes(c));
@@ -70,34 +76,33 @@ export function deepMergeConstraints(previous, incoming = {}) {
   const vibes = union(prev.vibes, inc.vibes);
   const hasVibeConflict = VibesConflict(amenities, vibes);
 
-  const hasPromo = hasExplicitNewCategory ? Boolean(inc.hasPromo) : Boolean(inc.hasPromo || prev.hasPromo);
-  const hasEvent = hasExplicitNewCategory ? Boolean(inc.hasEvent) : Boolean(inc.hasEvent || prev.hasEvent);
+  const hasPromo = hasTopicShift ? Boolean(inc.hasPromo) : Boolean(inc.hasPromo || prev.hasPromo);
+  const hasEvent = hasTopicShift ? Boolean(inc.hasEvent) : Boolean(inc.hasEvent || prev.hasEvent);
   const eventDateScope = hasEvent
-    ? (inc.eventDateScope || (hasExplicitNewCategory ? null : prev.eventDateScope) || null)
+    ? (inc.eventDateScope || (hasTopicShift ? null : prev.eventDateScope) || null)
     : null;
-  const isEvening = hasExplicitNewCategory ? Boolean(inc.isEvening) : Boolean(inc.isEvening || prev.isEvening);
-  const nearMe = hasExplicitNewCategory ? Boolean(inc.nearMe) : Boolean(inc.nearMe || prev.nearMe);
+  const isEvening = hasTopicShift ? Boolean(inc.isEvening) : Boolean(inc.isEvening || prev.isEvening);
+  const nearMe = hasTopicShift ? Boolean(inc.nearMe) : Boolean(inc.nearMe || prev.nearMe);
 
   return {
     city: inc.city || prev.city || null,
     neighborhood,
     neighborhoods,
     districtSlug: inc.districtSlug || (cityChanged ? null : prev.districtSlug) || null,
-    sportType: inc.sportType || (hasExplicitNewCategory ? null : prev.sportType) || null,
-    dishQuery: inc.dishQuery || (hasExplicitNewCategory ? null : prev.dishQuery) || null,
-    hasLoyalty: hasExplicitNewCategory ? Boolean(inc.hasLoyalty) : Boolean(inc.hasLoyalty || prev.hasLoyalty),
+    sportType: inc.sportType || (hasTopicShift ? null : prev.sportType) || null,
+    dishQuery: inc.dishQuery || (hasTopicShift ? null : prev.dishQuery) || null,
+    hasLoyalty: hasTopicShift ? Boolean(inc.hasLoyalty) : Boolean(inc.hasLoyalty || prev.hasLoyalty),
     category: categories[0] || null,
     categories,
     budgetLevel,
     maxBudget,
-    budgetMax: maxBudget ?? (budgetLevel === "low" ? 35 : null),
     maxDurationMinutes: Number.isFinite(inc.maxDurationMinutes)
       ? inc.maxDurationMinutes
-      : (!hasExplicitNewCategory && Number.isFinite(prev.maxDurationMinutes) ? prev.maxDurationMinutes : null),
+      : (!hasTopicShift && Number.isFinite(prev.maxDurationMinutes) ? prev.maxDurationMinutes : null),
     nearMe,
-    situation: inc.situation || (hasExplicitNewCategory ? null : prev.situation) || null,
+    situation: inc.situation || (hasTopicShift ? null : prev.situation) || null,
     group,
-    mood: inc.mood || (hasExplicitNewCategory ? null : prev.mood) || null,
+    mood: inc.mood || (hasTopicShift ? null : prev.mood) || null,
     hasPromo,
     hasEvent,
     eventDateScope,

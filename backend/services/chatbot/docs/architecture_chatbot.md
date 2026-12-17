@@ -48,33 +48,28 @@ services/chatbot/
 │   ├── couche3-semantic/                                  (Datasets & runners pour MiniLM local & découpage en clauses)
 │   │   ├── datasets/                                      (semanticCorpusHoldout.dataset.json, crossDomainHoldout.json)
 │   │   └── semanticMatcher.benchmark.js
-│   ├── couche4-safety/                                    (Datasets de qualification Safety & Modération hors production)
-│   │   ├── datasets/                                      (safetyHoldout.json, falsePositiveQueries.json)
-│   │   └── safetyEnclave.benchmark.js
-│   ├── couche5-action-planning/                           (Scénarios multi-étapes Café -> Resto -> Loisir, DAG & exécuteur)
-│   │   ├── datasets/                                      (multiStepOuting.json, dagTransitions.json)
-│   │   └── actionPlanning.benchmark.js
-│   ├── couche6-memory/                                    (Tests d'intégrité mémoire multi-tours & Deep Merge)
+│   ├── couche4-memory/                                    (Tests d'intégrité mémoire multi-tours & Deep Merge : 15 scénarios)
 │   │   ├── datasets/                                      (multiTurnDeepMerge.dataset.json)
 │   │   └── memoryIntegrity.benchmark.js
-│   ├── couche7-responses/                                 (Benchmarks de la couche réponse, rotation variantes & outputGuard)
-│   │   ├── datasets/                                      (variantRotationAndExpansion.dataset.json, piiLeakScenarios.json)
-│   │   └── responses.benchmark.js
+│   ├── couche5-responses/                                 (Benchmarks de la couche réponse, rotation variantes & outputGuard)
+│   ├── couche5b-action-planning/                          (Scénarios multi-étapes Café -> Resto -> Loisir, DAG & exécuteur)
+│   ├── couche6-safety/                                    (Datasets de qualification Safety & App Help)
+│   ├── couche7-scenarios-complets/                        (204 tests end-to-end multilingues)
 │   ├── architectureCheck.js                               (ArchitectureGuard : contrôle strict des frontières d'imports)
-│   ├── intentGroundTruth.dataset.json                     (Dataset de référence end-to-end multilingue)
-│   └── runAllBenchmarks.js                                (Orchestrateur global générant le rapport de performance)
-│
+│   └── runAllBenchmarks.js                                (Orchestrateur global générant le rapport de performance : 280/280)
+
 ├── memory/                                                <-- GESTION CENTRALISÉE DE LA MÉMOIRE, HISTORIQUE & STATUT
 │   ├── persistence/
 │   │   ├── chatSessionTurnLock.service.js                 (Verrou atomique de tour anti race condition)
-│   │   └── chatSessionStatePersistence.service.js         (DEEP MERGE additif récursif + Persistance Session/MongoDB)
+│   │   └── chatSessionStatePersistence.service.js         (Store MongoDB ChatSession.workflowState + resync fallbackStore)
 │   ├── conversation/
+│   │   ├── chatConstraintMerger.service.js                (DEEP MERGE pur : topic shift, budget, ville/quartier, 4 champs spéciaux)
 │   │   ├── chatWorkflowStateSchema.service.js             (Contrat canonique de l'état du dialogue & machine à états)
 │   │   ├── chatConversationHistory.service.js             (Historique structuré des tours avec troncature intelligente)
-│   │   ├── chatMemoryFrameProjector.service.js            (Helper de projection de Frame pour l'orchestrateur)
+│   │   ├── chatMemoryFrameProjector.service.js            (Projection Frame pour l'orchestrateur + TTL 2 tours sur pendingQuestion)
 │   │   └── chatSessionContextMemory.service.js            (SessionContext sanitisé sans PII, contraintes actives & négatives)
 │   └── recommendations/
-│       ├── chatShownActivitiesMemory.service.js           (Anti-répétition 24h des activités déjà proposées)
+│       ├── chatShownActivitiesMemory.service.js           (Anti-répétition & unification lastResults / lastResultIds)
 │       └── chatResponseUsageMemory.service.js             (Suivi d'entropie des variantes de réponses utilisées)
 │
 ├── capabilities/                                          <-- ACTIONS MÉTIER, WORKFLOWS & SÉCURITÉ SOUVERAINE
@@ -92,18 +87,27 @@ services/chatbot/
 │   │   ├── chatOutingPlanEligibility.service.js           (Éligibilité du tour pour une sortie multi-étapes)
 │   │   └── chatOutingPlanResponse.service.js              (Construction des réponses localisées de planification)
 │   │
-│   ├── appHelp/                                           <-- GUIDE DE NAVIGATION IN-APP & ASSISTANCE PARTENAIRE
+│   ├── appHelp/                                           <-- GUIDE DE NAVIGATION IN-APP & DEEP-LINKS (9 rubriques)
 │   │   └── appNavigationGuide.service.js                  (Résolution des rubriques d'aide et deep-links mobiles)
 │   │
-│   ├── establishmentInfo/                                 <-- DÉTAILS D'ÉTABLISSEMENT CERTIFIÉS
-│   │   └── activityDetailResponder.service.js             (Extraction certifiée : horaires, menu, prix, adresse, WhatsApp)
+│   ├── establishmentInfo/                                 <-- DÉTAILS & AVIS D'ÉTABLISSEMENT CERTIFIÉS
+│   │   ├── activityDetailResponder.service.js             (Extraction certifiée : horaires, menu, prix, adresse, WhatsApp, FB/IG)
+│   │   └── reviewRepository.mongo.js                      (Lecture stricte des avis status: "approved")
+│   │
+│   ├── loyalty/                                           <-- FIDÉLITÉ VIP & TAMPONS
+│   │   ├── loyaltyRepository.mongo.js
+│   │   └── loyaltyStatus.service.js                       (Progression tampons + redirection OPEN_AUTH si invité)
+│   │
+│   ├── personalization/                                   <-- PROFIL FAVORIS (CACHE LRU BORNÉ 1000 + INVALIDATION)
+│   │   ├── userPreferenceProfile.service.js
+│   │   └── userPreferenceRepository.mongo.js
 │   │
 │   ├── recommendations/                                   <-- MOTEUR DE RECHERCHE MONGODB, RANKING & RELAXATION
-│   │   ├── activityQueryBuilder.service.js                (Construction de requêtes MongoDB indexées & géo-filtrées)
-│   │   ├── activityRanker.service.js                      (Scoring composite : proximité, match équipements, note, promo)
-│   │   ├── activityRepository.mongo.js                    (Accès base de données isolé)
+│   │   ├── activityQueryBuilder.service.js                (Filtres indexés : ville, durée, canicule, creative<->culture, events today)
+│   │   ├── activityRanker.service.js                      (Scoring composite + timezone Africa/Tunis)
+│   │   ├── activityRepository.mongo.js                    (Accès MongoDB + lookup par nom findByName)
 │   │   ├── fallbackRelaxation.service.js                  (Relaxation progressive des critères si 0 résultat exact)
-│   │   ├── chatCardFormatter.service.js                   (Formatage DTO des cartes d'activités pour le mobile)
+│   │   ├── chatCardFormatter.service.js                   (Formatage DTO enrichi : isOpenNow, distanceKm, menu, promos, powerReports)
 │   │   └── chatRecommendationBridge.service.js            (Pont d'orchestration de la recommandation)
 │   │
 │   └── suggestions/                                       <-- SUGGESTIONS CONTEXTUELLES POST-RÉPONSE

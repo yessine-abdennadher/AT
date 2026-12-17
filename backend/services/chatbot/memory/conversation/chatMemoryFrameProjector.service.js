@@ -14,7 +14,7 @@ export function projectMemoryFrame(state) {
     preferredLanguage: state.preferredLanguage || null,
     activeConstraints: state.activeConstraints,
     focusedActivityId: state.focusedActivityId,
-    lastResultIds: state.lastResultIds || [],
+    lastResultIds: (state.lastResults?.length ? state.lastResults.map((r) => r.id) : state.lastResultIds) || [],
     lastResults: state.lastResults || [],
     shownActivityIds: state.shownActivityIds || [],
     pendingQuestion: isPendingExpired ? null : pq || null,

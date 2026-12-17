@@ -31,7 +31,6 @@ export async function runMemoryBenchmark() {
       exp.eventDateScope === undefined || afterTurn2.eventDateScope === exp.eventDateScope,
       exp.maxBudget === undefined || afterTurn2.maxBudget === exp.maxBudget,
       exp.budgetLevel === undefined || afterTurn2.budgetLevel === exp.budgetLevel,
-      exp.budgetMax === undefined || afterTurn2.budgetMax === exp.budgetMax,
       exp.neighborhood === undefined || afterTurn2.neighborhood === exp.neighborhood,
       exp.neighborhoods === undefined || JSON.stringify(afterTurn2.neighborhoods) === JSON.stringify(exp.neighborhoods),
       exp.group === undefined || afterTurn2.group === exp.group,

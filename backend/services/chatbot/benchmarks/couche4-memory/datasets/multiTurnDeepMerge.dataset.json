@@ -60,10 +60,10 @@
     "expectedAfterTurn2": { "city": "Tunis", "category": "restaurant", "maxBudget": null, "budgetLevel": "high", "amenities": [] }
   },
   {
-    "name": "11 - Seuil budget low coherent a 35 DT",
+    "name": "11 - Budget low conserve sans maxBudget artificiel",
     "turn1": { "city": "Sfax", "categories": ["restaurant"] },
     "turn2": { "budgetLevel": "low" },
-    "expectedAfterTurn2": { "city": "Sfax", "category": "restaurant", "budgetLevel": "low", "budgetMax": 35, "amenities": [] }
+    "expectedAfterTurn2": { "city": "Sfax", "category": "restaurant", "budgetLevel": "low", "maxBudget": null, "amenities": [] }
   },
   {
     "name": "12 - Changement de ville Tunis (La Marsa) vers Sfax reinitialise le quartier",
@@ -88,5 +88,11 @@
     "turn1": { "city": "Tunis", "categories": ["friends", "restaurant"], "group": "friends" },
     "turn2": { "group": "couple" },
     "expectedAfterTurn2": { "city": "Tunis", "category": "restaurant", "group": "couple", "amenities": [] }
+  },
+  {
+    "name": "16 - Affinage promo sans categorie vers cafe conserve hasPromo",
+    "turn1": { "city": "Sfax", "hasPromo": true },
+    "turn2": { "categories": ["cafe"] },
+    "expectedAfterTurn2": { "city": "Sfax", "category": "cafe", "hasPromo": true, "amenities": [] }
   }
 ]

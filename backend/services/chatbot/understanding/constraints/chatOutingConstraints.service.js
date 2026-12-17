@@ -728,7 +728,6 @@ export function extractOutingConstraints({ normalizedText = "", detectedCities =
     categories,
     budgetLevel,
     maxBudget,
-    budgetMax: maxBudget ?? (budgetLevel === "low" ? 30 : null),
     maxDurationMinutes,
     nearMe,
     situation: finalSituation,
@@ -756,12 +755,14 @@ export function hasAnyConstraint(constraints = {}) {
     constraints.category ||
     constraints.budgetLevel ||
     Number.isFinite(constraints.maxBudget) ||
+    Number.isFinite(constraints.maxDurationMinutes) ||
     constraints.nearMe ||
     constraints.situation ||
     constraints.group ||
     constraints.mood ||
     constraints.hasPromo ||
     constraints.hasEvent ||
+    constraints.eventDateScope ||
     constraints.isEvening ||
     constraints.amenities?.length ||
     constraints.excluded?.amenities?.length ||

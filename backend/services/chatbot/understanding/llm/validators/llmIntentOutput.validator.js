@@ -20,6 +20,9 @@ export function sanitizeClassifiedPayload(raw, allowedIntentsSet) {
   const maxBudget = Number.isFinite(Number(raw.maxBudget)) && Number(raw.maxBudget) > 0 && Number(raw.maxBudget) <= 2000
     ? Number(raw.maxBudget)
     : null;
+  const maxDurationMinutes = Number.isFinite(Number(raw.maxDurationMinutes)) && Number(raw.maxDurationMinutes) >= 10 && Number(raw.maxDurationMinutes) <= 600
+    ? Number(raw.maxDurationMinutes)
+    : null;
   const budgetLevel = VALID_BUDGETS.has(raw.budgetLevel) ? raw.budgetLevel : (maxBudget && maxBudget <= 35 ? "low" : null);
   const group = VALID_GROUPS.has(raw.group) ? raw.group : null;
   const situation = VALID_SITUATIONS.has(raw.situation) ? raw.situation : null;
@@ -43,8 +46,8 @@ export function sanitizeClassifiedPayload(raw, allowedIntentsSet) {
       category,
       categories: category ? [category] : [],
       maxBudget,
-      budgetMax: maxBudget,
       budgetLevel,
+      maxDurationMinutes,
       group,
       situation,
       hasPromo: Boolean(raw.hasPromo),
